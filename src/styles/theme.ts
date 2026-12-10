@@ -28,6 +28,14 @@ export const theme = {
   error: '#b42318',
   /** The pill radius used by the status chips. */
   radiusPill: '999px',
+  /** The advance control's 4px corner — a button, deliberately not a pill (RVW-121). */
+  radiusControl: '4px',
+  /** The advance control's border (RVW-121); clears the 3:1 non-text floor on the page. */
+  controlBorder: '#7d8797',
+  /** The advance control's hover background — inline styles cannot express `:hover`. */
+  controlHover: '#eef1f5',
+  /** Focus ring for the advance control and the focused row (REQ-004 AC6/AC7, RVW-135). */
+  focusRing: '#1f2328',
   /** Spacing steps, small to large. */
   spacing: {
     xs: '0.15rem',

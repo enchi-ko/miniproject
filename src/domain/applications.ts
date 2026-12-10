@@ -7,8 +7,8 @@
  * rules; they render and dispatch only.
  *
  * The descriptors below are the interface contract from
- * docs/sprints/sprint-01/design.md. Validation, adding and counting are implemented;
- * `nextStatus` belongs to sprint 2 (TASK-004).
+ * docs/sprints/sprint-01/design.md and docs/sprints/sprint-02/design.md. Validation, adding
+ * and counting are sprint 1; `nextStatus` and `advanceApplication` are sprint 2 (TASK-004).
  */
 
 /** The four statuses of the application lifecycle (DES-002 / DEC-007). */
@@ -189,5 +189,39 @@ export function countByStatus(list: readonly Application[]): StatusCounts {
   return counts
 }
 
-// TODO(TASK-004, sprint 2): nextStatus(status: Status): Status | null, returning
-// null at 'offer' so Offer stays terminal (DEC-005).
+/**
+ * The next status in the DEC-005 chain, or `null` at the terminal status (REQ-004 AC2).
+ *
+ * The table is derived from `STATUS_ORDER`, the one place the chain is written down, so
+ * the two can never disagree: index = position in the chain. Exactly four mappings exist —
+ * pending→applied, applied→interview, interview→offer, offer→null — and any value outside
+ * the contract also yields `null`, which keeps a tampered storage value (sprint 2) from
+ * producing a transition that has no meaning (TST-019).
+ */
+export function nextStatus(status: Status): Status | null {
+  const index = STATUS_ORDER.indexOf(status)
+  if (index === -1 || index === STATUS_ORDER.length - 1) return null
+  return STATUS_ORDER[index + 1]
+}
+
+/**
+ * Advance the application with `id` one step along the chain (REQ-004 AC4, DEC-011).
+ *
+ * **At most one entry changes — the first match.** Selecting by index, not by mapping over
+ * the list, is load-bearing (RVW-116): `list.map(a => a.id === id ? advance(a) : a)` would
+ * advance *every* duplicate and hand React duplicate keys, and a duplicate `id` can arrive
+ * from browser storage in sprint 2. An unknown id, an entry already at `offer`, or an id
+ * whose status is outside the contract returns the list's content unchanged (idempotent).
+ * The input is never mutated.
+ */
+export function advanceApplication(list: readonly Application[], id: string): Application[] {
+  const index = list.findIndex((application) => application.id === id)
+  if (index === -1) return [...list]
+
+  const next = nextStatus(list[index].status)
+  if (next === null) return [...list]
+
+  return list.map((application, position) =>
+    position === index ? { ...application, status: next } : application,
+  )
+}
