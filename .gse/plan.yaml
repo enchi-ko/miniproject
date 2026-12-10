@@ -6,7 +6,7 @@ version: 1
 id: PLN-001
 sprint: 1
 mode: full
-status: active                            # activated 2026-12-10 on user approval (Gate)
+status: completed                     # sprint delivered 2026-12-10; archived in docs/sprints/sprint-01/plan-summary.md
 goal: "Day 5 — record an application and see the list with per-status counts, delivered and pushed."
 
 tasks:
@@ -61,8 +61,11 @@ workflow:
     - activity: fix
       completed_at: "2026-12-10T14:21:36Z"
       notes: "FIX pass: 18 items applied on gse/sprint-01/fix/review-findings (5 commits, ff-merged at 078866d). Policy tests TST-011/012/013 now execute and were proven to fail when violated; countByStatus total=sum; coverage thresholds 60/60 in force; smoke:dev added; form styled; 61/61 tests, 96.29% lines. Campaign TCP-001 recorded"
-  active: deliver
-  pending: [deliver]
+    - activity: deliver
+      completed_at: "2026-12-10T14:23:37Z"
+      notes: "Delivered to main (--no-ff preserving ATDD red/green history), tagged, pushed, branches and worktrees cleaned up"
+  active: null
+  pending: []
   skipped: []
 
 coherence:
@@ -101,4 +104,4 @@ risks:
     mitigation: "Verify with the trainer before day 5; revisit at the day-5 review."
 
 created: "2026-12-10T14:10:00Z"
-updated: "2026-12-10T14:21:36Z"
+updated: "2026-12-10T14:23:37Z"
