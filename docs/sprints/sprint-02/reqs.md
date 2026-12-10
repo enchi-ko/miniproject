@@ -109,6 +109,7 @@ gse:
   4. Given any advance, then only the targeted row changes — every other row keeps its company, role, status and position. *(integration)*
   5. Given any advance, then the five chips equal a recount of the rendered rows, so no chip can disagree with the rows (REQ-002 AC4 restated for the advance path). *(integration)*
   6. Given keyboard-only use, then each advance control is reachable by Tab, activatable with Enter or Space, shows a visible focus indicator, and its accessible name contains the company and the target status. *(integration — accessibility was deferred in sprint 1; this is the first interactive list control, so that deferral is not inherited silently)*
+  7. Given an advance **out of Interview into Offer**, then focus is not lost to `<body>`: it moves to a defined element (the row, or the list container) so a keyboard user keeps their place at the end of the chain — a direct consequence of DES-006's "absence, not a disabled control" choice. *(integration)*
 - **Traces:** implemented_by (TASK-004) | tested_by (—) | supersedes (—) | superseded_by (—)
 
 ### REQ-005 — Applications and their statuses survive a page reload
@@ -129,10 +130,10 @@ gse:
   4. Given a payload in which **every** entry is invalid, when the page loads, then the empty state is shown and nothing crashes. *(unit)*
   5. Given a payload whose `company` or `role` is empty, whitespace-only, or longer than the bound in REQ-001 AC5, when the page loads, then that entry is dropped rather than rendered. *(unit — same unit as REQ-001 AC5)*
   6. Given a payload containing an **empty `id` or a duplicate `id`**, when the page loads, then the offending entry is dropped and no two rendered rows share an `id`. *(unit — rows are keyed by `id`, and REQ-004 selects its target by identifier)*
-  7. Given a payload holding **more than 500 entries**, when the page loads, then the first 500 are kept, the rest dropped, and the counts account for exactly what is rendered (reconciled with REQ-101's 500-entry fixture). *(unit)*
+  7. Given a payload holding **more than 500 entries**, when the page loads, then the first 500 **valid** entries are kept and the rest dropped, and the counts account for exactly what is rendered. Two cases are mandatory because the guard order decides the outcome (RVW-110): 500 junk entries followed by 10 valid → **10 rendered**; 10 valid followed by 500 junk → **10 rendered**. *(unit — reconciled with REQ-101's 500-entry fixture)*
   8. Given no stored payload at all, when the page loads, then the empty state and five zero chips are shown and no error appears. *(integration)*
   9. Given a save that cannot complete — quota exceeded, or the store unavailable/throwing — then the app **reports the failure on screen** (visible message, not a console log), the row stays visible for this session, and the message states the change will not survive a reload. A failed save is never silent. *(unit on `save()` → `{ok:false, reason:'quota'|'unavailable'}`; integration on the rendered message)*
-  10. Given the URL **without** a reset parameter, then nothing is cleared; given the explicit `?reset` parameter, then the key is cleared once at load and the empty state is shown; normal navigation never clears anything. *(unit on the reader — the only destructive path, narrow by construction because it routes around DEC-005)*
+  10. Given the URL **without** a reset parameter, then nothing is cleared; given the explicit `?reset` parameter, then **only** the app's own key is removed (`removeItem`, never `clear()` — which would wipe every sibling project's data on the shared Pages origin), the parameter is stripped from the URL after load, and a subsequent reload does **not** re-clear. *(unit on the reader — the only destructive path, narrow by construction because it routes around DEC-005; RVW-118)*
 - **Traces:** implemented_by (TASK-005, TASK-007) | tested_by (—) | supersedes (—) | superseded_by (—)
 
 ## Non-Functional Requirements
