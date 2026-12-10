@@ -229,3 +229,28 @@ Each DEC-NNN entry follows this canonical structure — the single DEC format; a
   - impacts: [DES-005, TASK-001, TASK-005]
 - **Status:** accepted
 - **Decided by:** user
+
+### DEC-009 — TASK-001 fast-forwarded into the sprint integration branch before REVIEW
+
+- **Sprint:** 1
+- **Type:** methodology-deviation
+- **Tier:** Gate
+- **Date:** 2026-12-10
+- **Activity:** /gse:produce (TASK-002 start)
+- **Branch:** gse/sprint-01/integration
+- **Decision:** `gse/sprint-01/chore/scaffold` (TASK-001, commit `8ad8e8c`) is fast-forwarded into `gse/sprint-01/integration` before REVIEW runs, so TASK-002 and TASK-003 can branch from integration and build on the scaffold.
+- **Context:** The plan gives every task its own branch cut from the sprint integration branch, but TASK-002/003 depend on files created by TASK-001. With no merge, those branches would either lack the scaffold or have to stack on TASK-001's branch — and `merge_strategy_default: squash` makes stacked branches muddy at DELIVER. Merging a feature branch is Gate-tier (`decisions.always_gate: merge-strategy`) and merging *unreviewed* code is a Hard guardrail, so neither was done silently.
+- **Options considered:** (1) fast-forward into integration now, REVIEW at the end of the produce phase as normal; (2) stack TASK-002 on TASK-001's branch; (3) run REVIEW on TASK-001 alone before merging; (4) discuss.
+- **Chosen:** Option 1.
+- **Rationale:** Integration is the sprint workspace, not `main`; TASK-001 was verified green by the orchestrator (build, types, tests, subpath assets) rather than merely reported. REVIEW is deferred to its designed position, not skipped. The alternative histories cost more in branch-graph clarity than they buy in guardrail purity.
+- **Consequence horizon:**
+  - **Now:** linear history, tasks branch cleanly from integration, REVIEW sees the full sprint at once.
+  - **3 months:** if REVIEW flags TASK-001 code, the fix lands on a new branch against integration — a normal flow, not a rewrite.
+  - **1 year:** integration is discarded at DELIVER in favour of `main`; the intermediate state has no lasting footprint beyond the history.
+- **Reversibility:** Medium cost — if this decision proves wrong, integration can be reset to `3b2a7c8` and TASK-001 re-isolated, at the cost of the TASK-002 work cut from it.
+- **Review trigger:** If REVIEW raises findings against TASK-001 code, confirm they are fixed on integration rather than assumed.
+- **Traces:**
+  - derives_from: [DEC-003]
+  - impacts: [TASK-001, TASK-002, TASK-003]
+- **Status:** accepted
+- **Decided by:** user

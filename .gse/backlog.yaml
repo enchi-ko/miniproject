@@ -19,7 +19,7 @@ items:
       implements: []
       derives_from: [INT-001, DEC-003]
     acceptance_criteria: "`npm install && npm run dev` serves the page locally; `npm run build` succeeds and the output references assets under the configured base path `/miniproject/`; `package-lock.json` is committed and `npm ci` reproduces the install (DEC-008/RVW-003)."
-    status: planned
+    status: review
     requires_review: true
     delivered_at: null
     completed_at: null
@@ -27,21 +27,21 @@ items:
     origin_ref: INT-001
     git:
       branch: "gse/sprint-01/chore/scaffold"
-      branch_status: planned
+      branch_status: active
       worktree: null
       worktree_status: null
-      last_commit: null
+      last_commit: "2026-12-10T14:40:00Z"
       uncommitted_changes: 0
     github_issue: null
     test_evidence:
-      status: absent
+      status: pass
       campaign_ref: null
-      timestamp: null
-      pass_rate: null
-      code_coverage: null
-      summary: null
+      timestamp: "2026-12-10T13:42:09Z"
+      pass_rate: 100
+      code_coverage: 8.33
+      summary: "TST-015 build smoke green (build 1.92s, dist assets under /miniproject/, 0 root-absolute); tsc clean; 2/2 scaffold sanity tests pass. Coverage 8.33% is expected for stubs — behaviour lands in TASK-002/003."
     created: "2026-12-10T13:55:00Z"
-    updated: "2026-12-10T14:10:00Z"
+    updated: "2026-12-10T13:42:09Z"
 
   - id: TASK-002
     title: "Add an application (company + role required, status Pending)"
