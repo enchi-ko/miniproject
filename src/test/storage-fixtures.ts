@@ -30,25 +30,45 @@ export function storedRaw(): string | null {
 }
 
 /**
- * Replace `setItem` with a function that throws `error` (the quota / generic-failure stub
- * from the Test Data section). Returns the restore function.
+ * Replace the store with one whose `setItem` throws `error` (the quota / generic-failure
+ * stub from the Test Data section), delegating reads to the real store. Returns the
+ * restore function.
+ *
+ * The whole `window.localStorage` value is swapped rather than the method on the object:
+ * jsdom's `Storage` is a proxy that resolves named members through its own map, so an own
+ * `setItem` property defined on it is not observed by later calls. Swapping the property
+ * is both effective and closer to the scenario (a store that refuses writes).
  */
 export function failSetItem(error: unknown): () => void {
-  const store = window.localStorage
-  const original = Object.getOwnPropertyDescriptor(store, 'setItem')
+  const real = window.localStorage
+  const original = Object.getOwnPropertyDescriptor(window, 'localStorage')
 
-  Object.defineProperty(store, 'setItem', {
-    configurable: true,
-    value: () => {
+  const stub = {
+    get length() {
+      return real.length
+    },
+    key: (index: number) => real.key(index),
+    getItem: (key: string) => real.getItem(key),
+    setItem: () => {
       throw error
     },
+    removeItem: (key: string) => real.removeItem(key),
+    clear: () => {
+      // Never provided: REQ-005 AC10 forbids clearing the shared origin.
+      throw new Error('clear() is not part of the storage contract')
+    },
+  }
+
+  Object.defineProperty(window, 'localStorage', {
+    configurable: true,
+    value: stub,
   })
 
   return () => {
     if (original) {
-      Object.defineProperty(store, 'setItem', original)
+      Object.defineProperty(window, 'localStorage', original)
     } else {
-      delete (store as { setItem?: unknown }).setItem
+      delete (window as unknown as { localStorage?: unknown }).localStorage
     }
   }
 }

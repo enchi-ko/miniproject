@@ -13,10 +13,10 @@ import { blockStorage, failSetItem, seed } from '../test/storage-fixtures'
  * seed prop**, so the real storage path runs (RVW-133).
  */
 
-/** The rendered rows, newest first, inside the applications region. */
+/** The rendered rows, newest first, inside the applications region (empty when none). */
 function rows(): HTMLElement[] {
   const list = screen.getByRole('region', { name: 'Applications' })
-  return within(list).getAllByRole('listitem')
+  return within(list).queryAllByRole('listitem')
 }
 
 /** The chip for one status (or the Total chip) inside the counts region. */

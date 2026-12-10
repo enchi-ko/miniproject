@@ -128,29 +128,37 @@ describe('TST-013 the built app has no server tier and no third-party origin', (
  * pattern that would reintroduce either defect in a future edit.
  */
 describe('TST-038 storage.ts obeys the DEC-008 mechanism rules', () => {
+  /** The scanned source without comments: a comment naming a forbidden call is not a use. */
+  function codeOnly(text: string): string {
+    return text
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .split('\n')
+      .filter((line) => !line.trim().startsWith('//'))
+      .join('\n')
+  }
+
   it('TST-038 merges no parsed data with Object.assign or a spread', () => {
     expect(existsSync(STORAGE_FILE)).toBe(true)
 
-    const text = source(STORAGE_FILE)
+    const code = codeOnly(source(STORAGE_FILE))
 
     // Merging a parsed entry into a fresh default is the prototype-pollution shape.
-    expect(text).not.toMatch(/\bObject\s*\.\s*assign\b/)
-    expect(text).not.toMatch(/\.\.\.\s*(?:parsed|payload|stored|entry|rawEntry|raw)\b/)
+    expect(code).not.toMatch(/\bObject\s*\.\s*assign\b/)
+    expect(code).not.toMatch(/\.\.\.\s*(?:parsed|payload|stored|entry|rawEntry|raw)\b/)
   })
 
   it('TST-038 references localStorage only inside a function, never at module scope', () => {
     expect(existsSync(STORAGE_FILE)).toBe(true)
 
-    const text = source(STORAGE_FILE)
+    const code = codeOnly(source(STORAGE_FILE))
 
     // This source indents every function body, so an unindented line that mentions the
     // store is a module-level evaluation — which would throw before render in a blocked
-    // context and blank the page. Comment lines are excluded from the scan.
-    const moduleLevelReferences = text.split('\n').filter((line) => {
+    // context and blank the page.
+    const moduleLevelReferences = code.split('\n').filter((line) => {
       const mentionsStore = /\blocalStorage\b/.test(line)
       const unindented = /^\S/.test(line)
-      const isSingleLineComment = line.trim().startsWith('//') || line.trim().startsWith('*')
-      return mentionsStore && unindented && !isSingleLineComment
+      return mentionsStore && unindented
     })
 
     expect(moduleLevelReferences).toEqual([])
