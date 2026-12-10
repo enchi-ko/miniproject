@@ -38,6 +38,14 @@ describe('TST-004 whitespace is empty after trimming (REQ-001 AC4)', () => {
     if (result.ok) throw new Error('expected the draft to be refused')
     expect(result.errors.company).toBe('Company is required')
   })
+
+  it('TST-004 refuses a whitespace-only role with the empty-field message (RVW-046)', () => {
+    const result = validateDraft({ company: 'Acme', role: '   ' })
+
+    expect(result.ok).toBe(false)
+    if (result.ok) throw new Error('expected the draft to be refused')
+    expect(result.errors).toEqual({ role: 'Role is required' })
+  })
 })
 
 /**
@@ -101,6 +109,20 @@ describe('TST-005 the 80-character boundary (REQ-001 AC5)', () => {
     expect(result.ok).toBe(false)
     if (result.ok) throw new Error('expected the draft to be refused')
     expect(result.errors.company).toBe('Company must be 80 characters or fewer')
+  })
+
+  it('TST-005 accepts a role of exactly 80 characters (RVW-046)', () => {
+    const result = validateDraft({ company: 'Acme', role: 'a'.repeat(80) })
+
+    expect(result.ok).toBe(true)
+  })
+
+  it('TST-005 refuses a role of 81 characters with the role-specific message (RVW-046)', () => {
+    const result = validateDraft({ company: 'Acme', role: 'a'.repeat(81) })
+
+    expect(result.ok).toBe(false)
+    if (result.ok) throw new Error('expected the draft to be refused')
+    expect(result.errors).toEqual({ role: 'Role must be 80 characters or fewer' })
   })
 })
 

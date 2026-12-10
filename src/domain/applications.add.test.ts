@@ -143,4 +143,39 @@ describe('TST-003 addApplication refuses an empty role (REQ-001 AC3)', () => {
     expect(result.errors.company).toBeTruthy()
     expect(result.errors.role).toBeTruthy()
   })
+
+  // RVW-035: AC4 (trimming) and AC5 (the 80 bound) were only ever exercised through
+  // `validateDraft`; these pass the same cases through the append path the form calls.
+  it('TST-003 refuses a whitespace-only role through addApplication (RVW-046)', () => {
+    const snapshot = structuredClone(list)
+
+    const result = addApplication(list, { company: 'Acme', role: '   ' }, 'id-x')
+
+    expect(result.ok).toBe(false)
+    if (result.ok) throw new Error('expected the draft to be refused')
+    expect(result.errors).toEqual({ role: 'Role is required' })
+    expect('list' in result).toBe(false)
+    expect(list).toEqual(snapshot)
+  })
+
+  it('TST-003 refuses an 81-character role through addApplication, list unchanged (RVW-046)', () => {
+    const snapshot = structuredClone(list)
+
+    const result = addApplication(list, { company: 'Acme', role: 'a'.repeat(81) }, 'id-x')
+
+    expect(result.ok).toBe(false)
+    if (result.ok) throw new Error('expected the draft to be refused')
+    expect(result.errors).toEqual({ role: 'Role must be 80 characters or fewer' })
+    expect('list' in result).toBe(false)
+    expect(list).toEqual(snapshot)
+  })
+
+  it('TST-003 accepts an exactly 80-character role through addApplication (RVW-046)', () => {
+    const result = addApplication(list, { company: 'Acme', role: 'a'.repeat(80) }, 'id-x')
+
+    expect(result.ok).toBe(true)
+    if (!result.ok) throw new Error('expected the draft to be accepted')
+    expect(result.list).toHaveLength(3)
+    expect(result.list[2].role).toBe('a'.repeat(80))
+  })
 })
