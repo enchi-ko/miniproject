@@ -89,3 +89,30 @@ The advisories captured budget, process drift and field staleness well. They did
 the failure was not missing capability but an unexecuted step; and (b) that one of those checks is
 currently broken in a way that guarantees false positives, which is a worse failure mode than having
 no check at all.
+
+## Tool defect found after Axe 2 (2026-12-10)
+
+**`dashboard.py` treated a legitimate health score of `0` as "missing".** The lookup chain
+
+```python
+val = (status.get(f"health.dimensions.{dim}")
+       or status.get(f"health.{dim}")
+       or status.get(dim))
+```
+
+falls through on `0`, because `0 or x` evaluates `x` in Python. Every dimension whose score is
+legitimately zero therefore became `None`, `data["health"]` stayed empty, and the dashboard rendered
+*"No health data yet (available after first review)"* — a message that is also wrong, since the
+condition has nothing to do with a review having run.
+
+**Evidence** (`parse_yaml_simple` probed directly): dotted lookup `health.dimensions.test_pass_rate`
+→ `0`; after the `or` chain → `None`.
+
+**Impact:** any project whose dimensions are 0 — an unmeasured baseline, or a genuinely unhealthy
+sprint — sees the empty state instead of a radar, so the tool cannot display a bad score. That is the
+opposite of a health dashboard's purpose.
+
+**Local fix applied** (`.opencode/tools/dashboard.py`, two changes: explicit `None` checks instead of
+`or`; empty-state text corrected). **Not committed** — it is a vendored plugin install, not project
+source, and a plugin reinstall overwrites it. Worth an upstream ticket exactly like T2: a check that
+cannot report a zero is a check that cannot report a problem.

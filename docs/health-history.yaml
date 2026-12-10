@@ -1,0 +1,24 @@
+# GSE-One Health History
+# Appended by /gse:health. One entry per computed snapshot; never rewritten.
+# Overall score 0-10; dimensions per spec §7.1 (Full mode = 8 dimensions).
+
+history:
+  - date: "2026-12-10"
+    sprint: 1
+    phase: LC03
+    overall: 7.8
+    dimensions:
+      requirements_coverage: 10.0
+      test_pass_rate: 10.0
+      design_debt: 8.0
+      review_findings: 9.4
+      complexity_budget: 0.0
+      traceability: 7.0
+      git_hygiene: 10.0
+      ai_integrity: 8.0
+    notes: >
+      Sprint 1 close, first computation (the block had been initialised by /gse:hug and never
+      filled). complexity_budget reads 0 because remaining = 0/3 at sprint close — a degenerate
+      reading of the formula at that instant, to be read at sprint start instead. REQ-101 is
+      implemented but unverified, so requirements_coverage 10 overstates confidence slightly;
+      the honest qualifier lives in reqs.md's Verification status and in TASK-008.
