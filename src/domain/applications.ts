@@ -52,20 +52,81 @@ export type AddResult =
 /** A count for all four statuses, zero included, plus the grand total. */
 export type StatusCounts = Record<Status, number> & { total: number }
 
-// TODO(TASK-002): implement trim + required + 1–80 character validation
-// (REQ-001 AC2–AC5) and the stable messages from TST-008.
-export function validateDraft(_draft: Draft): ValidationResult {
-  throw new Error('validateDraft not implemented yet — TASK-002')
+/** The 1–80 character bound on both trimmed fields (REQ-001 AC5, interface contract). */
+export const MAX_FIELD_LENGTH = 80
+
+/** The one message per refusal case, kept stable for the UI to render (TST-008). */
+const MESSAGES = {
+  companyRequired: 'Company is required',
+  roleRequired: 'Role is required',
+  companyTooLong: 'Company must be 80 characters or fewer',
+  roleTooLong: 'Role must be 80 characters or fewer',
+} as const
+
+/**
+ * The value a field is stored as: trimmed, so whitespace alone counts as empty
+ * (REQ-001 AC4) and no untrimmed value ever escapes the domain.
+ */
+function trimmed(raw: string): string {
+  return raw.trim()
 }
 
-// TODO(TASK-002): implement append-at-the-end with status 'pending', refusing
-// without mutating the list when validation fails (REQ-001 AC1/AC2/AC6).
+/** One message per offending field, or `undefined` when the field is valid. */
+function fieldError(field: 'company' | 'role', raw: string): string | undefined {
+  const value = trimmed(raw)
+  if (value.length === 0) {
+    return field === 'company' ? MESSAGES.companyRequired : MESSAGES.roleRequired
+  }
+  if (value.length > MAX_FIELD_LENGTH) {
+    return field === 'company' ? MESSAGES.companyTooLong : MESSAGES.roleTooLong
+  }
+  return undefined
+}
+
+/**
+ * Trim, require and length-check both fields (REQ-001 AC2–AC5). An accepted result
+ * carries the trimmed values ready to store; a refusal carries one message per
+ * offending field and nothing else.
+ */
+export function validateDraft(draft: Draft): ValidationResult {
+  const companyError = fieldError('company', draft.company)
+  const roleError = fieldError('role', draft.role)
+
+  if (companyError || roleError) {
+    const errors: FieldErrors = {}
+    if (companyError) errors.company = companyError
+    if (roleError) errors.role = roleError
+    return { ok: false, errors }
+  }
+
+  return { ok: true, value: { company: trimmed(draft.company), role: trimmed(draft.role) } }
+}
+
+/**
+ * Append an accepted draft at the end of the list, always at status 'pending'
+ * (REQ-001 AC1/AC6). The input list is never mutated; a refusal returns the
+ * validation errors and leaves the list untouched (AC2–AC5).
+ */
 export function addApplication(
-  _list: readonly Application[],
-  _draft: Draft,
-  _id: string,
+  list: readonly Application[],
+  draft: Draft,
+  id: string,
 ): AddResult {
-  throw new Error('addApplication not implemented yet — TASK-002')
+  const validated = validateDraft(draft)
+  if (!validated.ok) return validated
+
+  return {
+    ok: true,
+    list: [
+      ...list,
+      {
+        id,
+        company: validated.value.company,
+        role: validated.value.role,
+        status: 'pending',
+      },
+    ],
+  }
 }
 
 // TODO(TASK-003): derive counts from the single list, all four statuses plus
