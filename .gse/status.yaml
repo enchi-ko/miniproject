@@ -63,6 +63,12 @@ learning_preambles:
     response: not-now
     lrn_ref: null
     timestamp: "2026-12-10T14:13:00Z"
+  - topic: "Red → green: why a task's first commit is a failing test"
+    offered_at: "2026-12-10T14:35:00Z"
+    sprint: 1
+    response: accepted
+    lrn_ref: LRN-001
+    timestamp: "2026-12-10T14:35:00Z"
 
 # P14 coach agent — inferred-gap ledger (only populated if coach.proactive_gap_detection: true)
 # Running record of friction patterns the coach observes during the sprint (pedagogy axis).
@@ -206,9 +212,57 @@ workflow_observations:
     timestamp: "2026-12-10T14:12:00Z"
     sprint: 1
     summarized: false
+  - axis: sprint_velocity
+    sprint: 1
+    summarized: true
+    timestamp: "2026-12-10T14:36:00Z"
+    summary_text: "3/3 budget consumed with ~12 review-driven items queued outside it; load recorded as 0 pts, so velocity could not see it. Full ceremony 11 activities in 76 min vs 3 tasks in 17 min (DEC-002 review trigger fired)."
+    key_observations: ["RVW-090..100 fix set", "coach advisory T1"]
+    severity_trend: degrading
+    count_raw_entries: 1
+  - axis: process_deviation
+    sprint: 1
+    summarized: true
+    timestamp: "2026-12-10T14:36:00Z"
+    summary_text: "Coach contract unmet across 7 closures; state ledger mis-written three times (all caught by review, none by validation); counters.py never ran; three methodology-deviation DECs. Root shape: prose discipline standing in for executable checks."
+    key_observations: ["RVW-098", "RVW-086", "DEC-001/002/009"]
+    severity_trend: degrading
+    count_raw_entries: 1
+  - axis: workflow_health
+    sprint: 1
+    summarized: true
+    timestamp: "2026-12-10T14:36:00Z"
+    summary_text: "Five deterministic fields contradicted the sprint files at review; repaired at FIX. TST-014 landed after its task closed (RVW-100)."
+    key_observations: ["RVW-100", "review.md fix pass"]
+    severity_trend: improving
+    count_raw_entries: 2
+  - axis: pedagogy
+    sprint: 1
+    summarized: true
+    timestamp: "2026-12-10T14:36:00Z"
+    summary_text: "Two preambles offered: traceability-as-executable-claim (declined not-now, re-offer sprint 2) and red-green (accepted, LRN-001 delivered). 2 of max_preambles_per_sprint=3 used."
+    key_observations: ["LRN-001"]
+    severity_trend: stable
+    count_raw_entries: 1
+  - axis: profile_calibration
+    sprint: 1
+    summarized: true
+    timestamp: "2026-12-10T14:36:00Z"
+    summary_text: "9 Gates, 0 Discuss selections, expert-density output accepted throughout; streak counter stayed 0 only because counters.py never wrote. One signal type recorded; second observation due sprint 2 before any /gse:hug --update proposal."
+    key_observations: ["coach profile_calibration advisory"]
+    severity_trend: stable
+    count_raw_entries: 1
+  - axis: quality_trends
+    sprint: 1
+    summarized: true
+    timestamp: "2026-12-10T14:36:00Z"
+    summary_text: "Baseline for sprint 2: 1 HIGH + 9 MEDIUM at review; test count 142 -> 61 after de-duplication; coverage 96.29% lines with a real threshold; first campaign artefact TCP-001 exists."
+    key_observations: ["TCP-001", "review.md"]
+    severity_trend: improving
+    count_raw_entries: 0
 
-last_activity: "/gse:deliver"            # e.g., /gse:produce
-last_activity_timestamp: "2026-12-10T14:23:37Z"
+last_activity: "/gse:compound"            # e.g., /gse:produce
+last_activity_timestamp: "2026-12-10T14:36:00Z"
 
 # Per-activity completion history (appended by orchestrator at each transition).
 # Authoritative source for `workflow.completed[*].completed_at` in `.gse/plan.yaml`.
@@ -254,6 +308,10 @@ activity_history:
     completed_at: "2026-12-10T14:23:37Z"
     sprint: 1
     notes: "Sprint 1 delivered: integration merged to main --no-ff (ATDD history preserved), tag v0.1.0, pushed to origin, worktrees and feature branches removed after backup tag. Plan archived. LC02 -> LC03. REQ-101 Chrome measurement still owed"
+  - activity: /gse:compound
+    completed_at: "2026-12-10T14:36:00Z"
+    sprint: 1
+    notes: "Axe 1/2/3 complete. 16 observations -> 6 themes; all 3 ticket proposals skipped at the per-ticket Gate, so methodology-feedback.md written as the local record. LRN-001 (red->green) delivered. sprint-02 seeded, alignment.md written, traceability check clean. Backlog compacted"
 
 
 # Stale sprint detection (complexity/session-based, not calendar-based)

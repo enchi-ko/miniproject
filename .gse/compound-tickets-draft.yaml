@@ -1,0 +1,71 @@
+# Methodology tickets proposed at /gse:compound Axe 2 (sprint 1)
+# Consumed by /gse:integrate Axe 2 for submission. Status set after the per-ticket Gate.
+upstream: "nicolasguelfi/gensem"
+route_decision: "per-ticket Gate at 2026-12-10 — all three skipped by the user; local export written instead (docs/sprints/sprint-01/methodology-feedback.md)"
+sprint: 1
+cap: 3
+tickets:
+  - id: T1
+    status: skipped
+    title: "Plan: track review-driven work as budget, not as zero-cost"
+    label: enhancement
+    severity: HIGH
+    dedup: null  # no match
+    body: |
+      Context: a 3-point sprint (budget fully consumed) then queued ~12 review-driven
+      fix items. The orchestrator recorded them as `budget_impact: "0 pts
+      (review-driven, outside sprint task budget)"`, which made the load invisible.
+
+      Observation: `plan.yaml.budget` read 3/3/0 while ~2.5-3 points of FIX work
+      followed; `sprint_velocity` and the complexity budget therefore had no signal,
+      and the next sprint was already shaped at a full 3 points with zero reserve.
+
+      Proposed change: add `plan.yaml.budget.review_driven: {items, points_estimate}`
+      written at REVIEW/FIX closure; have complexity-budget and sprint_velocity read
+      `consumed + review_driven`; give every plan `review trigger` a named activity
+      closure rather than a free-text date.
+    sources: ["coach sprint_velocity 2026-12-10T14:12Z", "plan.yaml:76", "plan-summary.md"]
+  - id: T2
+    status: skipped
+    title: "Closure checks must run existing audits; declared-but-unimplemented TST is HIGH"
+    label: enhancement
+    severity: HIGH
+    dedup: "Potential match: #16 (testing strategy) — distinct ask, annotate on submit"
+    body: |
+      Context: sprint 1's only HIGH finding was not a missing test but three
+      artefacts asserting enforcement that did not exist: `design.md` and a source
+      comment claimed a policy test enforced the domain boundary; REQ-003 AC3's only
+      traced test (TST-013) had no implementation; the coverage "Hard guardrail" had
+      no thresholds, so nothing could fail.
+
+      Observation: the checks that would have caught these (`project-audit.py
+      --check traceability`, test-report presence, coach-observation pairing)
+      already existed and were simply never run at activity closure. A second
+      instance: the coach contract was unmet across seven closures, and
+      `counters.py` never ran so the >=5-transition backstop never fired.
+
+      Proposed change: run `project-audit.py --check
+      traceability,coach-observations,test-reports,workflow-artefacts` at each
+      closure, and treat findings as blocking Inform; raise a HIGH at TESTS closure
+      when a TST declared in `test-strategy.md` has no implementing test.
+    sources: ["RVW-090", "RVW-093", "RVW-098", "review.md", "status.yaml workflow_observations"]
+  - id: T4
+    status: skipped
+    title: "Trace graph: write implements/ids during the work, not after the review"
+    label: enhancement
+    severity: MEDIUM
+    dedup: null  # no match
+    body: |
+      Context: at REVIEW, every TASK still had `traces.implements: []` and each REQ
+      said `derives_from (TASK-00N)` — the inverse of P6. Six executed test cases
+      carried no TST id while four declared TSTs had no test; a performance test was
+      committed after its task had closed and merged.
+
+      Observation: Scope Reconciliation at PRODUCE closure had nothing to compare on
+      the requirement side, and `--run TST-NNN` reproduced only a fraction of the
+      coverage a TST claimed.
+
+      Proposed change: PRODUCE writes `implements` at branch creation; a policy test
+      requires each test file's `describe` to carry its TST id; a `test_evidence`
+      stamp may not predate the test's commit (validate timestamps).
+    sources: ["RVW-094", "RVW-099", "RVW-100"]

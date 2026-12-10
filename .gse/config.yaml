@@ -84,7 +84,7 @@ git:
 
 # --- Section 10: GitHub ---
 github:
-  enabled: false                       # auto-detected when git remote exists
+  enabled: true                        # enabled 2026-12-10 at /gse:compound Axe 2 (user choice) so methodology feedback can be proposed upstream; also makes backlog issue sync available
   repo: ""                             # auto-detected from git remote
   sync_mode: manual                    # manual | on-activity | real-time
   auto_close_on_deliver: true          # close linked issues when TASK is delivered
