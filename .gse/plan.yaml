@@ -48,8 +48,11 @@ workflow:
     - activity: preview
       completed_at: "2026-12-10T15:15:44Z"
       notes: "Delta wireframes approved. UX pass: 0 HIGH, 4 MEDIUM (visible label, button grammar, banner copy, neutral empty state) + 5 LOW, all amended and folded into TASK-004/005 criteria"
-  active: tests
-  pending: [produce, review, deliver]
+    - activity: tests
+      completed_at: "2026-12-10T15:24:56Z"
+      notes: "Strategy approved with 21 TSTs (TST-019..TST-039). TST-SPEC pass auto-fired at 20: 1 HIGH (TST-037 unnamed directive set; DEC-010 amended) + 7 MEDIUM + 2 LOW applied. E2E deferred with the enforcement residual assigned to TASK-007"
+  active: produce
+  pending: [review, deliver]
   skipped: []
 
 coherence:
@@ -75,4 +78,4 @@ risks:
     mitigation: "TESTS decides whether to add Playwright or extend scripts/smoke-dev.mjs; do not let PRODUCE claim E2E coverage it lacks."
 
 created: "2026-12-10T14:53:49Z"
-updated: "2026-12-10T15:15:44Z"
+updated: "2026-12-10T15:24:56Z"

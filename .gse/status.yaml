@@ -4,11 +4,11 @@
 
 gse_version: "0.93.7"                        # filled by /gse:hug from VERSION registry at project init
 current_sprint: 2                      # promoted by /gse:plan --strategic (PLN-002) on 2026-12-10
-current_phase: LC03                    # transitioned at /gse:deliver closure with plan status completed
+current_phase: LC02                    # corrected at pause: sprint promotion had left LC03 from sprint 1; LC02 from the REQS closure
 
 # Session pause state (set by /gse:pause, cleared by /gse:resume)
-session_paused: false                  # true between /gse:pause and /gse:resume
-pause_checkpoint: ""                   # filename of the active checkpoint (e.g., checkpoint-2026-04-21-1430.yaml)
+session_paused: true                  # true between /gse:pause and /gse:resume
+pause_checkpoint: "checkpoint-2026-12-10-1524.yaml"                   # filename of the active checkpoint (e.g., checkpoint-2026-04-21-1430.yaml)
 # plan_status removed in v0.20.1 — use .gse/plan.yaml `status` field instead
 # (active | completed | abandoned). Fallback file-existence check for pre-v0.20 projects.
 
@@ -268,8 +268,8 @@ workflow_observations:
     sprint: 2
     summarized: false
 
-last_activity: "/gse:preview"            # e.g., /gse:produce
-last_activity_timestamp: "2026-12-10T15:15:44Z"
+last_activity: "/gse:tests"            # e.g., /gse:produce
+last_activity_timestamp: "2026-12-10T15:24:56Z"
 
 # Per-activity completion history (appended by orchestrator at each transition).
 # Authoritative source for `workflow.completed[*].completed_at` in `.gse/plan.yaml`.
