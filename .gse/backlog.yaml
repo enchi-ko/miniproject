@@ -18,7 +18,7 @@ items:
     traces:
       implements: []
       derives_from: [INT-001]
-    acceptance_criteria: "Clicking \"Acme\" while Pending moves it to Applied and updates the chips to Pending 1, Applied 2. Offer is the last advanceable status (pending OQ-002)."
+    acceptance_criteria: 'Clicking "Acme" while Pending moves it to Applied and updates the chips to Pending 1, Applied 2. Offer is the last advanceable status (pending OQ-002). Visible label is "Pending to Applied" (a substring of the accessible name); the control is a bordered button in theme.text with pointer cursor, hover and a visible focus ring, while the chips stay inert pills; at Interview->Offer focus moves to the row via li tabIndex=-1; success is announced in the existing role=status region (preview RVW-120/121/124/126).'
     status: planned
     requires_review: true
     delivered_at: null
@@ -52,7 +52,7 @@ items:
     traces:
       implements: []
       derives_from: [INT-001, DEC-004]
-    acceptance_criteria: "Add 2 applications, reload the page — both are still present with their statuses."
+    acceptance_criteria: 'Add 2 applications, reload the page — both are still present with their statuses. Banner sits between the chips and the list and mounts only when a save fails, using two fixed strings that name the cause, the consequence and that earlier data is intact; empty-state copy is neutral ("No applications to show") so a discarded payload is not asserted as first-run; ?reset uses removeItem only and strips the parameter (preview RVW-122/123/125).'
     status: planned
     requires_review: true
     delivered_at: null
