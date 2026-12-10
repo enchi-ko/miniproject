@@ -1,5 +1,6 @@
 import js from '@eslint/js'
 import react from 'eslint-plugin-react'
+import reactHooks from 'eslint-plugin-react-hooks'
 import tseslint from 'typescript-eslint'
 
 export default tseslint.config(
@@ -8,17 +9,14 @@ export default tseslint.config(
   ...tseslint.configs.recommended,
   {
     files: ['**/*.{ts,tsx}'],
-    plugins: { react },
+    plugins: { react, 'react-hooks': reactHooks },
     settings: { react: { version: 'detect' } },
     rules: {
+      // Rules of React (RVW-028): sprint 2 adds a write-on-change effect, and the hooks
+      // plugin must be in place before that lands rather than after.
+      ...reactHooks.configs.flat.recommended.rules,
       // DES-001 invariant (b) / TST-012: no user-controlled text may reach a raw-HTML sink.
-      'react/no-danger': 'error',
-      // Scaffold stubs declare their full contract before implementing it (TASK-002/TASK-003);
-      // a leading underscore marks a parameter that is intentionally not read yet.
-      '@typescript-eslint/no-unused-vars': [
-        'error',
-        { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }
-      ]
+      'react/no-danger': 'error'
     }
   },
   {
@@ -26,8 +24,11 @@ export default tseslint.config(
     languageOptions: {
       globals: {
         URL: 'readonly',
+        AbortSignal: 'readonly',
         console: 'readonly',
-        process: 'readonly'
+        fetch: 'readonly',
+        process: 'readonly',
+        setTimeout: 'readonly'
       }
     }
   }
