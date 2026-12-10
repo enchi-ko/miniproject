@@ -27,7 +27,7 @@ items:
     origin_ref: INT-001
     git:
       branch: "gse/sprint-01/chore/scaffold"
-      branch_status: active
+      branch_status: merged
       worktree: null
       worktree_status: null
       last_commit: "2026-12-10T14:40:00Z"
@@ -54,7 +54,7 @@ items:
       implements: []
       derives_from: [INT-001]
     acceptance_criteria: "\"Acme\"/\"Trainer\" is accepted and appears with status Pending; \"\"/\"Trainer\" is refused and nothing is added. Labels carry (required) and a visible 'up to 80 characters' hint; the refusal message sits directly under the offending field inside the form and clears on its first keystroke; a refused submission preserves both typed values (preview RVW-007/008/009/010/014)."
-    status: planned
+    status: in-progress
     requires_review: true
     delivered_at: null
     completed_at: null
@@ -62,7 +62,7 @@ items:
     origin_ref: INT-001
     git:
       branch: "gse/sprint-01/feat/add-application"
-      branch_status: planned
+      branch_status: active
       worktree: null
       worktree_status: null
       last_commit: null
