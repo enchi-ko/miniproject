@@ -277,7 +277,7 @@ workflow_observations:
     summarized: false
 
 last_activity: "/gse:produce"            # e.g., /gse:produce
-last_activity_timestamp: "2026-12-10T15:42:48Z"
+last_activity_timestamp: "2026-12-10T15:57:30Z"
 
 # Per-activity completion history (appended by orchestrator at each transition).
 # Authoritative source for `workflow.completed[*].completed_at` in `.gse/plan.yaml`.
@@ -315,6 +315,10 @@ activity_history:
     completed_at: "2026-12-10T15:42:48Z"
     sprint: 2
     notes: "TASK-004 advance produced ATDD: red aad1426, setup-correction 2088458, green de978b7. Orchestrator re-verified 76/76, lines 95.3%, tsc/eslint/build clean. Scope aligned"
+  - activity: /gse:produce
+    completed_at: "2026-12-10T15:57:30Z"
+    sprint: 2
+    notes: "TASK-005 persistence produced ATDD: red 91af5c3, harness corrections 68a950b/17dcf2b/fb2e81d, green 62e167e (touches no test). Re-verified 105/105, lines 96.8%. Branch gse/sprint-02/feat/persistence NOT yet merged into integration"
 
 # Stale sprint detection (complexity/session-based, not calendar-based)
 sessions_without_progress: 1           # incremented each /gse:go or /gse:resume with no TASK status change

@@ -27,7 +27,7 @@ items:
     origin_ref: INT-001
     git:
       branch: gse/sprint-02/feat/advance-status
-      branch_status: active
+      branch_status: merged
       worktree: .worktrees/sprint-02-feat-advance-status
       worktree_status: active
       last_commit: "de978b7"
@@ -53,7 +53,7 @@ items:
       implements: []
       derives_from: [INT-001, DEC-004]
     acceptance_criteria: 'Add 2 applications, reload the page — both are still present with their statuses. Banner sits between the chips and the list and mounts only when a save fails, using two fixed strings that name the cause, the consequence and that earlier data is intact; empty-state copy is neutral ("No applications to show") so a discarded payload is not asserted as first-run; ?reset uses removeItem only and strips the parameter (preview RVW-122/123/125).'
-    status: planned
+    status: review
     requires_review: true
     delivered_at: null
     completed_at: null
@@ -61,19 +61,19 @@ items:
     origin_ref: INT-001
     git:
       branch: gse/sprint-02/feat/persistence
-      branch_status: planned
-      worktree: null
-      worktree_status: null
-      last_commit: null
+      branch_status: active
+      worktree: .worktrees/sprint-02-feat-persistence
+      worktree_status: active
+      last_commit: "62e167e"
       uncommitted_changes: 0
     github_issue: null
     test_evidence:
-      status: absent
+      status: pass
       campaign_ref: null
-      timestamp: null
-      pass_rate: null
-      code_coverage: null
-      summary: null
+      timestamp: "2026-12-10T15:57:30Z"
+      pass_rate: 100
+      code_coverage: 96.8
+      summary: "105/105 pass (16 files), lines 96.8%% with the 60%% thresholds enforced. ATDD: red 91af5c3, three test-harness corrections (68a950b/17dcf2b/fb2e81d, no assertion changed), green 62e167e touches no test file. Guard order proven both ways (500 junk + 10 -> 10; 999 junk + 1 -> 1; 1000 junk + 1 -> 0). __proto__ case leaves Object.prototype clean. Orchestrator re-verified independently"
     created: "2026-12-10T13:55:00Z"
     updated: "2026-12-10T14:53:49Z"
   - id: TASK-006
