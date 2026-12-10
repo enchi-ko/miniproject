@@ -109,7 +109,7 @@ items:
       timestamp: "2026-12-10T13:59:47Z"
       pass_rate: 100
       code_coverage: 95.12
-      summary: "140/140 pass (114 new: 106 unit + 8 integration); ATDD verified - both acceptance test files unchanged between red 780ff40 and green d30120c; tsc/eslint clean; coverage 95.12% lines; TST-010 still passes unchanged"
+      summary: "142/142 pass (114 new: 106 unit + 8 integration); ATDD verified - both acceptance test files unchanged between red 780ff40 and green d30120c; tsc/eslint clean; coverage 95.12% lines; TST-010 still passes unchanged"
     created: "2026-12-10T13:55:00Z"
     updated: "2026-12-10T13:59:47Z"
 

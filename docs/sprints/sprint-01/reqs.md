@@ -97,6 +97,7 @@ gse:
 - **Target:** under 200 ms with 500 applications already in the list
 - **Measurement:** Chrome (stable) on the development machine, median of 5 runs. The 500-application fixture is passed directly to the list/count rendering path (no UI path exists in sprint 1 to pre-load 500 entries); the measured value is recorded as test evidence, never estimated.
 - **Priority:** Should
+- **Verification status:** **unverified as of 2026-12-10.** The jsdom proxy measured 500 rows at 341.5 ms median — over the 200 ms target — but jsdom is 5–10× slower than a browser at DOM construction and has no layout/paint, so that is not evidence either way. The Chrome measurement is owed at the day-5 review. Do not treat REQ-101 as satisfied until that number exists.
 - **Traces:** derives_from (TASK-003) | tested_by (TST-014) | supersedes (—) | superseded_by (—)
 
 ## Retired Requirements

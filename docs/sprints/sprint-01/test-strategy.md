@@ -199,8 +199,10 @@ gse:
 - **Scenario:** inject a 500-application fixture, render the list and compute the chips
 - **Given:** 500 applications spread across the four statuses
 - **When:** the render path runs (in-memory — page load is measured from sprint 2, TASK-005)
-- **Then:** median of 5 runs < 200 ms in Chrome (stable) on the development machine
-- **Edge cases:** record the measured value as evidence; if it fails, the count derivation (DES-003) is the suspect, not the fixture
+- **Then:** **two instruments, deliberately separated** (corrected 2026-12-10 after the test failed — see the note below).
+  - **jsdom proxy (implemented):** `countByStatus` over 500 entries under 50 ms, and render time scaling roughly linearly from 125 to 500 rows (ratio < 8; quadratic would be ~16). Measured: counts 0.09 ms; render 167.9 ms at 125 rows vs 329.6 ms at 500 rows (1.96×) — jsdom cost is dominated by ~114 ms fixed per-render overhead plus ~0.43 ms/row.
+  - **Chrome (owed, not measured):** the actual median-of-5 under 200 ms in Chrome stable on the development machine, recorded as evidence at the day-5 review. **REQ-101 is NOT verified until that number exists** — jsdom has no layout or paint and cannot decide a browser frame budget.
+- **Edge cases:** record the measured values as evidence; if the browser number fails, the count derivation (DES-003) is the suspect, not the fixture. Do **not** raise the 200 ms target to make the jsdom number pass.
 - **Level:** performance
 
 ## Build Smoke (part of TASK-001 acceptance, recorded for completeness)
