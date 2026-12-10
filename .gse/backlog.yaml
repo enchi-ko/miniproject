@@ -144,3 +144,142 @@ items:
       summary: null
     created: "2026-12-10T14:10:00Z"
     updated: "2026-12-10T14:10:00Z"
+  - id: TASK-008
+    title: "Measure REQ-101 in Chrome and record the campaign"
+    description: "Run the 500-application render in Chrome stable on the development machine, median of 5 runs, record a TCP- campaign, then flip REQ-101 to verified or open a performance fix. TST-014 only asserts the jsdom proxy today."
+    artefact_type: test
+    sprint: null
+    priority: should
+    complexity: 1
+    traces:
+      implements: [REQ-101]
+      derives_from: [TCP-001, RVW-100]
+    acceptance_criteria: "A campaign artefact records command, environment, 5 runs and the median; REQ-101's Verification status changes from unverified to verified with the number, or a fix task is opened with the measurement as evidence."
+    status: open
+    requires_review: false
+    delivered_at: null
+    completed_at: null
+    origin: compound
+    origin_ref: docs/sprints/sprint-01/compound.md
+    git:
+      branch: null
+      branch_status: null
+      worktree: null
+      worktree_status: null
+      last_commit: null
+      uncommitted_changes: 0
+    github_issue: null
+    test_evidence:
+      status: absent
+      campaign_ref: null
+      timestamp: null
+      pass_rate: null
+      code_coverage: null
+      summary: null
+    created: "2026-12-10T14:40:00Z"
+    updated: "2026-12-10T14:40:00Z"
+
+  - id: TASK-009
+    title: "Add a CI workflow (npm ci + tests + build + lockfile drift)"
+    description: "GitHub Actions workflow: npm ci, vitest run --coverage with the 60% thresholds, npm run build, and a package-lock drift check. Pairs naturally with TASK-007 (Pages publish), which also needs an action."
+    artefact_type: config
+    sprint: null
+    priority: should
+    complexity: 1
+    traces:
+      implements: [REQ-003]
+      derives_from: [DEC-008, RVW-053]
+    acceptance_criteria: "A push triggers the workflow; it installs from the lockfile, runs the suite with thresholds, builds, and fails on lockfile drift. Reproducibility no longer depends on discipline."
+    status: open
+    requires_review: true
+    delivered_at: null
+    completed_at: null
+    origin: compound
+    origin_ref: docs/sprints/sprint-01/compound.md
+    git:
+      branch: null
+      branch_status: null
+      worktree: null
+      worktree_status: null
+      last_commit: null
+      uncommitted_changes: 0
+    github_issue: null
+    test_evidence:
+      status: absent
+      campaign_ref: null
+      timestamp: null
+      pass_rate: null
+      code_coverage: null
+      summary: null
+    created: "2026-12-10T14:40:00Z"
+    updated: "2026-12-10T14:40:00Z"
+
+  - id: TASK-010
+    title: "CSP decision at sprint-2 DESIGN (contested rationale)"
+    description: "The security pass contested design.md's dismissal of CSP: script-src 'self' would still block injected inline handlers, which is the payload class the 80-char inputs allow. Decide at DESIGN, or record why not. Constraints: a meta CSP breaks Vite dev HMR, so it must be injected at build; inline style objects need 'unsafe-inline' for style-src."
+    artefact_type: design
+    sprint: null
+    priority: should
+    complexity: 1
+    traces:
+      implements: []
+      derives_from: [RVW-054, DEC-008]
+    acceptance_criteria: "Either a DES- decision adds a production-only CSP with its constraints documented, or a DEC records the explicit reason for no CSP. The existing rationale is not left uncontested."
+    status: open
+    requires_review: false
+    delivered_at: null
+    completed_at: null
+    origin: compound
+    origin_ref: docs/sprints/sprint-01/compound.md
+    git:
+      branch: null
+      branch_status: null
+      worktree: null
+      worktree_status: null
+      last_commit: null
+      uncommitted_changes: 0
+    github_issue: null
+    test_evidence:
+      status: absent
+      campaign_ref: null
+      timestamp: null
+      pass_rate: null
+      code_coverage: null
+      summary: null
+    created: "2026-12-10T14:40:00Z"
+    updated: "2026-12-10T14:40:00Z"
+
+  - id: TASK-011
+    title: "Assign owners for the storage seam (quota message + ?reset)"
+    description: "DES-005 promises that App surfaces a save() quota failure and that a ?reset query parameter clears the stored key, but the component table names no owner for either and App's seed prop is an unvalidated public entry point (RVW-022/052/064). Specify all three in sprint-2 DESIGN before storage.ts is built."
+    artefact_type: design
+    sprint: null
+    priority: must
+    complexity: 1
+    traces:
+      implements: []
+      derives_from: [DEC-008, RVW-064, RVW-052]
+    acceptance_criteria: "The sprint-2 design names the component that renders a quota failure, the place ?reset is read (defensively, after load()), and whether initialApplications survives as a test-only override. TASK-005 can then be built against a complete contract."
+    status: open
+    requires_review: false
+    delivered_at: null
+    completed_at: null
+    origin: compound
+    origin_ref: docs/sprints/sprint-01/compound.md
+    git:
+      branch: null
+      branch_status: null
+      worktree: null
+      worktree_status: null
+      last_commit: null
+      uncommitted_changes: 0
+    github_issue: null
+    test_evidence:
+      status: absent
+      campaign_ref: null
+      timestamp: null
+      pass_rate: null
+      code_coverage: null
+      summary: null
+    created: "2026-12-10T14:40:00Z"
+    updated: "2026-12-10T14:40:00Z"

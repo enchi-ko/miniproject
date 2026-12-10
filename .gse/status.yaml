@@ -261,8 +261,8 @@ workflow_observations:
     severity_trend: improving
     count_raw_entries: 0
 
-last_activity: "/gse:compound"            # e.g., /gse:produce
-last_activity_timestamp: "2026-12-10T14:36:00Z"
+last_activity: "/gse:integrate"            # e.g., /gse:produce
+last_activity_timestamp: "2026-12-10T14:41:00Z"
 
 # Per-activity completion history (appended by orchestrator at each transition).
 # Authoritative source for `workflow.completed[*].completed_at` in `.gse/plan.yaml`.
@@ -312,6 +312,10 @@ activity_history:
     completed_at: "2026-12-10T14:36:00Z"
     sprint: 1
     notes: "Axe 1/2/3 complete. 16 observations -> 6 themes; all 3 ticket proposals skipped at the per-ticket Gate, so methodology-feedback.md written as the local record. LRN-001 (red->green) delivered. sprint-02 seeded, alignment.md written, traceability check clean. Backlog compacted"
+  - activity: /gse:integrate
+    completed_at: "2026-12-10T14:41:00Z"
+    sprint: 1
+    notes: "Axe 2: 3 ticket proposals all skipped at the per-ticket Gate -> methodology-feedback.md written as the local record. Axe 1 debt: 4 of 10 candidates routed to the backlog pool (TASK-008 REQ-101 measurement, TASK-009 CI, TASK-010 CSP Gate, TASK-011 storage-seam owners). Pool now 8 pts against a 3-pt sprint - the allocation decision is sprint-2 planning's to make"
 
 
 # Stale sprint detection (complexity/session-based, not calendar-based)

@@ -230,6 +230,17 @@ Gates, 0 `Discuss`, expert-density prose accepted). It is still one signal type 
 | Theme T4 (trace graph written late) | same | same |
 | Themes T3, T5, T6 | over the 3-ticket cap; local export only | if the same theme recurs in sprint 2 |
 
+
+**Routed to the backlog pool at /gse:integrate (2026-12-10):** four of the ten debt candidates were
+accepted by the user — `TASK-008` (measure REQ-101 in Chrome, ~0.2 pt), `TASK-009` (CI workflow,
+~0.5 pt), `TASK-010` (CSP Gate at sprint-2 DESIGN), `TASK-011` (storage-seam owners: quota message,
+`?reset` reader, seed-prop trust). The remaining six stay documented here and are not queued.
+
+**Plan consequence, stated rather than implied:** the pool now holds 8 points against a 3-point sprint.
+Sprint-2 planning must choose the split explicitly — that is the coach's T1 advisory, and this is
+where it gets answered.
+
+
 ## Summary
 
 ### Key Metrics
