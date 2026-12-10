@@ -39,8 +39,11 @@ workflow:
     - activity: plan
       completed_at: "2026-12-10T14:53:49Z"
       notes: "PLN-002: TASK-004/005/007 = 3 points (card completion). TASK-011 folded into DESIGN as a required step, not a point. Velocity calibration: sprint 1 delivered 3/3 plus ~2.5 review-driven points"
-  active: reqs
-  pending: [design, preview, tests, produce, review, deliver]
+    - activity: reqs
+      completed_at: "2026-12-10T15:05:39Z"
+      notes: "REQ-004 (advance, 6 ACs) + REQ-005 (persistence, 10 ACs) approved; REQ-001 AC5 unit fixed. requirements-analyst pass: 1 HIGH + 6 MEDIUM + 1 LOW, all resolved. Quality matrix added; sprint-1 Reliability/Accessibility deferrals closed in scope"
+  active: design
+  pending: [preview, tests, produce, review, deliver]
   skipped: []
 
 coherence:
@@ -66,4 +69,4 @@ risks:
     mitigation: "TESTS decides whether to add Playwright or extend scripts/smoke-dev.mjs; do not let PRODUCE claim E2E coverage it lacks."
 
 created: "2026-12-10T14:53:49Z"
-updated: "2026-12-10T14:53:49Z"
+updated: "2026-12-10T15:05:39Z"

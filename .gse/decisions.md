@@ -254,3 +254,51 @@ Each DEC-NNN entry follows this canonical structure — the single DEC format; a
   - impacts: [TASK-001, TASK-002, TASK-003]
 - **Status:** accepted
 - **Decided by:** user
+### DEC-010 — Narrow CSP adopted, injected at build
+
+- **Sprint:** 2
+- **Type:** architectural
+- **Tier:** Gate
+- **Date:** 2026-12-10
+- **Activity:** /gse:design (DES-009; answers the security pass's RVW-054 from sprint 1)
+- **Decision:** Ship a narrow Content-Security-Policy as a `<meta http-equiv>` injected only in the production build: `default-src 'self'; script-src 'self'; object-src 'none'; base-uri 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:`. A test asserts the built `dist/index.html` carries it.
+- **Context:** GitHub Pages cannot set response headers, so any policy must be meta-based — which supports neither `frame-ancestors` nor `report-uri`. The sprint-1 design dismissed CSP as "nil value"; the security pass argued that dismissal conflated "no third-party origin" with "no inline-script risk", and the question had been deferred twice since.
+- **Options considered:** (1) narrow build-time CSP + a test on the built output; (2) an explicit no-CSP DEC with a precise rationale; (3) defer again. The agent laid out what a CSP does and does not buy here before the choice: React escaping plus the TST-012 sink guard are the primary control; CSP is defence in depth against a regression or a compromised build artefact, and cannot mitigate the shared-origin `localStorage` exposure.
+- **Chosen:** Option 1.
+- **Rationale:** cheap, catches regressions, and puts the policy under test so a future build change cannot silently drop it. The `style-src 'unsafe-inline'` concession is recorded rather than hidden.
+- **Consequence horizon:**
+  - **Now:** ~0.3 point outside the sprint budget; a meta CSP is strictly weaker than a header policy and cannot set `frame-ancestors`.
+  - **3 months:** any future inline-script or third-party runtime origin fails loudly in the browser console instead of silently widening the trust boundary.
+  - **1 year:** if the app ever moves behind a host that can set headers, the same directives promote to real headers with `frame-ancestors` added.
+- **Reversibility:** Low cost
+- **Review trigger:** First time a runtime third-party origin or an inline script is genuinely needed — the policy will have to be relaxed, deliberately.
+- **Traces:**
+  - derives_from: [RVW-054, DEC-008]
+  - impacts: [DES-009, TASK-010, TASK-007]
+- **Status:** accepted
+- **Decided by:** user
+
+### DEC-011 — Storage contract extended (cap 500, id rules, unavailable reason, list-level advance)
+
+- **Sprint:** 2
+- **Type:** architectural
+- **Tier:** Gate
+- **Date:** 2026-12-10
+- **Activity:** /gse:design (DES-007; satisfies REQ-005 AC6/AC7/AC9 and REQ-004's domain ownership)
+- **Decision:** `DES-005`'s contract gains four clauses: **cap 500** entries on read (reconciled with REQ-101's 500-entry fixture); **`id` must be a non-empty string, unique within the payload**, else the entry is dropped; **`save()` returns `{ok:false, reason:'quota'|'unavailable'}`** and `load()` catches a throwing store; and the domain exposes **`advanceApplication(list, id)`**, idempotent at `offer`.
+- **Context:** The analyst pass (RVW-102/106) found that the contract promised a cap with no number, validated `id` only as "a string", and had one failure reason — while rows are keyed by `id` and advance selects its target by identifier, so a duplicate id from a tampered blob could advance two rows at once (breaching REQ-004 AC3). TASK-011 existed precisely to force this before `TASK-005` was produced.
+- **Options considered:** (1) extend the contract in place; (2) leave it and let PRODUCE invent the missing clauses.
+- **Chosen:** Option 1.
+- **Rationale:** an unspecified invariant becomes an arbitrary constant invented under time pressure, and the cap's value must agree with the performance requirement's fixture or the read path discards data REQ-101 assumes exists.
+- **Consequence horizon:**
+  - **Now:** a slightly larger contract; `TASK-005` inherits a complete specification instead of inventing one.
+  - **3 months:** tampered blobs degrade to dropped entries rather than duplicated keys or double advances.
+  - **1 year:** any alternative store (IndexedDB, a server) reuses the same validation rules unchanged.
+- **Reversibility:** Low cost before TASK-005 lands; Medium afterwards (stored data already shaped).
+- **Review trigger:** When a real user needs more than 500 tracked applications — the cap then becomes a UI decision, not a guard.
+- **Traces:**
+  - derives_from: [RVW-102, RVW-106, DEC-008]
+  - impacts: [DES-007, TASK-005, TASK-011]
+- **Status:** accepted
+- **Decided by:** user
+

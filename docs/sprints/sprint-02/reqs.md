@@ -7,7 +7,7 @@ gse:
   traces:
     derives_from: [PLN-001]
     decided_by: [DEC-003, DEC-004, DEC-005]
-  status: draft
+  status: approved
   carried_from: 1
   created: "2026-12-10"
   updated: "2026-12-10"
@@ -40,7 +40,7 @@ gse:
 - **Feature:** application-intake
 - **Status:** approved
 - **Since:** sprint 1
-- **Changed:** sprint 1 — DESIGN (OQ-005 → DES-004), folded into this REQ at FIX (review RVW-096): AC7 added — a refusal displays an inline message under the offending field and preserves both typed values
+- **Changed:** sprint 2 — AC5 now names the unit (80 UTF-16 code units, measured after trimming), closing RVW-036 · sprint 1 — DESIGN (OQ-005 → DES-004) added AC7 at FIX (RVW-096)
 - **Type:** functional
 - **Actor:** job seeker
 - **Capability:** record an application by giving a company and a role; every new application starts at status Pending
@@ -51,7 +51,7 @@ gse:
   2. Given company "" and role "Trainer", when she submits, then no application is added and the list is unchanged.
   3. Given company "Acme" and role "", when she submits, then no application is added and the list is unchanged.
   4. Given company "   " (whitespace only) and role "Trainer", when she submits, then the submission is refused — both fields are trimmed before the emptiness check, so whitespace alone counts as empty.
-  5. Given a company or role longer than 80 characters, when she submits, then the submission is refused (no application is added).
+  5. Given a company or role longer than 80 **UTF-16 code units, measured after trimming**, when she submits, then the submission is refused (no application is added).
   6. Given an accepted submission, then the status shown for it is Pending and not any later status.
   7. Given any refusal, then a message identifying the offending field is displayed directly under that field, and both typed values remain in the form (DES-004, from OQ-005).
 - **Traces:** implemented_by (TASK-002) | tested_by (TST-001, TST-002, TST-003, TST-004, TST-005, TST-008, TST-010, TST-016, TST-017, TST-018) | supersedes (—) | superseded_by (—)
@@ -94,40 +94,46 @@ gse:
 ### REQ-004 — Advance an application's status
 
 - **Feature:** status-lifecycle
-- **Status:** draft
+- **Status:** approved
 - **Since:** sprint 2
 - **Changed:** —
 - **Type:** functional
 - **Actor:** job seeker
-- **Capability:** move an application exactly one step along Pending → Applied → Interview → Offer by acting on its status; Offer is terminal
+- **Capability:** advance an application exactly one step along Pending → Applied → Interview → Offer by activating that row's **advance control** — a button whose accessible name identifies both the application and the target status (e.g. "Advance Acme to Applied"). An Offer row exposes no advance control.
 - **Rationale:** she needs to record progress as it happens, without editing the text she already entered
 - **Priority:** Must
-- **Acceptance Criteria:**
-  1. Given "Acme" at Pending in a 3-application list (2 Pending, 1 Applied), when she acts on its status, then Acme becomes Applied and the chips read Pending 1, Applied 2, Interview 0, Offer 0, Total 3.
-  2. Given an application at Offer, when she acts on its status, then its status stays Offer and the chips are unchanged (Offer is terminal — DEC-005).
-  3. Given any advance, then only the acted-on application changes; every other row keeps its status.
-  4. Given any advance, then the change is exactly one step — Pending can never become Interview directly (DEC-005 fixes the order; there is no skipping).
-  5. Given an advance, then the counts recompute from the rows in the same render, so no chip can disagree with the statuses shown (REQ-002 AC4 still holds).
+- **Acceptance Criteria:** *(verification level in italics)*
+  1. Given "Acme" at Pending in a 3-application list (2 Pending, 1 Applied), when she activates Acme's advance control, then Acme becomes Applied and the chips read Pending 1, Applied 2, Interview 0, Offer 0, Total 3. *(integration — rendered App)*
+  2. Given any single status, `nextStatus` maps exactly and only: pending→applied, applied→interview, interview→offer, offer→offer. *(unit, table-driven)*
+  3. Given an application at Pending, when she activates its control three times, then it reaches Offer; thereafter the row renders **no advance control** (absence, not a no-op click). *(integration + unit on `nextStatus('offer') === null`)*
+  4. Given any advance, then only the targeted row changes — every other row keeps its company, role, status and position. *(integration)*
+  5. Given any advance, then the five chips equal a recount of the rendered rows, so no chip can disagree with the rows (REQ-002 AC4 restated for the advance path). *(integration)*
+  6. Given keyboard-only use, then each advance control is reachable by Tab, activatable with Enter or Space, shows a visible focus indicator, and its accessible name contains the company and the target status. *(integration — accessibility was deferred in sprint 1; this is the first interactive list control, so that deferral is not inherited silently)*
 - **Traces:** implemented_by (TASK-004) | tested_by (—) | supersedes (—) | superseded_by (—)
 
 ### REQ-005 — Applications and their statuses survive a page reload
 
 - **Feature:** persistence
-- **Status:** draft
+- **Status:** approved
 - **Since:** sprint 2
 - **Changed:** —
 - **Type:** functional
 - **Actor:** job seeker
-- **Capability:** close or reload the page and find the same applications with the same statuses, stored in the browser
+- **Capability:** close or reload the page and find the same applications with the same statuses, stored in this browser
 - **Rationale:** the card's whole premise is that she stops losing track; data that dies on reload defeats it
 - **Priority:** Must
-- **Acceptance Criteria:**
-  1. Given 2 applications added and 1 of them advanced, when the page is reloaded, then both applications are present with their exact statuses.
-  2. Given a stored payload that is not valid JSON, or that contains an entry whose `status` is outside the four allowed values, when the page loads, then the page renders and the invalid entry is dropped rather than shown with a blank status or crashing the app (DEC-008 read-validation).
-  3. Given a stored payload whose `company` or `role` is empty/whitespace-only or longer than the 80-character bound, when the page loads, then that entry is dropped rather than rendered (DEC-008 re-applies the input rules on read).
-  4. Given no stored payload at all, when the page loads, then the empty state and five zero chips are shown and no error appears.
-  5. Given a save that cannot complete (storage quota exceeded or storage unavailable), then the app reports the failure to the user instead of silently losing the change (DES-005 `save()` returns a result).
-- **Traces:** implemented_by (TASK-005) | tested_by (—) | supersedes (—) | superseded_by (—)
+- **Acceptance Criteria:** *(verification level in italics)*
+  1. Given 2 applications added and 1 advanced, when the page is reloaded, then both are present with their exact statuses. *(integration — jsdom unmount then fresh render over the real `localStorage`, **rendering `App` with no seed prop**; a labelled proxy for a browser reload. The authoritative check is the real-browser reload at the Pages URL, owned by TASK-007.)*
+  2. Given a stored payload that is **not valid JSON**, when the page loads, then the empty state and five zero chips are shown, no error appears and no exception escapes. *(unit on `load()` — whole payload discarded, per contract)*
+  3. Given N valid entries **plus one whose `status` is outside the four allowed values**, when the page loads, then the invalid entry is not rendered, the other N are, and the four counts plus Total account for exactly N rows. *(unit on `load()` + integration)*
+  4. Given a payload in which **every** entry is invalid, when the page loads, then the empty state is shown and nothing crashes. *(unit)*
+  5. Given a payload whose `company` or `role` is empty, whitespace-only, or longer than the bound in REQ-001 AC5, when the page loads, then that entry is dropped rather than rendered. *(unit — same unit as REQ-001 AC5)*
+  6. Given a payload containing an **empty `id` or a duplicate `id`**, when the page loads, then the offending entry is dropped and no two rendered rows share an `id`. *(unit — rows are keyed by `id`, and REQ-004 selects its target by identifier)*
+  7. Given a payload holding **more than 500 entries**, when the page loads, then the first 500 are kept, the rest dropped, and the counts account for exactly what is rendered (reconciled with REQ-101's 500-entry fixture). *(unit)*
+  8. Given no stored payload at all, when the page loads, then the empty state and five zero chips are shown and no error appears. *(integration)*
+  9. Given a save that cannot complete — quota exceeded, or the store unavailable/throwing — then the app **reports the failure on screen** (visible message, not a console log), the row stays visible for this session, and the message states the change will not survive a reload. A failed save is never silent. *(unit on `save()` → `{ok:false, reason:'quota'|'unavailable'}`; integration on the rendered message)*
+  10. Given the URL **without** a reset parameter, then nothing is cleared; given the explicit `?reset` parameter, then the key is cleared once at load and the empty state is shown; normal navigation never clears anything. *(unit on the reader — the only destructive path, narrow by construction because it routes around DEC-005)*
+- **Traces:** implemented_by (TASK-005, TASK-007) | tested_by (—) | supersedes (—) | superseded_by (—)
 
 ## Non-Functional Requirements
 
@@ -176,3 +182,33 @@ and `docs/sprints/sprint-01/reqs.md`._
 _Not carried, by design: the sprint-1 Quality Coverage Matrix and the Requirements Quality Pass table
 (`RVW-001..006`) are per-run outputs of `/gse:reqs` and stay in `docs/sprints/sprint-01/reqs.md`. Sprint
 2 regenerates them when its own REQs (TASK-004/005/007) are elicited._
+
+## Quality Coverage Matrix
+
+_Results of the ISO 25010-inspired checklist (Step 7) for sprint 2's requirements._
+
+| Quality Dimension | Covered? | Requirements | Gaps / Deferred |
+|-------------------|----------|--------------|-----------------|
+| Performance | Partial | REQ-101 | Unchanged and **still unverified in a browser**; TASK-008 owns the measurement. REQ-005 AC7's 500-entry cap is reconciled with REQ-101's fixture |
+| Security | Covered | REQ-005 AC2–AC7, AC10 | The read path is the trust boundary (DEC-008). CSP stays contested (RVW-054) and is on this sprint's DESIGN agenda (TASK-010) |
+| Reliability | **Closed** | REQ-005 AC9 | Sprint 1 deferred this pending persistence. Now specified: failed writes are reported, never silent; unreadable or unavailable stores degrade to the empty state |
+| Usability | Covered | REQ-004 AC1/AC3/AC6 | First interactive list control; failure surfaces named |
+| Maintainability | Partial | — | Coverage floor enforced since FIX; no new target set for sprint 2 |
+| Accessibility | **Closed (scoped)** | REQ-004 AC6 | Sprint 1 deferred it as "acceptable for a two-day demo". Not inherited silently: keyboard reach, activation, focus indicator and accessible name are required for the new control. Full WCAG conformance remains out of scope |
+| Compatibility | Partial | REQ-005 AC1 | Desktop browsers; private-mode storage falls under AC9's "unavailable" branch |
+
+## Requirements Quality Pass (requirements-analyst, Step 7.5)
+
+_1 HIGH, 6 MEDIUM, 1 LOW. All HIGH/MEDIUM resolved before approval; the LOW closed by the unit definition._
+
+| Finding | Severity | Disposition |
+|---------|----------|-------------|
+| RVW-101 | HIGH | **Fixed** — AC2 split into payload-level (invalid JSON → empty state), entry-level (one bad status dropped, N rendered, counts account for N) and all-invalid. The old wording asked for an outcome the contract could not produce |
+| RVW-102 | MEDIUM | **Fixed** — AC9 names the observable and the level, extends the contract to `reason: 'quota' \| 'unavailable'`, and states the row stays visible while the message says it will not survive reload |
+| RVW-103 | MEDIUM | **Fixed** — affordance named in the Capability and reused in AC1/AC3/AC6 (button + accessible name), plus a keyboard criterion |
+| RVW-104 | MEDIUM | **Fixed** — AC2 asserts the transition table at unit level; AC3 asserts the *absence* of a control at Offer instead of a click that does nothing |
+| RVW-105 | MEDIUM | **Fixed** — AC2 is the full transition table; AC3 covers all three steps (the demo's "move one to Interview") and the terminal case; AC5 restated as an observable recount |
+| RVW-106 | MEDIUM | **Fixed** — AC6 (id validity/uniqueness), AC7 (500-entry cap), AC10 (`?reset`) added; the contract now states all three |
+| RVW-107 | MEDIUM | **Fixed** — every criterion carries its level and mechanism; the jsdom remount is labelled a proxy; the seed prop is excluded from the persistence test; TASK-007 joins `implemented_by` so the browser evidence is on the trace chain |
+| RVW-108 | LOW | **Fixed** — REQ-001 AC5 names the unit; REQ-005 AC5 references it |
+| RVW-109 | MEDIUM | **Fixed** — this matrix and this table exist; the two sprint-1 deferred dimensions (Reliability, Accessibility) are closed in scope, not silently inherited |

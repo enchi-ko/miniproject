@@ -4,11 +4,11 @@ gse:
   sprint: 2
   branch: gse/sprint-02/integration
   traces:
-    derives_from: [PLN-001]
-    implements: [REQ-001, REQ-002, REQ-003, REQ-101]
+    derives_from: [PLN-002]
+    implements: [REQ-004, REQ-005]
     tested_by: [TST-011, TST-012, TST-013]
-    decided_by: [DEC-003, DEC-004, DEC-006, DEC-007, DEC-008]
-  status: seeded
+    decided_by: [DEC-004, DEC-005, DEC-008, DEC-010, DEC-011]
+  status: draft
   carried_from: 1
   created: "2026-12-10"
   updated: "2026-12-10"
@@ -45,6 +45,50 @@ the domain module imports nothing from `react`; no user-controlled text ever rea
 (`TST-011`, `TST-012`) and, for the sink list, by `react/no-danger` at error level. Sprint 2 adds a
 third input to that boundary: every value read back from `localStorage`.
 
+## Design Decisions
+
+_Per sprint — the DES- decisions taken in sprint 2 (not carried to the next sprint)._
+
+### DES-006 — The status itself becomes the advance control; Offer renders plain text
+
+- **Context:** INT-001 says "clicking the status advances it"; sprint 1 rendered the status as an inert plain-text span precisely so it did not look clickable (RVW-013). Now it *is* clickable, so it must look clickable — the inverse of the same rule. REQ-004 AC6 requires keyboard reach, activation by Enter/Space, a visible focus ring and an accessible name.
+- **Options Considered:** 1. The status becomes a real `<button>` with an explicit affordance (border/background, pointer cursor, focus ring); 2. a separate "Advance" button in a new column; 3. a chevron icon button at the row end.
+- **Decision:** Option 1 — the status renders as a `<button>` whose accessible name is "Advance <company> from <status> to <next status>". At `offer` the row renders plain text instead (no button, no disabled control): absence is honest, a control that does nothing is not.
+- **Rationale:** matches the card's wording exactly, keeps one control per row, and satisfies the accessibility criteria without adding a column to a three-column row.
+- **Trade-offs:** the status now carries a visual affordance that must not be mistaken for a badge; the plain-text-at-Offer case adds one conditional to `ApplicationList`.
+- **Implements:** REQ-004
+- **Status:** accepted
+
+### DES-007 — Storage contract extended: cap, id rules, unavailable-store reason, list-level advance
+
+- **Context:** the sprint-1 contract (`DES-005`) promised a cap with no number, validated `id` only as "a string", and had one failure reason (`quota`). REQ-005 AC6/AC7/AC9 require an id rule, a stated cap and an "unavailable" branch; REQ-004 requires the advance rule to live in the domain module (DES-001 forbids components re-implementing it).
+- **Options Considered:** 1. extend the existing contract in place (cap 500, `id` non-empty and unique, `reason: 'quota' | 'unavailable'`, `load()` catches a throwing store, add `advanceApplication(list, id)`); 2. leave the contract and let PRODUCE invent the missing clauses.
+- **Decision:** Option 1 — recorded as **DEC-011**.
+- **Rationale:** an unspecified invariant becomes an arbitrary constant invented under time pressure; the cap's value must agree with REQ-101's 500-entry fixture, or the read path silently discards data the performance requirement assumes exists.
+- **Trade-offs:** the contract grows; `advanceApplication` duplicates nothing but must be idempotent at `offer`.
+- **Implements:** REQ-004, REQ-005
+- **Status:** accepted — DEC-011
+
+### DES-008 — Save failure surfaces as an inline banner owned by `App`
+
+- **Context:** DES-005 promised that `save()` returns a failure "so `App` can surface it", but no component or element existed to render it (RVW-064). REQ-005 AC9 requires a visible message, the row staying visible, and the message saying the change will not survive a reload.
+- **Options Considered:** 1. persistent inline banner above the list, cleared by the next successful save; 2. transient toast; 3. revert the row so memory matches storage.
+- **Decision:** Option 1 — `App` owns `saveFailure` state and renders `<div role="alert">` above the application list.
+- **Rationale:** persistent and unmissable without blocking further work; a toast can auto-dismiss before it is read, and reverting the row contradicts AC9.
+- **Trade-offs:** a second shared-state entry in `App`; the banner must clear on the next successful save, not on a timer.
+- **Implements:** REQ-005
+- **Status:** accepted
+
+### DES-009 — Narrow CSP injected at build, with a test on the built output
+
+- **Context:** the sprint-1 security pass contradicted `design.md`'s dismissal of CSP, and the question has been deferred twice. GitHub Pages cannot set response headers, so any policy must live in `<meta http-equiv>` — which supports neither `frame-ancestors` nor `report-uri`, and must be injected at build only (a dev-time meta breaks Vite's HMR, which needs inline script and a websocket).
+- **Options Considered:** 1. narrow build-time CSP plus a test asserting it in `dist/index.html`; 2. an explicit no-CSP DEC; 3. defer again.
+- **Decision:** Option 1 — `default-src 'self'; script-src 'self'; object-src 'none'; base-uri 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:`. Recorded as **DEC-010**.
+- **Rationale:** the sink guard (policy test TST-012) plus React escaping are the primary control; the CSP is defence in depth against a regression or a compromised build artefact, and a test on the built output means a future build change cannot silently drop it.
+- **Trade-offs:** `style-src` needs `'unsafe-inline'` because the components use inline style objects — a real weakening, stated rather than hidden. Meta CSP cannot set `frame-ancestors`. It does **not** mitigate the shared origin's `localStorage` exposure (DEC-004's amendment); that remains covered by the namespaced key and DEC-008's read validation.
+- **Implements:** REQ-003 (delivery), DEC-008
+- **Status:** accepted — DEC-010
+
 ## Component Diagram
 
 _Carried over sprint to sprint._
@@ -69,11 +113,11 @@ Responsibilities:
 | Component | Responsibility | Imports |
 |-----------|----------------|---------|
 | `src/domain/applications.ts` | Types, `STATUS_ORDER`, validation, `addApplication`, `countByStatus`, `nextStatus` (sprint 2) | nothing (framework-free — enforced by a policy test) |
-| `src/App.tsx` | Owns the single `applications` array; composes the three components | domain |
+| `src/App.tsx` | Owns the single `applications` array and `saveFailure`; renders the failure banner (DES-008); dispatches advance to the domain | domain, storage |
 | `src/components/ApplicationForm.tsx` | Two fields + submit; renders inline field errors | domain (validation) |
-| `src/components/ApplicationList.tsx` | Rows: company, role, status | domain (types) |
+| `src/components/ApplicationList.tsx` | Rows: company, role, status. The status is an **advance button** when a next status exists and plain text at `offer` (DES-006); newest-first render | domain (types, `nextStatus`) |
 | `src/components/StatusChips.tsx` | Five chips: four statuses + Total, zero counts included | domain (counts) |
-| `src/storage.ts` | Read/write the array (sprint 2, TASK-005) | domain |
+| `src/storage.ts` | Validated read (`load`) and write-with-result (`save`) over `localStorage`, key `jobtrack.v1.applications` (DES-005/DES-007, DEC-011) | domain |
 
 _Status as of the carry-over: the five rows above exist and are delivered; `src/storage.ts` does not
 exist yet and arrives with TASK-005. `src/styles/theme.ts` (the token layer added at FIX, `RVW-097`)
@@ -102,7 +146,8 @@ _Carried over sprint to sprint._
   - `countByStatus(list: readonly Application[]): Record<Status, number> & { total: number }`
     - Returns a count for **all four** statuses, zero included, plus `total` = list length (REQ-002 AC1/AC2). Derived only — never stored (DES-003).
     - **Amended at FIX for `RVW-091`:** `total` is the sum of the four status counts, not `list.length`. An entry whose `status` is outside `STATUS_ORDER` is not counted and therefore not totalled — so a total can never count a row no chip accounts for (REQ-002 AC4).
-  - `nextStatus(status: Status): Status | null` — sprint 2 (TASK-004); `null` at `offer` so Offer is terminal (DEC-005). **Not built yet.**
+  - `nextStatus(status: Status): Status | null` — the transition table, exactly: `pending→applied`, `applied→interview`, `interview→offer`, `offer→null`. No other mapping exists (DEC-005).
+  - `advanceApplication(list: readonly Application[], id: string): Application[]` — returns a new list with only the matched application advanced one step; returns the same content unchanged when the id is unknown or the target is at `offer` (idempotent at the terminal). The advance rule lives here, never in a component (DES-001, DES-007/DEC-011). **Not built yet.**
   - **Import policy:** this module imports nothing from `react`, and no component may re-implement validation, counting or advancing.
   - **Not in this contract, delivered anyway:** `STATUS_LABELS` is a public export of this module (`RVW-061`); sprint 2 should either document it here or make it internal.
 
@@ -114,7 +159,10 @@ _Carried over sprint to sprint._
   - `load(): Application[]` — returns `[]` when nothing is stored or the stored JSON is unreadable. **It is a validation boundary, not a parse boundary:** parse, require an array, then validate each entry field by field — `id` a string, `company`/`role` strings re-trimmed and re-checked against the 1–80 bound, `status` ∈ `STATUS_ORDER`. Fresh objects are built field by field; parsed entries are **never** merged with `Object.assign`/spread-into-defaults (`__proto__` pollution, RVW-001). Invalid entries are dropped, the entry count is capped, and an unknown `status` is dropped rather than defaulted (a defaulted `hired` would otherwise count as a fifth key and break REQ-002 AC4).
   - `save(list: readonly Application[]): { ok: true } | { ok: false; reason: 'quota' }` — writes the whole array; a `QuotaExceededError` is caught and **returned**, not thrown into a React event handler, so `App` can surface it (with DEC-005's append-only growth, an unreported quota failure is silent data loss).
   - Invariants: stored values use the named `Status` strings (DES-002); `load()` never throws into render and never returns a value outside the `Application` contract; only normalized objects reach React.
-  - **Escape hatch:** a `?reset` query parameter clears the key (and the README documents the devtools equivalent). Without it, DEC-005's no-delete rule plus a poisoned blob would leave the page permanently unusable.
+  - **Escape hatch:** a `?reset` query parameter clears the key once at load; ordinary navigation never clears anything. Without it, DEC-005's no-delete rule plus a poisoned blob would leave the page permanently unusable.
+  - **Entry cap:** at most **500** entries are read; the first 500 are kept and the rest dropped (DEC-011 — the value is reconciled with REQ-101's 500-entry fixture, and is a `must`-level agreement, not an arbitrary constant).
+  - **`id` rule:** an `id` must be a non-empty string and unique within the payload. Empty or duplicate ids cause the entry to be dropped — rows are keyed by `id`, and advance selects its target by identifier (DEC-011).
+  - **Unavailable store:** `load()` catches a store that throws (blocked cookies, private mode) and returns `[]`; `save()` returns `{ ok: false, reason: 'unavailable' }`. The failure reachable through a throwing `setItem` with `name === 'QuotaExceededError'` returns `reason: 'quota'` (REQ-005 AC9).
   - **Open seam (`RVW-064`):** this contract promises a quota message site and a `?reset` reader, and the component table above assigns neither an owner. Sprint 2's DESIGN should assign both before TASK-005 is produced rather than at REVIEW.
 
 ## Data Model
@@ -136,6 +184,7 @@ _Carried over sprint to sprint._
 | Name | Scope (components) | Mechanism | Rationale | Traces |
 |------|-------------------|-----------|-----------|--------|
 | `applications` | `App` (owner), `ApplicationList`, `StatusChips`, `ApplicationForm` (append) | React state held once in `App`, passed down as props; from sprint 2 mirrored to `localStorage` on change | Rows and counts must read the same list — REQ-002 AC4 forbids a count that disagrees with a row. One array prevents a second, drifting copy. | REQ-001, REQ-002 |
+| `saveFailure` | `App` (owner), `ApplicationList` region (renders the banner) | React state in `App`, set when `save()` returns `ok:false`, cleared by the next successful save | A failed write must be visible and persistent (REQ-005 AC9, DES-008); it is not a toast and not a timer | REQ-005 |
 | `fieldErrors` | `ApplicationForm` only | local component state | Per-submission validation feedback (DES-004); nothing outside the form reads it, so it is not shared state | REQ-001 |
 
 ## Technology Choices

@@ -268,13 +268,17 @@ workflow_observations:
     sprint: 2
     summarized: false
 
-last_activity: "/gse:plan"            # e.g., /gse:produce
-last_activity_timestamp: "2026-12-10T14:53:49Z"
+last_activity: "/gse:reqs"            # e.g., /gse:produce
+last_activity_timestamp: "2026-12-10T15:05:39Z"
 
 # Per-activity completion history (appended by orchestrator at each transition).
 # Authoritative source for `workflow.completed[*].completed_at` in `.gse/plan.yaml`.
 # Scoped to the current sprint — reset when `/gse:plan --strategic` creates a new sprint.
-activity_history: []                   # reset at sprint promotion; sprint-1 history archived in docs/sprints/sprint-01/plan-summary.md
+activity_history:
+  - activity: /gse:reqs
+    completed_at: "2026-12-10T15:05:39Z"
+    sprint: 2
+    notes: "REQ-004/REQ-005 approved after the analyst pass (1 HIGH: AC2 conflated payload- and entry-level failure; 6 MEDIUM incl. missing cap/id/reset coverage). REQ-001 AC5 unit named"                   # reset at sprint promotion; sprint-1 history archived in docs/sprints/sprint-01/plan-summary.md
 
 # Stale sprint detection (complexity/session-based, not calendar-based)
 sessions_without_progress: 0           # incremented each /gse:go or /gse:resume with no TASK status change
