@@ -95,7 +95,7 @@ describe('TST-022 one entry with an unknown status is dropped; the valid ones su
     const loaded = load()
 
     expect(({} as { polluted?: unknown }).polluted).toBeUndefined()
-    expect(Object.prototype.hasOwnProperty('polluted')).toBe(false)
+    expect(Object.hasOwn(Object.prototype, 'polluted')).toBe(false)
     expect(loaded).toHaveLength(1)
     expect(loaded[0]).toEqual({
       id: 'a',
