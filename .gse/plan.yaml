@@ -1,107 +1,69 @@
 # GSE-One Sprint Plan
 # Created by /gse:plan --strategic. Maintained by orchestrator throughout sprint.
-# Target: .gse/plan.yaml
 
 version: 1
-id: PLN-001
-sprint: 1
+id: PLN-002
+sprint: 2
 mode: full
-status: completed                     # sprint delivered 2026-12-10; archived in docs/sprints/sprint-01/plan-summary.md
-goal: "Day 5 — record an application and see the list with per-status counts, delivered and pushed."
+status: active                            # activated 2026-12-10 on user approval
+goal: "Day 6 — advance a status, survive a reload, publish the app to GitHub Pages."
 
 tasks:
-  - id: TASK-001
+  - id: TASK-004
     order: 1
     complexity: 1
-    branch: gse/sprint-01/chore/scaffold
-  - id: TASK-002
+    branch: gse/sprint-02/feat/advance-status
+  - id: TASK-005
     order: 2
     complexity: 1
-    branch: gse/sprint-01/feat/add-application
-  - id: TASK-003
+    branch: gse/sprint-02/feat/persistence
+  - id: TASK-007
     order: 3
     complexity: 1
-    branch: gse/sprint-01/feat/list-and-counts
+    branch: gse/sprint-02/chore/pages-publish
 
 budget:
   total: 3
-  consumed: 3
-  remaining: 0
+  consumed: 0
+  remaining: 3
 
 workflow:
   expected: [collect, assess, plan, reqs, design, preview, tests, produce, review, deliver]
   completed:
     - activity: collect
-      completed_at: "2026-12-10T12:54:00Z"
-      notes: "Internal inventory: 6 project files, 2 tracked artefacts, 0 dependencies, no sprint dirs"
+      completed_at: "2026-12-10T14:53:49Z"
+      notes: "Incremental inventory: 36 project files, 13 tracked artefacts, 9 test files, 2 runtime deps; S02 seeded; one uncommitted local dashboard patch (documented)"
     - activity: assess
-      completed_at: "2026-12-10T12:54:42Z"
-      notes: "6 goals all uncovered (greenfield), 2 at risk via OQ-002/OQ-004; 0 new TASKs — gaps map to existing seeds"
+      completed_at: "2026-12-10T14:53:49Z"
+      notes: "Card coverage: 3 goals met, REQ-101 partial/unverified, advance + reload + live URL uncovered (tasks exist, no REQs yet), storage contract gap"
     - activity: plan
-      completed_at: "2026-12-10T14:10:00Z"
-      notes: "OQ-003 resolved (DEC-003): client-only, 6 points total; OQ-004 resolved (DEC-004): browser storage; sprint 1 = TASK-001/002/003"
-    - activity: reqs
-      completed_at: "2026-12-10T13:16:55Z"
-      notes: "Sprint 1 REQs approved: REQ-001 intake, REQ-002 list+counts, REQ-003 build, REQ-101 performance. OQ-001/OQ-002 resolved (DEC-005). requirements-analyst pass: 6 findings (3 MEDIUM) all fixed before approval"
-    - activity: design
-      completed_at: "2026-12-10T13:21:49Z"
-      notes: "DES-001..DES-005 approved; DEC-006 domain module, DEC-007 string statuses, DEC-008 hardened storage contract. Security pass: 3 MEDIUM + 1 LOW, all amended in. 5 inform-tier decisions accepted as-is"
-    - activity: preview
-      completed_at: "2026-12-10T13:28:09Z"
-      notes: "Static wireframes approved. UX pass: 9 findings (1 MEDIUM, 8 LOW, no HIGH) all amended; CSS/attribute items folded into TASK-002/003 acceptance criteria"
-    - activity: tests
-      completed_at: "2026-12-10T13:35:28Z"
-      notes: "Test strategy approved: 15 TSTs (8 unit, 3 integration, 3 policy, 1 performance), E2E deferred to sprint 2, coverage floor kept at 60%, ATDD via testing.strategy=auto"
-    - activity: produce
-      completed_at: "2026-12-10T13:59:47Z"
-      notes: "Produce phase complete: TASK-001 scaffold, TASK-002 intake (ATDD), TASK-003 list/chips (ATDD). All three merged into integration. 140/140 tests, coverage 95.12%. REQ-101 measured test (TST-014) still unwritten - carried into REVIEW"
-    - activity: review
-      completed_at: "2026-12-10T14:06:13Z"
-      notes: "7 perspectives; 1 HIGH (policy tests TST-011/012/013/015 unimplemented), 9 MEDIUM consolidated from ~60 raw findings. State ledger corruption found and repaired during review. fix inserted"
-    - activity: fix
-      completed_at: "2026-12-10T14:21:36Z"
-      notes: "FIX pass: 18 items applied on gse/sprint-01/fix/review-findings (5 commits, ff-merged at 078866d). Policy tests TST-011/012/013 now execute and were proven to fail when violated; countByStatus total=sum; coverage thresholds 60/60 in force; smoke:dev added; form styled; 61/61 tests, 96.29% lines. Campaign TCP-001 recorded"
-    - activity: deliver
-      completed_at: "2026-12-10T14:23:37Z"
-      notes: "Delivered to main (--no-ff preserving ATDD red/green history), tagged, pushed, branches and worktrees cleaned up"
-  active: null
-  pending: []
+      completed_at: "2026-12-10T14:53:49Z"
+      notes: "PLN-002: TASK-004/005/007 = 3 points (card completion). TASK-011 folded into DESIGN as a required step, not a point. Velocity calibration: sprint 1 delivered 3/3 plus ~2.5 review-driven points"
+  active: reqs
+  pending: [design, preview, tests, produce, review, deliver]
   skipped: []
 
 coherence:
-  last_evaluated: "2026-12-10T14:10:00Z"
-  scope_changes:
-    - timestamp: "2026-12-10T14:06:13Z"
-      trigger: review
-      description: "Review produced 1 HIGH + 9 MEDIUM consolidated findings -> fix inserted at head of pending. Fix work sits outside the 3/3 task budget by design (recorded, not absorbed)."
-      budget_impact: "0 pts (review-driven, outside sprint task budget)"
-    - timestamp: "2026-12-10T14:10:00Z"
-      trigger: plan-oq-003
-      description: "OQ-003 resolved at PLAN: dropped Express/SQLite tier, TASK-001 2→1, TASK-005 2→1, added TASK-007 (Pages publish, 1), folded TASK-006 into day-6 DELIVER. 8 points → 6 points, matching the 3-points-per-sprint milestone."
-      budget_impact: "-2 pts"
-    - timestamp: "2026-12-10T13:20:00Z"
-      trigger: design-security
-      description: "Security pass at DESIGN: 3 MEDIUM + 1 LOW findings accepted and amended into the design (DEC-008). TASK-001 gained lockfile/npm-ci acceptance criteria; no task added, removed or re-sized."
-      budget_impact: "0 pts"
+  last_evaluated: "2026-12-10T14:53:49Z"
+  scope_changes: []
   alerts: []
 
-# Sprint 2 shape agreed with the user at PLAN but NOT promoted (no sprint: 2 assignment yet).
-# Day 6: TASK-004 (advance status, 1) + TASK-005 (persistence, 1) + TASK-007 (Pages publish, 1) = 3 points.
-# TASK-006 stays deferred — demo rehearsal is part of the day-6 DELIVER closure.
-
 risks:
-  - description: "OQ-002 (does a Pass/Rejected status exist, and where in the order?) is still unresolved and blocks TASK-004, which sits in sprint 2."
-    likelihood: medium
-    mitigation: "Resolve at REQS — it changes TASK-004's acceptance criteria before any code is written."
-  - description: "Full-mode ceremony (~10 activities) against a 3-point sprint on a two-day schedule can consume implementation time."
-    likelihood: medium
-    mitigation: "Keep DESIGN thin (state shape only — storage is already settled by DEC-004), retain PREVIEW for the badge/chip UI, and write the test strategy once in sprint 1 then carry it."
-  - description: "The test environment setup (TESTS --setup) is effort not counted in the 3-point budget, and the configured 60% coverage minimum may be unrealistic for a 3-point sprint."
+  - description: "TASK-004 and TASK-005 have backlog acceptance criteria but no REQs, and the Hard guardrail forbids PRODUCE without REQS."
     likelihood: high
-    mitigation: "Raise the coverage minimum as an explicit Gate decision at TESTS rather than discovering it as a Hard guardrail at DELIVER."
-  - description: "If the course rubric requires Node/Express + SQLite, DEC-003 is the wrong call and sprint 2's persistence task must be reworked."
-    likelihood: low
-    mitigation: "Verify with the trainer before day 5; revisit at the day-5 review."
+    mitigation: "REQS is the first LC02 activity this sprint: write REQ-004 (advance) and REQ-005 (persistence) with Given/When/Then before any code."
+  - description: "TASK-005 will implement a storage contract whose owner-side clauses (quota message, ?reset, seed-prop trust) are unspecified (TASK-011, RVW-064)."
+    likelihood: high
+    mitigation: "DESIGN must settle those three in sprint 2 before TASK-005 is produced; TASK-011 stays in the pool as the record of that obligation."
+  - description: "CSP decision (TASK-010, RVW-054) contradicts design.md's recorded rationale; deferring it again would launder a known-wrong rationale."
+    likelihood: medium
+    mitigation: "Put it on the sprint-2 DESIGN agenda as a Gate, not as an optional extra."
+  - description: "REQ-101 remains unverified in a browser (TASK-008 in pool). Sprint 2 adds the reload path, which completes the measurement conditions."
+    likelihood: medium
+    mitigation: "Measure at the day-6 review and record a TCP- campaign; TASK-008 is the pool item that owns it."
+  - description: "No E2E layer: click-to-advance and reload are the first behaviours no browser test covers."
+    likelihood: medium
+    mitigation: "TESTS decides whether to add Playwright or extend scripts/smoke-dev.mjs; do not let PRODUCE claim E2E coverage it lacks."
 
-created: "2026-12-10T14:10:00Z"
-updated: "2026-12-10T14:23:37Z"
+created: "2026-12-10T14:53:49Z"
+updated: "2026-12-10T14:53:49Z"

@@ -3,11 +3,11 @@ gse:
   type: requirement
   sprint: 2
   branch: gse/sprint-02/integration
-  elicitation_summary: "Carried from sprint 1 — no sprint-2 elicitation has run yet. Sprint-1 summary (docs/sprints/sprint-01/reqs.md frontmatter): card-fed elicitation on INT-001; functional themes record an application, see all applications with per-status counts and a total, (sprint 2) advance status and survive reload; quality expectation selected: fast with many applications; lifecycle scope: no deletion (OQ-001), no Rejected status (OQ-002)."
+  elicitation_summary: "Sprint 2 elicitation is minimal by design: both behaviours were already specified in the card and bounded by prior decisions (DEC-005 linear chain with Offer terminal; DEC-008 browser storage as an untrusted read boundary). No new elicitation round was needed - the agent confirmed the two behaviours and derived acceptance criteria from INT-001 plus DEC-005/DEC-008. Quality expectation unchanged from sprint 1: fast with many applications (REQ-101, still unverified in a browser)."
   traces:
     derives_from: [PLN-001]
     decided_by: [DEC-003, DEC-004, DEC-005]
-  status: seeded
+  status: draft
   carried_from: 1
   created: "2026-12-10"
   updated: "2026-12-10"
@@ -91,6 +91,44 @@ gse:
   3. Given the built output, then it contains no server runtime requirement: no `express`, `sqlite` or `better-sqlite3` in the dependency tree, and no request at runtime to an origin other than the one serving the static files.
 - **Traces:** implemented_by (TASK-001) | tested_by (TST-013, TST-015) | supersedes (—) | superseded_by (—)
 
+### REQ-004 — Advance an application's status
+
+- **Feature:** status-lifecycle
+- **Status:** draft
+- **Since:** sprint 2
+- **Changed:** —
+- **Type:** functional
+- **Actor:** job seeker
+- **Capability:** move an application exactly one step along Pending → Applied → Interview → Offer by acting on its status; Offer is terminal
+- **Rationale:** she needs to record progress as it happens, without editing the text she already entered
+- **Priority:** Must
+- **Acceptance Criteria:**
+  1. Given "Acme" at Pending in a 3-application list (2 Pending, 1 Applied), when she acts on its status, then Acme becomes Applied and the chips read Pending 1, Applied 2, Interview 0, Offer 0, Total 3.
+  2. Given an application at Offer, when she acts on its status, then its status stays Offer and the chips are unchanged (Offer is terminal — DEC-005).
+  3. Given any advance, then only the acted-on application changes; every other row keeps its status.
+  4. Given any advance, then the change is exactly one step — Pending can never become Interview directly (DEC-005 fixes the order; there is no skipping).
+  5. Given an advance, then the counts recompute from the rows in the same render, so no chip can disagree with the statuses shown (REQ-002 AC4 still holds).
+- **Traces:** implemented_by (TASK-004) | tested_by (—) | supersedes (—) | superseded_by (—)
+
+### REQ-005 — Applications and their statuses survive a page reload
+
+- **Feature:** persistence
+- **Status:** draft
+- **Since:** sprint 2
+- **Changed:** —
+- **Type:** functional
+- **Actor:** job seeker
+- **Capability:** close or reload the page and find the same applications with the same statuses, stored in the browser
+- **Rationale:** the card's whole premise is that she stops losing track; data that dies on reload defeats it
+- **Priority:** Must
+- **Acceptance Criteria:**
+  1. Given 2 applications added and 1 of them advanced, when the page is reloaded, then both applications are present with their exact statuses.
+  2. Given a stored payload that is not valid JSON, or that contains an entry whose `status` is outside the four allowed values, when the page loads, then the page renders and the invalid entry is dropped rather than shown with a blank status or crashing the app (DEC-008 read-validation).
+  3. Given a stored payload whose `company` or `role` is empty/whitespace-only or longer than the 80-character bound, when the page loads, then that entry is dropped rather than rendered (DEC-008 re-applies the input rules on read).
+  4. Given no stored payload at all, when the page loads, then the empty state and five zero chips are shown and no error appears.
+  5. Given a save that cannot complete (storage quota exceeded or storage unavailable), then the app reports the failure to the user instead of silently losing the change (DES-005 `save()` returns a result).
+- **Traces:** implemented_by (TASK-005) | tested_by (—) | supersedes (—) | superseded_by (—)
+
 ## Non-Functional Requirements
 
 ### REQ-101 — The list stays fast as applications accumulate
@@ -121,6 +159,8 @@ its bullets, `**Status:** retired`, and `superseded_by` on the replacement's `su
 | REQ-002 | application-list   | sprint 1 | DES-003 (sprint 1)    | TST-006, 007, 009         | approved | —             |
 | REQ-003 | delivery           | sprint 1 | DES-005 (sprint 1)    | TST-013, 015              | approved | —             |
 | REQ-101 | application-list   | sprint 1 | DES-003 (sprint 1)    | TST-014                   | approved | —             |
+| REQ-004 | status-lifecycle | sprint 2 |        |       | draft  | —             |
+| REQ-005 | persistence      | sprint 2 |        |       | draft  | —             |
 
 _Design column cites the sprint-1 `DES-` decisions that shaped each REQ. `DES-` ids are per sprint and
 are not carried forward; the carried overview they produced is in this sprint's `design.md`._

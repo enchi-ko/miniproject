@@ -3,7 +3,7 @@
 # Schema aligned with current spec (see VERSION file at repository root)
 
 gse_version: "0.93.7"                        # filled by /gse:hug from VERSION registry at project init
-current_sprint: 1                      # promoted by /gse:plan --strategic (PLN-001) on 2026-12-10
+current_sprint: 2                      # promoted by /gse:plan --strategic (PLN-002) on 2026-12-10
 current_phase: LC03                    # transitioned at /gse:deliver closure with plan status completed
 
 # Session pause state (set by /gse:pause, cleared by /gse:resume)
@@ -259,67 +259,26 @@ workflow_observations:
     key_observations: ["TCP-001", "review.md"]
     severity_trend: improving
     count_raw_entries: 0
+  - axis: workflow_health
+    moment: "sprint promotion (/gse:plan --strategic)"
+    observation: "Coach invocation at sprint-2 promotion returned no output at all (empty response, no YAML blocks). Recorded as an empty observation rather than silently treated as 'nothing to say' - the two are distinguishable only if one is written down."
+    evidence: "subagent ses_d9f8dc086ffe4aqdE3lJPjsQ1A completed with no text"
+    severity: none
+    timestamp: "2026-12-10T14:58:07Z"
+    sprint: 2
+    summarized: false
 
-last_activity: "/gse:integrate"            # e.g., /gse:produce
-last_activity_timestamp: "2026-12-10T14:41:00Z"
+last_activity: "/gse:plan"            # e.g., /gse:produce
+last_activity_timestamp: "2026-12-10T14:53:49Z"
 
 # Per-activity completion history (appended by orchestrator at each transition).
 # Authoritative source for `workflow.completed[*].completed_at` in `.gse/plan.yaml`.
 # Scoped to the current sprint — reset when `/gse:plan --strategic` creates a new sprint.
-activity_history:
-  - activity: /gse:reqs
-    completed_at: "2026-12-10T13:16:55Z"
-    sprint: 1
-    notes: "REQ-001/002/003/101 approved; OQ-005 opened for DESIGN"
-  - activity: /gse:design
-    completed_at: "2026-12-10T13:21:49Z"
-    sprint: 1
-    notes: "DES-001..DES-005 approved; DEC-006/007/008 recorded; security pass 3 MEDIUM + 1 LOW amended"
-  - activity: /gse:preview
-    completed_at: "2026-12-10T13:28:09Z"
-    sprint: 1
-    notes: "Static preview approved; 9 UX findings amended into wireframe + task criteria"
-  - activity: /gse:tests
-    completed_at: "2026-12-10T13:35:28Z"
-    sprint: 1
-    notes: "Strategy approved: 15 TSTs; E2E deferred; coverage floor 60%; ATDD"
-  - activity: /gse:produce
-    completed_at: "2026-12-10T13:42:09Z"
-    sprint: 1
-    notes: "TASK-001 scaffold (8ad8e8c), verified"
-  - activity: /gse:produce
-    completed_at: "2026-12-10T13:50:55Z"
-    sprint: 1
-    notes: "TASK-002 intake ATDD (red 73d17af, green 2234855, merged 149c434)"
-  - activity: /gse:produce
-    completed_at: "2026-12-10T13:59:47Z"
-    sprint: 1
-    notes: "TASK-003 list/chips ATDD (red 780ff40, green d30120c, merged 8e3bc13); TST-014 added after closure (RVW-100)"
-  - activity: /gse:review
-    completed_at: "2026-12-10T14:06:13Z"
-    sprint: 1
-    notes: "7 perspectives: 1 HIGH + 9 MEDIUM consolidated; state ledger defect found and repaired"
-  - activity: /gse:fix
-    completed_at: "2026-12-10T14:21:36Z"
-    sprint: 1
-    notes: "18 items applied (5 commits on gse/sprint-01/fix/review-findings, ff-merged 078866d). Policy tests proven to fail when violated; countByStatus total=sum; thresholds 60/60; smoke:dev; form styled; campaign TCP-001. 2 findings deferred (RVW-053 CI, RVW-054 CSP)"
-  - activity: /gse:deliver
-    completed_at: "2026-12-10T14:23:37Z"
-    sprint: 1
-    notes: "Sprint 1 delivered: integration merged to main --no-ff (ATDD history preserved), tag v0.1.0, pushed to origin, worktrees and feature branches removed after backup tag. Plan archived. LC02 -> LC03. REQ-101 Chrome measurement still owed"
-  - activity: /gse:compound
-    completed_at: "2026-12-10T14:36:00Z"
-    sprint: 1
-    notes: "Axe 1/2/3 complete. 16 observations -> 6 themes; all 3 ticket proposals skipped at the per-ticket Gate, so methodology-feedback.md written as the local record. LRN-001 (red->green) delivered. sprint-02 seeded, alignment.md written, traceability check clean. Backlog compacted"
-  - activity: /gse:integrate
-    completed_at: "2026-12-10T14:41:00Z"
-    sprint: 1
-    notes: "Axe 2: 3 ticket proposals all skipped at the per-ticket Gate -> methodology-feedback.md written as the local record. Axe 1 debt: 4 of 10 candidates routed to the backlog pool (TASK-008 REQ-101 measurement, TASK-009 CI, TASK-010 CSP Gate, TASK-011 storage-seam owners). Pool now 8 pts against a 3-pt sprint - the allocation decision is sprint-2 planning's to make"
-
+activity_history: []                   # reset at sprint promotion; sprint-1 history archived in docs/sprints/sprint-01/plan-summary.md
 
 # Stale sprint detection (complexity/session-based, not calendar-based)
 sessions_without_progress: 0           # incremented each /gse:go or /gse:resume with no TASK status change
-task_status_snapshot: {TASK-001: review, TASK-002: review, TASK-003: review, TASK-004: open, TASK-005: open, TASK-006: deferred, TASK-007: open}  # map TASK-id → status at the end of the last /gse:go or /gse:resume — comparison source for sessions_without_progress
+task_status_snapshot: {TASK-004: planned, TASK-005: planned, TASK-007: planned, TASK-006: deferred, TASK-008: open, TASK-009: open, TASK-010: open, TASK-011: open}  # map TASK-id → status at the end of the last /gse:go or /gse:resume — comparison source for sessions_without_progress
 
 # Review findings counter (used by hooks)
 review_findings_open: 2

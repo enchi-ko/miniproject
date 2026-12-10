@@ -12,22 +12,22 @@ items:
     title: "Advance status Pending → Applied → Interview → Offer with live counts"
     description: "Clicking an application's status moves it to the next one in order; chips update immediately. Blocked by OQ-002 (whether a terminal Pass/Rejected status exists and where it sits)."
     artefact_type: code
-    sprint: null
+    sprint: 2
     priority: must
     complexity: 1
     traces:
       implements: []
       derives_from: [INT-001]
     acceptance_criteria: "Clicking \"Acme\" while Pending moves it to Applied and updates the chips to Pending 1, Applied 2. Offer is the last advanceable status (pending OQ-002)."
-    status: open
+    status: planned
     requires_review: true
     delivered_at: null
     completed_at: null
     origin: user
     origin_ref: INT-001
     git:
-      branch: null
-      branch_status: null
+      branch: gse/sprint-02/feat/advance-status
+      branch_status: planned
       worktree: null
       worktree_status: null
       last_commit: null
@@ -41,27 +41,27 @@ items:
       code_coverage: null
       summary: null
     created: "2026-12-10T13:55:00Z"
-    updated: "2026-12-10T14:10:00Z"
+    updated: "2026-12-10T14:53:49Z"
   - id: TASK-005
     title: "Persist applications in browser storage across page reload"
     description: "Applications and their statuses are written to localStorage on change and read back on load, so they survive a reload. Depends on DEC-004 (browser storage chosen over SQLite)."
     artefact_type: code
-    sprint: null
+    sprint: 2
     priority: must
     complexity: 1
     traces:
       implements: []
       derives_from: [INT-001, DEC-004]
     acceptance_criteria: "Add 2 applications, reload the page — both are still present with their statuses."
-    status: open
+    status: planned
     requires_review: true
     delivered_at: null
     completed_at: null
     origin: user
     origin_ref: INT-001
     git:
-      branch: null
-      branch_status: null
+      branch: gse/sprint-02/feat/persistence
+      branch_status: planned
       worktree: null
       worktree_status: null
       last_commit: null
@@ -75,7 +75,7 @@ items:
       code_coverage: null
       summary: null
     created: "2026-12-10T13:55:00Z"
-    updated: "2026-12-10T14:10:00Z"
+    updated: "2026-12-10T14:53:49Z"
   - id: TASK-006
     title: "Demo rehearsal and delivery (one Gate shown, one lesson told)"
     description: "Folded into the day-6 DELIVER closure by DEC-003 — demo rehearsal is part of the deliver activity, not a separately sized task. Kept for traceability of the card's demo line."
@@ -114,22 +114,22 @@ items:
     title: "Publish the app to GitHub Pages"
     description: "Build the client and publish it to GitHub Pages at github.com/enchi-ko/miniproject so the demo has a public URL. Covers the Pages publish workflow and verifying the deployed page loads and persists applications."
     artefact_type: config
-    sprint: null
+    sprint: 2
     priority: must
     complexity: 1
     traces:
       implements: []
       derives_from: [INT-001, DEC-003]
     acceptance_criteria: "The app is reachable at its GitHub Pages URL; adding an application there, reloading, and seeing it survive works in a normal browser."
-    status: open
+    status: planned
     requires_review: true
     delivered_at: null
     completed_at: null
     origin: user
     origin_ref: DEC-003
     git:
-      branch: null
-      branch_status: null
+      branch: gse/sprint-02/chore/pages-publish
+      branch_status: planned
       worktree: null
       worktree_status: null
       last_commit: null
@@ -143,7 +143,7 @@ items:
       code_coverage: null
       summary: null
     created: "2026-12-10T14:10:00Z"
-    updated: "2026-12-10T14:10:00Z"
+    updated: "2026-12-10T14:53:49Z"
   - id: TASK-008
     title: "Measure REQ-101 in Chrome and record the campaign"
     description: "Run the 500-application render in Chrome stable on the development machine, median of 5 runs, record a TCP- campaign, then flip REQ-101 to verified or open a performance fix. TST-014 only asserts the jsdom proxy today."
