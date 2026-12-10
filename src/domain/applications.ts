@@ -7,8 +7,8 @@
  * rules; they render and dispatch only.
  *
  * The descriptors below are the interface contract from
- * docs/sprints/sprint-01/design.md. The function bodies are scaffold stubs
- * owned by TASK-002 and TASK-003; `nextStatus` belongs to sprint 2 (TASK-004).
+ * docs/sprints/sprint-01/design.md. Validation, adding and counting are implemented;
+ * `nextStatus` belongs to sprint 2 (TASK-004).
  */
 
 /** The four statuses of the application lifecycle (DES-002 / DEC-007). */
@@ -24,6 +24,17 @@ export const STATUS_ORDER: readonly Status[] = Object.freeze([
   'interview',
   'offer',
 ])
+
+/**
+ * The human-readable name of each status. Typed as `Record<Status, string>` so a
+ * status added later cannot be rendered label-less — the compiler refuses.
+ */
+export const STATUS_LABELS: Record<Status, string> = Object.freeze({
+  pending: 'Pending',
+  applied: 'Applied',
+  interview: 'Interview',
+  offer: 'Offer',
+})
 
 /** One recorded application (Data Model, design.md). */
 export type Application = {
@@ -129,10 +140,33 @@ export function addApplication(
   }
 }
 
-// TODO(TASK-003): derive counts from the single list, all four statuses plus
-// total, never stored (DES-003, REQ-002 AC1/AC2/AC4).
-export function countByStatus(_list: readonly Application[]): StatusCounts {
-  throw new Error('countByStatus not implemented yet — TASK-003')
+/**
+ * Derive the per-status counts and the grand total from the one list (DES-003).
+ *
+ * All four statuses are always present — zero included — plus `total` = list length
+ * (REQ-002 AC1/AC2). Nothing is stored: the counts are recomputed from the array on
+ * every call, so no count can drift away from the rows it describes (AC4).
+ *
+ * Defensive (TST-007, DEC-008): an entry whose status is outside `STATUS_ORDER` is
+ * skipped rather than counted under a fifth key. Such a value can only arrive from
+ * browser storage, which drops such entries on read in sprint 2; excluding it here
+ * keeps a tampered blob from breaking the count invariant.
+ */
+export function countByStatus(list: readonly Application[]): StatusCounts {
+  const counts: StatusCounts = {
+    pending: 0,
+    applied: 0,
+    interview: 0,
+    offer: 0,
+    total: list.length,
+  }
+
+  for (const application of list) {
+    if (!STATUS_ORDER.includes(application.status)) continue
+    counts[application.status] += 1
+  }
+
+  return counts
 }
 
 // TODO(TASK-004, sprint 2): nextStatus(status: Status): Status | null, returning
