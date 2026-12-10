@@ -171,35 +171,35 @@ activity_history:
   - activity: /gse:reqs
     completed_at: "2026-12-10T13:16:55Z"
     sprint: 1
-    notes: "REQ-001/002/003/101 approved; requirements-analyst quality pass resolved 6 findings (3 MEDIUM) before approval; OQ-005 opened for DESIGN"
+    notes: "REQ-001/002/003/101 approved; requirements-analyst pass resolved 6 findings (3 MEDIUM); OQ-005 opened for DESIGN"
   - activity: /gse:design
     completed_at: "2026-12-10T13:21:49Z"
     sprint: 1
-    notes: "design.md approved: DES-001 domain module, DES-002 named-string statuses, DES-003 derived counts, DES-004 inline validation, DES-005 hardened storage. DEC-006/007/008 recorded; security pass 3 MEDIUM + 1 LOW all amended"
+    notes: "design.md approved: DES-001..DES-005; DEC-006/007/008 recorded; security pass 3 MEDIUM + 1 LOW all amended"
   - activity: /gse:preview
     completed_at: "2026-12-10T13:28:09Z"
     sprint: 1
-    notes: "Static preview approved (variant: static, deviates from web default with reason). UX heuristic pass 9 findings all amended into wireframe and TASK-002/003 acceptance criteria"
+    notes: "Static preview approved; UX heuristic pass 9 findings all amended into wireframe and TASK-002/003 acceptance criteria"
   - activity: /gse:tests
     completed_at: "2026-12-10T13:35:28Z"
     sprint: 1
-    notes: "Strategy approved: 15 TSTs (8 unit/3 integration/3 policy/1 performance); E2E deferred to sprint 2; coverage floor 60% kept; ATDD per testing.strategy=auto; spec 6.1 table unavailable so pyramid derived (P15 Moderate)"
+    notes: "Strategy approved: 15 TSTs (8 unit/3 integration/3 policy/1 performance); E2E deferred to sprint 2; coverage floor 60% kept; ATDD"
   - activity: /gse:produce
     completed_at: "2026-12-10T13:42:09Z"
     sprint: 1
-    notes: "TASK-001 scaffold produced in worktree .worktrees/sprint-01-chore-scaffold, branch gse/sprint-01/chore/scaffold, commit 8ad8e8c. Build/tsc/tests verified by orchestrator. Scope reconciliation vs 3b2a7c8: 15 files all traced to TASK-001/REQ-003/DEC-008 - aligned"
+    notes: "TASK-001 scaffold produced, worktree .worktrees/sprint-01-chore-scaffold, branch gse/sprint-01/chore/scaffold, commit 8ad8e8c; build/tsc/tests verified by orchestrator; scope reconciliation aligned"
   - activity: /gse:produce
     completed_at: "2026-12-10T13:50:55Z"
     sprint: 1
-    notes: "TASK-002 intake produced ATDD: red 73d17af, green 2234855, merged 149c434. Re-verified 26/26 tests, tsc/eslint clean, coverage 91.93%. Scope reconciliation vs 6581ee5 aligned"
+    notes: "TASK-002 intake ATDD: red 73d17af, green 2234855, merged 149c434; 26/26 tests, coverage 91.93%; scope aligned"
   - activity: /gse:produce
     completed_at: "2026-12-10T13:59:47Z"
     sprint: 1
+    notes: "TASK-003 list/chips ATDD: red 780ff40, green d30120c, merged 8e3bc13; produce phase closed, budget 3/3; 142/142 tests, coverage 95.12% (note: TST-014 added after this closure - review RVW-100)"
   - activity: /gse:review
     completed_at: "2026-12-10T14:06:13Z"
     sprint: 1
-    notes: "Seven perspectives. 1 HIGH (TST-011/012/013/015 never implemented -> policy layer 0%) + 9 MEDIUM consolidated. State ledger duplicate-notes defect found by review and repaired in place. fix inserted at head of workflow.pending"
-    notes: "TASK-003 list/chips produced ATDD: red 780ff40, green d30120c, merged 8e3bc13. Produce phase closed, budget 3/3. Re-verified 142/142 tests, coverage 95.12%, tsc/eslint clean, ATDD invariant intact"
+    notes: "Seven perspectives: 1 HIGH (policy tests unimplemented) + 9 MEDIUM consolidated from ~60 raw findings; state ledger defect found and repaired during review; fix inserted at head of pending"
 
 
 # Stale sprint detection (complexity/session-based, not calendar-based)
