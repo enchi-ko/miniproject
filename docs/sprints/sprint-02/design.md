@@ -8,7 +8,7 @@ gse:
     implements: [REQ-004, REQ-005]
     tested_by: [TST-011, TST-012, TST-013]
     decided_by: [DEC-004, DEC-005, DEC-008, DEC-010, DEC-011]
-  status: draft
+  status: approved
   carried_from: 1
   created: "2026-12-10"
   updated: "2026-12-10"

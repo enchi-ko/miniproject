@@ -42,8 +42,11 @@ workflow:
     - activity: reqs
       completed_at: "2026-12-10T15:05:39Z"
       notes: "REQ-004 (advance, 6 ACs) + REQ-005 (persistence, 10 ACs) approved; REQ-001 AC5 unit fixed. requirements-analyst pass: 1 HIGH + 6 MEDIUM + 1 LOW, all resolved. Quality matrix added; sprint-1 Reliability/Accessibility deferrals closed in scope"
-  active: design
-  pending: [preview, tests, produce, review, deliver]
+    - activity: design
+      completed_at: "2026-12-10T15:12:57Z"
+      notes: "DES-006..DES-009 approved; DEC-010 (narrow CSP) + DEC-011 (storage contract). Security pass: 0 HIGH, 2 MEDIUM fixed (cap ordering, CSP injection), 8 LOW folded; bidi residual carried to TESTS/REVIEW"
+  active: preview
+  pending: [tests, produce, review, deliver]
   skipped: []
 
 coherence:
@@ -69,4 +72,4 @@ risks:
     mitigation: "TESTS decides whether to add Playwright or extend scripts/smoke-dev.mjs; do not let PRODUCE claim E2E coverage it lacks."
 
 created: "2026-12-10T14:53:49Z"
-updated: "2026-12-10T15:05:39Z"
+updated: "2026-12-10T15:12:57Z"
