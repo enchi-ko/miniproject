@@ -57,7 +57,7 @@ gse:
 - **Scenario:** company `""`, role `"Trainer"`
 - **Given:** a list holding 2 applications
 - **When:** `addApplication(list, { company: "", role: "Trainer" }, "id-x")`
-- **Then:** `ok: false`; `errors.company` is a non-empty message; the returned list is byte-identical to the input
+- **Then:** `ok: false`; `errors.company` is a non-empty message; the result carries **no** list (`'list' in result === false`, per the design contract); the caller's input array is unchanged (deep-equal to a snapshot)
 - **Edge cases:** `errors.role` absent (only the offending field is reported)
 - **Level:** unit
 

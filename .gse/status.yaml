@@ -50,7 +50,7 @@ counters_last_write: ""                # ISO 8601 — last integrity-counter wri
 # P6 scope reconciliation — recorded at start of creator activities (produce, task)
 # Used at closure to compute `git diff --name-status <sha>..HEAD` and detect scope drift
 # Cleared at activity closure; empty when not in a creator activity
-activity_start_sha: "73936a5e2d74a52a18a7b35288dc07114c855b6e"                 # HEAD SHA at the start of the current creator activity
+activity_start_sha: ""                 # HEAD SHA at the start of the current creator activity
 
 # P14 coach agent — pedagogy-axis history (spec P14 + agents/coach.md)
 # Each entry records a preamble offered by the coach and the user's response.
@@ -177,6 +177,10 @@ activity_history:
   - activity: /gse:produce
     completed_at: "2026-12-10T13:42:09Z"
     sprint: 1
+  - activity: /gse:produce
+    completed_at: "2026-12-10T13:50:55Z"
+    sprint: 1
+    notes: "TASK-002 (application intake) produced ATDD: red commit 73d17af, green commit 2234855, branch gse/sprint-01/feat/add-application. Orchestrator re-ran verification: 26/26 tests, tsc/eslint clean, coverage 91.93%. Scope reconciliation vs 6581ee5 aligned"
     notes: "TASK-001 (scaffold) produced in worktree .worktrees/sprint-01-chore-scaffold, branch gse/sprint-01/chore/scaffold, commit 8ad8e8c. Build/tsc/tests verified by orchestrator. Scope reconciliation vs 3b2a7c8: 15 files, all traced to TASK-001/REQ-003/DEC-008 - aligned"
     notes: "Strategy approved: 15 TSTs (8 unit/3 integration/3 policy/1 performance); E2E deferred to sprint 2; coverage floor 60% kept; ATDD per testing.strategy=auto; spec 6.1 table unavailable so pyramid is derived (P15 Moderate)"
     notes: "Static preview approved (variant: static, deviates from web default with reason). UX heuristic pass 9 findings all amended into wireframe + TASK-002/003 acceptance criteria"

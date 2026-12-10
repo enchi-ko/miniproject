@@ -54,7 +54,7 @@ items:
       implements: []
       derives_from: [INT-001]
     acceptance_criteria: "\"Acme\"/\"Trainer\" is accepted and appears with status Pending; \"\"/\"Trainer\" is refused and nothing is added. Labels carry (required) and a visible 'up to 80 characters' hint; the refusal message sits directly under the offending field inside the form and clears on its first keystroke; a refused submission preserves both typed values (preview RVW-007/008/009/010/014)."
-    status: in-progress
+    status: review
     requires_review: true
     delivered_at: null
     completed_at: null
@@ -63,20 +63,20 @@ items:
     git:
       branch: "gse/sprint-01/feat/add-application"
       branch_status: active
-      worktree: null
-      worktree_status: null
-      last_commit: null
+      worktree: .worktrees/sprint-01-feat-add-application
+      worktree_status: active
+      last_commit: "2234855"
       uncommitted_changes: 0
     github_issue: null
     test_evidence:
-      status: absent
+      status: pass
       campaign_ref: null
-      timestamp: null
-      pass_rate: null
-      code_coverage: null
-      summary: null
+      timestamp: "2026-12-10T13:50:55Z"
+      pass_rate: 100
+      code_coverage: 91.93
+      summary: "26/26 tests pass (23 acceptance + 2 scaffold + 1 mirror); ATDD verified - 3 acceptance test files unchanged between red commit 73d17af and green commit 2234855; tsc/eslint clean; coverage 91.93% lines vs 60% floor"
     created: "2026-12-10T13:55:00Z"
-    updated: "2026-12-10T14:10:00Z"
+    updated: "2026-12-10T13:50:55Z"
 
   - id: TASK-003
     title: "List applications with per-status count chips and total"
