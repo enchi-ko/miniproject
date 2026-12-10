@@ -45,8 +45,11 @@ workflow:
     - activity: design
       completed_at: "2026-12-10T15:12:57Z"
       notes: "DES-006..DES-009 approved; DEC-010 (narrow CSP) + DEC-011 (storage contract). Security pass: 0 HIGH, 2 MEDIUM fixed (cap ordering, CSP injection), 8 LOW folded; bidi residual carried to TESTS/REVIEW"
-  active: preview
-  pending: [tests, produce, review, deliver]
+    - activity: preview
+      completed_at: "2026-12-10T15:15:44Z"
+      notes: "Delta wireframes approved. UX pass: 0 HIGH, 4 MEDIUM (visible label, button grammar, banner copy, neutral empty state) + 5 LOW, all amended and folded into TASK-004/005 criteria"
+  active: tests
+  pending: [produce, review, deliver]
   skipped: []
 
 coherence:
@@ -72,4 +75,4 @@ risks:
     mitigation: "TESTS decides whether to add Playwright or extend scripts/smoke-dev.mjs; do not let PRODUCE claim E2E coverage it lacks."
 
 created: "2026-12-10T14:53:49Z"
-updated: "2026-12-10T15:12:57Z"
+updated: "2026-12-10T15:15:44Z"

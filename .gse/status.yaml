@@ -268,8 +268,8 @@ workflow_observations:
     sprint: 2
     summarized: false
 
-last_activity: "/gse:design"            # e.g., /gse:produce
-last_activity_timestamp: "2026-12-10T15:12:57Z"
+last_activity: "/gse:preview"            # e.g., /gse:produce
+last_activity_timestamp: "2026-12-10T15:15:44Z"
 
 # Per-activity completion history (appended by orchestrator at each transition).
 # Authoritative source for `workflow.completed[*].completed_at` in `.gse/plan.yaml`.
