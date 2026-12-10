@@ -25,8 +25,8 @@ tasks:
 
 budget:
   total: 3
-  consumed: 2
-  remaining: 1
+  consumed: 3
+  remaining: 0
 
 workflow:
   expected: [collect, assess, plan, reqs, design, preview, tests, produce, review, deliver]
@@ -52,8 +52,11 @@ workflow:
     - activity: tests
       completed_at: "2026-12-10T13:35:28Z"
       notes: "Test strategy approved: 15 TSTs (8 unit, 3 integration, 3 policy, 1 performance), E2E deferred to sprint 2, coverage floor kept at 60%, ATDD via testing.strategy=auto"
-  active: produce
-  pending: [review, deliver]
+    - activity: produce
+      completed_at: "2026-12-10T13:59:47Z"
+      notes: "Produce phase complete: TASK-001 scaffold, TASK-002 intake (ATDD), TASK-003 list/chips (ATDD). All three merged into integration. 140/140 tests, coverage 95.12%. REQ-101 measured test (TST-014) still unwritten - carried into REVIEW"
+  active: review
+  pending: [deliver]
   skipped: []
 
 coherence:

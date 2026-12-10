@@ -153,8 +153,8 @@ workflow_observations:
     sprint: 0
     summarized: false
 
-last_activity: "/gse:produce"            # e.g., /gse:produce
-last_activity_timestamp: "2026-12-10T13:42:09Z"
+last_activity: "/gse:review"            # e.g., /gse:produce
+last_activity_timestamp: "2026-12-10T13:59:47Z"
 
 # Per-activity completion history (appended by orchestrator at each transition).
 # Authoritative source for `workflow.completed[*].completed_at` in `.gse/plan.yaml`.
@@ -180,6 +180,10 @@ activity_history:
   - activity: /gse:produce
     completed_at: "2026-12-10T13:50:55Z"
     sprint: 1
+  - activity: /gse:produce
+    completed_at: "2026-12-10T13:59:47Z"
+    sprint: 1
+    notes: "Produce phase closed: TASK-003 list/chips produced ATDD (red 780ff40, green d30120c, merged). Sprint budget 3/3 consumed. Orchestrator re-verified 140/140 tests, coverage 95.12%, tsc/eslint clean, ATDD invariant intact"
     notes: "TASK-002 (application intake) produced ATDD: red commit 73d17af, green commit 2234855, branch gse/sprint-01/feat/add-application. Orchestrator re-ran verification: 26/26 tests, tsc/eslint clean, coverage 91.93%. Scope reconciliation vs 6581ee5 aligned"
     notes: "TASK-001 (scaffold) produced in worktree .worktrees/sprint-01-chore-scaffold, branch gse/sprint-01/chore/scaffold, commit 8ad8e8c. Build/tsc/tests verified by orchestrator. Scope reconciliation vs 3b2a7c8: 15 files, all traced to TASK-001/REQ-003/DEC-008 - aligned"
     notes: "Strategy approved: 15 TSTs (8 unit/3 integration/3 policy/1 performance); E2E deferred to sprint 2; coverage floor 60% kept; ATDD per testing.strategy=auto; spec 6.1 table unavailable so pyramid is derived (P15 Moderate)"

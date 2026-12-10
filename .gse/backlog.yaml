@@ -89,7 +89,7 @@ items:
       implements: []
       derives_from: [INT-001]
     acceptance_criteria: "With 3 applications (2 Pending, 1 Applied) the chips read Pending 2, Applied 1, Interview 0, Offer 0 and Total applications 3, with Total separated by a divider, zero-count chips muted but >=4.5:1 contrast, and Pending emphasised; rows render newest-first; the status in a row is plain text, not button-like (preview RVW-011/012/013/014)."
-    status: in-progress
+    status: review
     requires_review: true
     delivered_at: null
     completed_at: null
@@ -97,21 +97,21 @@ items:
     origin_ref: INT-001
     git:
       branch: "gse/sprint-01/feat/list-and-counts"
-      branch_status: active
-      worktree: null
-      worktree_status: null
-      last_commit: null
+      branch_status: merged
+      worktree: .worktrees/sprint-01-feat-list-and-counts
+      worktree_status: active
+      last_commit: "d30120c"
       uncommitted_changes: 0
     github_issue: null
     test_evidence:
-      status: absent
+      status: pass
       campaign_ref: null
-      timestamp: null
-      pass_rate: null
-      code_coverage: null
-      summary: null
+      timestamp: "2026-12-10T13:59:47Z"
+      pass_rate: 100
+      code_coverage: 95.12
+      summary: "140/140 pass (114 new: 106 unit + 8 integration); ATDD verified - both acceptance test files unchanged between red 780ff40 and green d30120c; tsc/eslint clean; coverage 95.12% lines; TST-010 still passes unchanged"
     created: "2026-12-10T13:55:00Z"
-    updated: "2026-12-10T14:10:00Z"
+    updated: "2026-12-10T13:59:47Z"
 
   - id: TASK-004
     title: "Advance status Pending → Applied → Interview → Offer with live counts"
