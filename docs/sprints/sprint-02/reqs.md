@@ -110,7 +110,7 @@ gse:
   5. Given any advance, then the five chips equal a recount of the rendered rows, so no chip can disagree with the rows (REQ-002 AC4 restated for the advance path). *(integration)*
   6. Given keyboard-only use, then each advance control is reachable by Tab, activatable with Enter or Space, shows a visible focus indicator, and its accessible name contains the company and the target status. *(integration — accessibility was deferred in sprint 1; this is the first interactive list control, so that deferral is not inherited silently)*
   7. Given an advance **out of Interview into Offer**, then focus is not lost to `<body>`: it moves to a defined element (the row, or the list container) so a keyboard user keeps their place at the end of the chain — a direct consequence of DES-006's "absence, not a disabled control" choice. *(integration)*
-- **Traces:** implemented_by (TASK-004) | tested_by (—) | supersedes (—) | superseded_by (—)
+- **Traces:** implemented_by (TASK-004) | tested_by (TST-019, TST-020, TST-029, TST-030, TST-031, TST-032, TST-036) | supersedes (—) | superseded_by (—)
 
 ### REQ-005 — Applications and their statuses survive a page reload
 
@@ -134,7 +134,7 @@ gse:
   8. Given no stored payload at all, when the page loads, then the empty state and five zero chips are shown and no error appears. *(integration)*
   9. Given a save that cannot complete — quota exceeded, or the store unavailable/throwing — then the app **reports the failure on screen** (visible message, not a console log), the row stays visible for this session, and the message states the change will not survive a reload. A failed save is never silent. *(unit on `save()` → `{ok:false, reason:'quota'|'unavailable'}`; integration on the rendered message)*
   10. Given the URL **without** a reset parameter, then nothing is cleared; given the explicit `?reset` parameter, then **only** the app's own key is removed (`removeItem`, never `clear()` — which would wipe every sibling project's data on the shared Pages origin), the parameter is stripped from the URL after load, and a subsequent reload does **not** re-clear. *(unit on the reader — the only destructive path, narrow by construction because it routes around DEC-005; RVW-118)*
-- **Traces:** implemented_by (TASK-005, TASK-007) | tested_by (—) | supersedes (—) | superseded_by (—)
+- **Traces:** implemented_by (TASK-005, TASK-007) | tested_by (TST-021, TST-022, TST-023, TST-024, TST-025, TST-026, TST-027, TST-028, TST-033, TST-034, TST-035) | supersedes (—) | superseded_by (—)
 
 ## Non-Functional Requirements
 
@@ -166,8 +166,8 @@ its bullets, `**Status:** retired`, and `superseded_by` on the replacement's `su
 | REQ-002 | application-list   | sprint 1 | DES-003 (sprint 1)    | TST-006, 007, 009         | approved | —             |
 | REQ-003 | delivery           | sprint 1 | DES-005 (sprint 1)    | TST-013, 015              | approved | —             |
 | REQ-101 | application-list   | sprint 1 | DES-003 (sprint 1)    | TST-014                   | approved | —             |
-| REQ-004 | status-lifecycle | sprint 2 |        |       | draft  | —             |
-| REQ-005 | persistence      | sprint 2 |        |       | draft  | —             |
+| REQ-004 | status-lifecycle | sprint 2 | DES-006 | TST-019/020/029/030/031/032/036 | approved | —             |
+| REQ-005 | persistence      | sprint 2 | DES-007, DES-008 | TST-021..028, 033..035 | approved | —             |
 
 _Design column cites the sprint-1 `DES-` decisions that shaped each REQ. `DES-` ids are per sprint and
 are not carried forward; the carried overview they produced is in this sprint's `design.md`._
