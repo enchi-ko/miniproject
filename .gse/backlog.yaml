@@ -61,7 +61,7 @@ items:
     origin_ref: INT-001
     git:
       branch: gse/sprint-02/feat/persistence
-      branch_status: active
+      branch_status: merged
       worktree: .worktrees/sprint-02-feat-persistence
       worktree_status: active
       last_commit: "62e167e"
