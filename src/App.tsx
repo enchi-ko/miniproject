@@ -5,7 +5,9 @@ import { ApplicationList } from './components/ApplicationList'
 import { StatusChips } from './components/StatusChips'
 import {
   addApplication,
+  advanceApplication,
   countByStatus,
+  labelFor,
   type Application,
   type Draft,
   type FieldErrors,
@@ -21,8 +23,12 @@ import {
  * rows (REQ-002 AC4, DES-003).
  *
  * Acceptance is announced in a polite live region (RVW-075, TST-016) — success is
- * otherwise silent while a refusal speaks. The region is cleared by the next keystroke
- * and is visually hidden, so the announcement changes nothing on the page.
+ * otherwise silent while a refusal speaks. An advance is announced the same way (RVW-124,
+ * TST-036): "Acme advanced to Applied. Pending 2." The region is cleared by the next
+ * keystroke and is visually hidden, so the announcement changes nothing on the page.
+ *
+ * Advancing is dispatched to the domain's `advanceApplication` — the component reports the
+ * result, it does not decide the transition (DES-001, DEC-011).
  *
  * The row id comes from `crypto.randomUUID()` where the platform provides it; that call
  * requires a **secure context** (HTTPS or `localhost`). `npm run preview -- --host`
@@ -73,12 +79,27 @@ export function App({ initialApplications = [] }: AppProps = {}) {
     setAnnouncement((current) => (current === '' ? current : ''))
   }
 
+  const handleAdvance = (id: string) => {
+    // The domain decides the transition; App only reports what actually changed, so there
+    // is no second copy of the chain rule here (DES-001). A no-op (unknown id, already at
+    // offer) leaves both the list and the live region untouched.
+    const before = applications.find((application) => application.id === id)
+    const advanced = advanceApplication(applications, id)
+    const after = advanced.find((application) => application.id === id)
+    if (!before || !after || after.status === before.status) return
+
+    setApplications(advanced)
+    setAnnouncement(
+      `${after.company} advanced to ${labelFor(after.status)}. Pending ${countByStatus(advanced).pending}.`,
+    )
+  }
+
   return (
     <main>
       <h1>JobTrack</h1>
       <ApplicationForm onAdd={handleAdd} onEdit={clearAnnouncement} />
       <StatusChips applications={applications} />
-      <ApplicationList applications={applications} />
+      <ApplicationList applications={applications} onAdvance={handleAdvance} />
       <p role="status" style={announcementStyle}>
         {announcement}
       </p>
