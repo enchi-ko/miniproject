@@ -160,6 +160,46 @@ workflow_observations:
     timestamp: "2026-12-10T12:54:42Z"
     sprint: 0
     summarized: false
+  - axis: sprint_velocity
+    moment: "sprint 1 review closure"
+    observation: "Budget closed 3/3 with ~12 fix-now items queued outside it, and sprint 2 already shaped at another full 3 points with zero reserve. Recording budget_impact '0 pts (review-driven)' makes the load invisible rather than visible."
+    evidence: "plan.yaml budget 3/3/0; review triage fix-now set RVW-090..100 + 072/074/075; sprint 2 shape TASK-004+005+007 = 3 pts"
+    severity: high
+    timestamp: "2026-12-10T14:12:00Z"
+    sprint: 1
+    summarized: false
+  - axis: process_deviation
+    moment: "sprint 1 review closure"
+    observation: "One defect with three faces - mandatory steps executed by prose discipline only: coach contract unmet across 7 closures, state ledger mis-written twice (detected by review, not by validation), three methodology-deviation DECs in one sprint (001, 002, 009). counters.py never ran, so the >=5-transition backstop never fired either."
+    evidence: "activity_history 8 closures; workflow_observations stopped 12:54:42Z; counters_last_write empty; review.md 'Repairs made during this review'"
+    severity: high
+    timestamp: "2026-12-10T14:12:00Z"
+    sprint: 1
+    summarized: false
+  - axis: workflow_health
+    moment: "sprint 1 review closure"
+    observation: "Five deterministic fields contradicted the sprint's own files: stale task_status_snapshot, review_findings_open 0 with 10 open, plan.yaml updated earlier than created, health never computed, TASK-003 evidence predating TST-014. Snapshot, finding count and plan timestamp repaired at this closure; the rest are FIX items."
+    evidence: "status.yaml snapshot/review_findings_open; plan.yaml updated/created; review RVW-100"
+    severity: medium
+    timestamp: "2026-12-10T14:12:00Z"
+    sprint: 1
+    summarized: false
+  - axis: pedagogy
+    moment: "sprint 1 review closure"
+    observation: "propose (offered at /gse:fix start): traceability as an executable claim - why REQ-003 AC3 tracing to a non-existent TST-013 was the sprint's most expensive defect, and what a trace line does and does not prove."
+    evidence: "review RVW-090; matching learning_goal 'GSE-One methodology - sprint / Gate / traceability cycle'"
+    severity: none
+    timestamp: "2026-12-10T14:12:00Z"
+    sprint: 1
+    summarized: false
+  - axis: profile_calibration
+    moment: "sprint 1 review closure"
+    observation: "skip - insufficient observations (1 signal type, threshold 3). Signal recorded: 9 Gates, 0 Discuss selections, expert-density output accepted throughout; hypotheses unresolved between 'profile under-stated (intermediate->advanced)' and 'Gates accepted without being read'. Re-surface at sprint 2, second observation."
+    evidence: "9 Gates; consecutive_acceptances 0 because counters.py never wrote"
+    severity: none
+    timestamp: "2026-12-10T14:12:00Z"
+    sprint: 1
+    summarized: false
 
 last_activity: "/gse:review"            # e.g., /gse:produce
 last_activity_timestamp: "2026-12-10T14:06:13Z"
@@ -204,10 +244,10 @@ activity_history:
 
 # Stale sprint detection (complexity/session-based, not calendar-based)
 sessions_without_progress: 0           # incremented each /gse:go or /gse:resume with no TASK status change
-task_status_snapshot: {TASK-001: open, TASK-002: open, TASK-003: open, TASK-004: open, TASK-005: open, TASK-006: open}  # map TASK-id → status at the end of the last /gse:go or /gse:resume — comparison source for sessions_without_progress
+task_status_snapshot: {TASK-001: review, TASK-002: review, TASK-003: review, TASK-004: open, TASK-005: open, TASK-006: deferred, TASK-007: open}  # map TASK-id → status at the end of the last /gse:go or /gse:resume — comparison source for sessions_without_progress
 
 # Review findings counter (used by hooks)
-review_findings_open: 0
+review_findings_open: 10
 
 # /gse:audit history — appended by /gse:audit Step 6 after each audit execution.
 # Used for trend analysis (spec §14 Methodology Audit) and /gse:audit --auto cooldown checks.
