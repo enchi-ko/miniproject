@@ -120,7 +120,7 @@ items:
     traces:
       implements: []
       derives_from: [INT-001, DEC-003]
-    acceptance_criteria: "The app is reachable at its GitHub Pages URL; adding an application there, reloading, and seeing it survive works in a normal browser."
+    acceptance_criteria: 'The app is reachable at its GitHub Pages URL; adding an application there, reloading, and seeing it survive works in a normal browser. the served HTML carries the CSP meta and the browser console shows no CSP violation across load, add, advance and reload (DEC-010 enforcement is verified here, not by an automated test — RVW-137).'
     status: planned
     requires_review: true
     delivered_at: null

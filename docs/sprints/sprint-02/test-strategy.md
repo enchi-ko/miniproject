@@ -69,6 +69,7 @@ gse:
 - **Given:** a payload of N valid entries plus one with `status: "hired"` (and separately `"__proto__"`)
 - **When:** `load()` runs
 - **Then:** the invalid entry is absent, the N valid are present in order, and `countByStatus` over the result accounts for exactly N
+- **Edge cases (RVW-134):** a payload with an **own `__proto__` key** — `{"__proto__":{"polluted":true},"id":"a","company":"Acme","role":"Trainer","status":"pending"}` — must leave `Object.prototype` unpolluted and surface the entry with exactly the four contract fields. The static scan in TST-038 cannot catch spread-into-defaults, so the behaviour must be asserted here
 - **Level:** unit
 
 ### TST-023 — A payload where every entry is invalid yields an empty state
@@ -84,7 +85,7 @@ gse:
 
 - **Validates:** REQ-005 (AC5), REQ-001 (AC5)
 - **Component:** `storage.load()` over `validateDraft`'s predicate
-- **Given:** entries with `company: ""`, `"   "`, and one of 81 UTF-16 code units
+- **Given:** entries with `company: ""`, `"   "`, and one of 81 UTF-16 code units; plus the **`role` branch** of the same three cases, plus `company: "  Acme  "` (must return trimmed as `"Acme"` — no untrimmed value escapes)
 - **When:** `load()` runs
 - **Then:** each is dropped; an entry at exactly 80 code units is kept
 - **Level:** unit
@@ -104,8 +105,8 @@ gse:
 - **Component:** `storage.load()`
 - **Given:** (a) 500 junk entries followed by 10 valid; (b) 10 valid followed by 500 junk; (c) 501 valid
 - **When:** `load()` runs
-- **Then:** (a) 10 survive, (b) 10 survive, (c) 500 survive — capping before validation fails (a) outright, which is the defect RVW-110 caught
-- **Edge cases:** the raw scan bound (`RAW_SCAN_LIMIT = 1000`) — a 5 000-entry junk payload completes without exceeding the load budget
+- **Then:** (a) 10 survive, (b) 10 survive, (c) exactly 500 survive **and they are the first 500** — assert the first valid `id` is present and the 501st is absent, so a keep-the-last-500 implementation fails. Capping before validation fails (a) outright, which is the defect RVW-110 caught
+- **Edge cases (deterministic, no wall-clock):** 999 junk + 1 valid → 1 rendered; `RAW_SCAN_LIMIT` (1000) junk + 1 valid → **0 rendered**, which pins both the bound's value and its position relative to validation
 - **Level:** unit
 
 ### TST-027 — A failed save is returned, never thrown
@@ -115,13 +116,13 @@ gse:
 - **Given:** a `setItem` stub throwing `DOMException('…', 'QuotaExceededError')`, then one throwing a generic `SecurityError`
 - **When:** `save(list)` runs
 - **Then:** `{ok:false, reason:'quota'}` and `{ok:false, reason:'unavailable'}` respectively; nothing throws
-- **Edge cases:** the `window.localStorage` **getter** itself throws → still `unavailable`, not an exception at import (RVW-117)
+- **Edge cases:** the `window.localStorage` **getter** itself throws. Mechanism must be named: install the throwing getter, `vi.resetModules()`, then `await import('../storage')`, and assert `load()` → `[]` / `save()` → `unavailable`. A static ESM import would prove nothing about import time (RVW-139)
 - **Level:** unit
 
 ### TST-028 — `?reset` removes only this app's key, once
 
 - **Validates:** REQ-005 (AC10), RVW-118
-- **Component:** the reset reader in `App`/`storage`
+- **Component:** `storage.applyReset()` — the **single** home for the reset reader, called by `App` before the first `load()` (DES-007)
 - **Given:** the key present plus a sibling key `otherproject.data`, and the URL with `?reset`
 - **When:** the app loads
 - **Then:** `jobtrack.v1.applications` is removed, `otherproject.data` is untouched, the parameter is stripped from the URL, and a second load does not re-clear
@@ -133,9 +134,9 @@ gse:
 ### TST-029 — Activating the control advances the row and the chips
 
 - **Validates:** REQ-004 (AC1, AC5)
-- **Given:** 3 applications (2 Pending, 1 Applied) rendered through `App`
+- **Given:** `App` rendered with **no seed prop**; 3 applications created **through the form** and one advanced via its control (this also discharges REQ-002 AC1's end-to-end debt, RVW-133)
 - **When:** Acme's advance control is activated
-- **Then:** Acme shows Applied, and the chips read Pending 1 / Applied 2 / Interview 0 / Offer 0 / Total applications 3
+- **Then:** Acme shows Applied; the chips read Pending 1 / Applied 2 / Interview 0 / Offer 0 / Total applications 3; **the two untouched rows keep their text, status and rendered position** (position is a render property, so only the integration level can assert it — RVW-132)
 - **Level:** integration
 
 ### TST-030 — The full chain reaches Offer, and Offer exposes no control
@@ -151,7 +152,7 @@ gse:
 - **Validates:** REQ-004 (AC6)
 - **Given:** the rendered list
 - **When:** tabbing to a control and activating with Enter (and separately Space)
-- **Then:** focus reaches it, a visible focus indicator applies, and its accessible name contains the company and the target status
+- **Then:** `document.activeElement` is the control, its accessible name contains the company and the target status, and a focus indicator is **observable in jsdom** — the component sets an inline `outline` on focus, asserted via `style.outline` (jsdom applies no `:focus-visible` cascade, so a stylesheet-only indicator would overclaim — RVW-135). Visual confirmation stays in the browser campaign
 - **Level:** integration
 
 ### TST-032 — Focus lands on the row after Interview → Offer
@@ -159,7 +160,7 @@ gse:
 - **Validates:** REQ-004 (AC7), RVW-126
 - **Given:** an application at Interview, with its control focused
 - **When:** the control is activated
-- **Then:** the row (`li[tabindex="-1"]`) holds focus — **not** `document.body` — and the row carries a visible focus style
+- **Then:** the row (`li[tabindex="-1"]`) **is** `document.activeElement` — not `document.body` — and the row's inline focus `outline` is set (same jsdom mechanism as TST-031, RVW-135); visual confirmation in the browser campaign
 - **Level:** integration
 
 ### TST-033 — Reload restores applications and statuses
@@ -176,7 +177,7 @@ gse:
 - **Validates:** REQ-005 (AC8)
 - **Given:** `localStorage` empty
 - **When:** `App` renders
-- **Then:** five zero chips and the neutral empty-state line ("No applications to show"), no banner, no error
+- **Then:** five zero chips and the **full** neutral empty-state string "No applications to show — add one above." (exact match: a substring assertion would silently tolerate copy drift), no banner, no error
 - **Level:** integration
 
 ### TST-035 — A failed save shows the banner and keeps the row
@@ -185,32 +186,40 @@ gse:
 - **Given:** a `setItem` stub that throws quota
 - **When:** an application is added
 - **Then:** the row is present, a `role="alert"` banner sits **between the chips and the list**, and its text names the cause, the consequence and that earlier data is intact
-- **Edge cases:** a second failure re-announces; the banner clears after the next successful save
+- **Edge cases (RVW-136):** a second failure re-announces; the banner clears after the next successful save; and a case where the `localStorage` getter throws → the **second** fixed string (the "blocking storage" copy) renders, with the row still present — the two strings pinned by preview RVW-122 must both be reachable
 - **Level:** integration
 
 ### TST-036 — An advanced row is announced
 
-- **Validates:** REQ-004 (AC1), RVW-124
+- **Validates:** REQ-004 (AC1) — announcement behaviour is pinned by TASK-004 and preview RVW-124, not by AC1 itself
 - **Given:** the live region from sprint 1
 - **When:** an advance succeeds
 - **Then:** the region contains "Acme advanced to Applied" and the new pending count
+- **Level:** integration
+
+### TST-039 — A dropped entry is absent from the rendered list and the counts
+
+- **Validates:** REQ-005 (AC3) — the integration half
+- **Given:** a payload of 3 valid entries plus one with `status: "hired"`
+- **When:** `App` renders (no seed prop)
+- **Then:** 3 rows render, the invalid entry is nowhere in the DOM, and the four chip counts plus Total account for exactly 3 (RVW-136: the unit half alone left the render path unasserted)
 - **Level:** integration
 
 ## Policy Tests
 
 ### TST-037 — The built app carries a CSP placed before any script
 
-- **Validates:** DES-009 / DEC-010, RVW-112
+- **Validates:** REQ-003 (AC3) · enforces DES-009 / DEC-010 (RVW-112)
 - **Enforces:** a production-only meta CSP injected at build, **ordered before** Vite's module script
 - **Given:** a completed `npm run build`
 - **When:** `dist/index.html` is read
-- **Then:** it contains `http-equiv="Content-Security-Policy"` with the expected directives **and** `indexOf(csp) < indexOf('<script')` — presence alone is insufficient, because a policy after the governed content enforces nothing (the test would otherwise go green on a no-op)
+- **Then:** it contains `http-equiv="Content-Security-Policy"` whose directive set is **exactly** `default-src 'self'; script-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; img-src 'self' data:` plus `style-src 'self'` **with no `'unsafe-inline'`** (whitespace-normalised comparison; if the implementation is forced to add the concession, that assertion fails and the amendment must be recorded — RVW-130), **and** `indexOf(csp) < indexOf('<script')` — presence alone is insufficient, because a policy after the governed content enforces nothing
 - **Edge cases:** `dist/` absent → skip with a printed reason (as TST-013 does)
 - **Level:** policy
 
 ### TST-038 — `storage.ts` obeys the DEC-008 mechanism rules
 
-- **Validates:** DEC-008, DEC-011
+- **Validates:** REQ-003 (AC3) · enforces DEC-008, DEC-011
 - **Enforces:** no `Object.assign`/spread-into-defaults of parsed data; no module-level `localStorage` reference
 - **Given:** `src/storage.ts`
 - **When:** statically scanned
