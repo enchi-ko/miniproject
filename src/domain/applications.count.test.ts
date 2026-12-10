@@ -77,37 +77,92 @@ describe('TST-006 countByStatus counts every status including zeros, plus a tota
  *
  * Validates: REQ-002 (AC4)
  * Component: `countByStatus` + list data
- * Scenario: property-style check across generated lists
- * Given: any list of 0–100 applications with arbitrary statuses
+ * Scenario: property-style check across generated, deliberately uneven distributions
+ * Given: lists whose statuses are drawn from a seeded generator (plus a fixed uneven case)
  * When: counts are computed
- * Then: the sum of the four status counts equals `total`, and `total` equals `list.length`
- * Edge cases: a status value outside the four (defensive): the entry is excluded from counts
- *             rather than inventing a fifth key — protects the storage-read boundary (DEC-008)
+ * Then: for each of the four statuses `counts[status] === list.filter(a => a.status === status).length`,
+ *       and `total === list.length` for a well-formed list
+ * Edge cases: a status value outside the four (defensive): excluded from both the four counts
+ *             and `total` — protects the storage-read boundary (DEC-008)
  * Level: unit
  */
 describe('TST-007 counts can never disagree with the rows', () => {
-  // Deterministic generation (test data: statuses cycled by index, offset per size) so
-  // any failure is reproducible rather than seed-dependent.
-  for (let size = 0; size <= 100; size += 1) {
-    it(`TST-007 sums to total and to the list length for a list of ${size} entries`, () => {
-      const list: Application[] = Array.from({ length: size }, (_, index) => ({
-        id: `id-${size}-${index}`,
-        company: `Company ${index}`,
-        role: `Role ${index}`,
-        status: STATUS_ORDER[(index + size) % STATUS_ORDER.length],
-      }))
-
-      const counts = countByStatus(list)
-      const sumOfStatuses = counts.pending + counts.applied + counts.interview + counts.offer
-
-      expect(sumOfStatuses).toBe(counts.total)
-      expect(counts.total).toBe(list.length)
-    })
+  /** Deterministic PRNG (mulberry32) so a failing generated list is reproducible, no dependency. */
+  function seededRandom(seed: number): () => number {
+    let state = seed >>> 0
+    return () => {
+      state = (state + 0x6d2b79f5) >>> 0
+      let value = state
+      value = Math.imul(value ^ (value >>> 15), value | 1)
+      value ^= value + Math.imul(value ^ (value >>> 7), value | 61)
+      return ((value ^ (value >>> 14)) >>> 0) / 4_294_967_296
+    }
   }
 
-  it('TST-007 excludes a status outside the four instead of inventing a fifth key', () => {
+  /** A list of `size` entries whose statuses are drawn from the seed — arbitrary distribution. */
+  function generatedList(size: number, seed: number): Application[] {
+    const random = seededRandom(seed)
+    return Array.from({ length: size }, (_, index) => ({
+      id: `id-${seed}-${index}`,
+      company: `Company ${index}`,
+      role: `Role ${index}`,
+      status: STATUS_ORDER[Math.floor(random() * STATUS_ORDER.length)],
+    }))
+  }
+
+  /** The property: every status count equals the rows carrying it, and total equals the length. */
+  function expectCountsToAgree(list: Application[]): void {
+    const counts = countByStatus(list)
+
+    for (const status of STATUS_ORDER) {
+      expect(counts[status], `count for "${status}"`).toBe(
+        list.filter((application) => application.status === status).length,
+      )
+    }
+    expect(counts.total).toBe(list.length)
+    expect(counts.pending + counts.applied + counts.interview + counts.offer).toBe(counts.total)
+  }
+
+  it('TST-007 counts a deliberately uneven distribution per status rather than a forced balance', () => {
+    // 49 rows, almost all pending: the loop this replaces could only ever produce 2/2/2.
+    const list: Application[] = [
+      ...Array.from({ length: 47 }, (_, index) => ({
+        id: `pending-${index}`,
+        company: `Acme ${index}`,
+        role: 'Trainer',
+        status: 'pending' as const,
+      })),
+      { id: 'applied-1', company: 'Globex', role: 'Analyst', status: 'applied' as const },
+      { id: 'interview-1', company: 'Initech', role: 'Designer', status: 'interview' as const },
+    ]
+
+    const counts = countByStatus(list)
+
+    expect(counts).toEqual({ pending: 47, applied: 1, interview: 1, offer: 0, total: 49 })
+    expectCountsToAgree(list)
+  })
+
+  it('TST-007 agrees with the rows on 20 generated lists of varying size', () => {
+    const sizes = Array.from({ length: 20 }, (_, seed) => (seed * 13) % 61)
+
+    for (const [seed, size] of sizes.entries()) {
+      expectCountsToAgree(generatedList(size, seed + 1))
+    }
+  })
+
+  it('TST-007 agrees with the rows on a 500-entry generated list', () => {
+    const list = generatedList(500, 42)
+
+    expectCountsToAgree(list)
+
+    const sum = countByStatus(list)
+    expect(sum.total).toBe(500)
+  })
+
+  it('TST-007 excludes a status outside the four from both the counts and the total', () => {
     // A value the type system forbids but browser storage could carry (DEC-008): the
     // defensive case protects the sprint-2 read boundary, where such an entry is dropped.
+    // `total` counts only entries a chip accounts for (RVW-091), so it is 2 here, not 3.
     const unknownStatus = 'rejected' as unknown as Status
     const list: Application[] = [
       { id: 'id-1', company: 'Acme', role: 'Trainer', status: 'pending' },
@@ -123,8 +178,9 @@ describe('TST-007 counts can never disagree with the rows', () => {
     expect(counts.applied).toBe(1)
     expect(counts.interview).toBe(0)
     expect(counts.offer).toBe(0)
-    // `total` is the list length by contract (design.md interface); the unknown entry is
-    // outside the four, so it is never a fifth key and never counted in a status.
-    expect(counts.total).toBe(3)
+    // The invariant holds without exception: the four counts sum to `total`.
+    expect(counts.pending + counts.applied + counts.interview + counts.offer).toBe(counts.total)
+    // The unknown entry is counted by no chip, so it is excluded from the total as well.
+    expect(counts.total).toBe(2)
   })
 })

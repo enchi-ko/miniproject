@@ -36,6 +36,22 @@ export const STATUS_LABELS: Record<Status, string> = Object.freeze({
   offer: 'Offer',
 })
 
+/** Shown when a stored status is outside the contract and carries no text to echo. */
+export const UNKNOWN_STATUS_LABEL = 'Unknown'
+
+/**
+ * The label to render for a status value that may be outside the contract (RVW-052).
+ *
+ * The type says `Status`, but browser storage can hand back anything in sprint 2. An
+ * own-property check keeps a value the label map does not describe (including
+ * `__proto__`, which inherits instead of owning) from reading `undefined` into the DOM:
+ * the raw value is shown, or `UNKNOWN_STATUS_LABEL` when there is nothing to show.
+ */
+export function labelFor(status: string): string {
+  if (Object.hasOwn(STATUS_LABELS, status)) return STATUS_LABELS[status as Status]
+  return status.trim().length > 0 ? status : UNKNOWN_STATUS_LABEL
+}
+
 /** One recorded application (Data Model, design.md). */
 export type Application = {
   id: string
@@ -143,14 +159,16 @@ export function addApplication(
 /**
  * Derive the per-status counts and the grand total from the one list (DES-003).
  *
- * All four statuses are always present — zero included — plus `total` = list length
- * (REQ-002 AC1/AC2). Nothing is stored: the counts are recomputed from the array on
+ * All four statuses are always present — zero included — plus `total`, the number of
+ * **counted** entries: it is derived as the sum of the four counts (RVW-091), never read
+ * from `list.length`, so the total can never account for a row no chip accounts for
+ * (REQ-002 AC1/AC2/AC4). Nothing is stored: the counts are recomputed from the array on
  * every call, so no count can drift away from the rows it describes (AC4).
  *
  * Defensive (TST-007, DEC-008): an entry whose status is outside `STATUS_ORDER` is
- * skipped rather than counted under a fifth key. Such a value can only arrive from
- * browser storage, which drops such entries on read in sprint 2; excluding it here
- * keeps a tampered blob from breaking the count invariant.
+ * skipped rather than counted under a fifth key, and is therefore excluded from `total`
+ * too. Such a value can only arrive from browser storage, which drops such entries on
+ * read in sprint 2; excluding it here keeps a tampered blob from breaking the invariant.
  */
 export function countByStatus(list: readonly Application[]): StatusCounts {
   const counts: StatusCounts = {
@@ -158,13 +176,15 @@ export function countByStatus(list: readonly Application[]): StatusCounts {
     applied: 0,
     interview: 0,
     offer: 0,
-    total: list.length,
+    total: 0,
   }
 
   for (const application of list) {
     if (!STATUS_ORDER.includes(application.status)) continue
     counts[application.status] += 1
   }
+
+  counts.total = counts.pending + counts.applied + counts.interview + counts.offer
 
   return counts
 }
