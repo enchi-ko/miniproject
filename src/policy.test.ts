@@ -17,6 +17,7 @@ import { describe, expect, it } from 'vitest'
 const POLICY_FILE = 'src/policy.test.ts'
 const DOMAIN_ROOT = 'src/domain'
 const DIST_INDEX = 'dist/index.html'
+const STORAGE_FILE = 'src/storage.ts'
 
 /** Every `.ts`/`.tsx` file under `directory`, recursively. */
 function filesUnder(directory: string): string[] {
@@ -107,5 +108,51 @@ describe('TST-013 the built app has no server tier and no third-party origin', (
     }
 
     expect(source(DIST_INDEX)).not.toMatch(/https?:\/\//)
+  })
+})
+
+/**
+ * TST-038 — `storage.ts` obeys the DEC-008 mechanism rules
+ *
+ * Validates: REQ-003 (AC3) · enforces DEC-008, DEC-011
+ * Enforces: no `Object.assign`/spread-into-defaults of parsed data; no module-level
+ *           `localStorage` reference
+ * Given: `src/storage.ts`
+ * When: statically scanned
+ * Then: neither pattern appears — the first prevents prototype pollution, the second
+ *       prevents an import-time `SecurityError` blanking the page (RVW-117)
+ * Level: policy
+ *
+ * The static scan is a cheap proxy, not the proof: TST-022's own-`__proto__` payload and
+ * TST-027's throwing-getter import are the behavioural checks. This one fails fast on a
+ * pattern that would reintroduce either defect in a future edit.
+ */
+describe('TST-038 storage.ts obeys the DEC-008 mechanism rules', () => {
+  it('TST-038 merges no parsed data with Object.assign or a spread', () => {
+    expect(existsSync(STORAGE_FILE)).toBe(true)
+
+    const text = source(STORAGE_FILE)
+
+    // Merging a parsed entry into a fresh default is the prototype-pollution shape.
+    expect(text).not.toMatch(/\bObject\s*\.\s*assign\b/)
+    expect(text).not.toMatch(/\.\.\.\s*(?:parsed|payload|stored|entry|rawEntry|raw)\b/)
+  })
+
+  it('TST-038 references localStorage only inside a function, never at module scope', () => {
+    expect(existsSync(STORAGE_FILE)).toBe(true)
+
+    const text = source(STORAGE_FILE)
+
+    // This source indents every function body, so an unindented line that mentions the
+    // store is a module-level evaluation — which would throw before render in a blocked
+    // context and blank the page. Comment lines are excluded from the scan.
+    const moduleLevelReferences = text.split('\n').filter((line) => {
+      const mentionsStore = /\blocalStorage\b/.test(line)
+      const unindented = /^\S/.test(line)
+      const isSingleLineComment = line.trim().startsWith('//') || line.trim().startsWith('*')
+      return mentionsStore && unindented && !isSingleLineComment
+    })
+
+    expect(moduleLevelReferences).toEqual([])
   })
 })
