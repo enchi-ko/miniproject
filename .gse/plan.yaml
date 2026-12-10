@@ -55,13 +55,20 @@ workflow:
     - activity: produce
       completed_at: "2026-12-10T13:59:47Z"
       notes: "Produce phase complete: TASK-001 scaffold, TASK-002 intake (ATDD), TASK-003 list/chips (ATDD). All three merged into integration. 140/140 tests, coverage 95.12%. REQ-101 measured test (TST-014) still unwritten - carried into REVIEW"
-  active: review
-  pending: [deliver]
+    - activity: review
+      completed_at: "2026-12-10T14:06:13Z"
+      notes: "7 perspectives; 1 HIGH (policy tests TST-011/012/013/015 unimplemented), 9 MEDIUM consolidated from ~60 raw findings. State ledger corruption found and repaired during review. fix inserted"
+  active: fix
+  pending: [fix, deliver]
   skipped: []
 
 coherence:
   last_evaluated: "2026-12-10T14:10:00Z"
   scope_changes:
+    - timestamp: "2026-12-10T14:06:13Z"
+      trigger: review
+      description: "Review produced 1 HIGH + 9 MEDIUM consolidated findings -> fix inserted at head of pending. Fix work sits outside the 3/3 task budget by design (recorded, not absorbed)."
+      budget_impact: "0 pts (review-driven, outside sprint task budget)"
     - timestamp: "2026-12-10T14:10:00Z"
       trigger: plan-oq-003
       description: "OQ-003 resolved at PLAN: dropped Express/SQLite tier, TASK-001 2→1, TASK-005 2→1, added TASK-007 (Pages publish, 1), folded TASK-006 into day-6 DELIVER. 8 points → 6 points, matching the 3-points-per-sprint milestone."

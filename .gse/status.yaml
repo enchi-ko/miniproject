@@ -144,6 +144,14 @@ workflow_observations:
     timestamp: "2026-12-10T12:54:42Z"
     sprint: 0
     summarized: false
+  - axis: process_deviation
+    moment: "sprint 1 retrospective (recorded at /gse:review closure, review RVW-098)"
+    observation: "Coach was NOT invoked after sprint 0: REQS, DESIGN, PREVIEW, TESTS and 3 PRODUCE closures (13:16-13:59) left zero workflow_observations although coach.enabled=true and all 8 axes are on. The empty ledger implied 'coach ran, nothing to say' — the opposite was true. Orchestrator omission, disclosed here rather than left silent."
+    evidence: "workflow_observations latest timestamp 12:54:42Z vs activity_history 7 sprint-1 closures"
+    severity: medium
+    timestamp: "2026-12-10T14:06:13Z"
+    sprint: 1
+    summarized: false
   - axis: workflow_health
     moment: "activity_closure:/gse:assess"
     observation: "skip — no new signal since the 12:58 coach pass (same session, 3 minutes earlier); axes 3-5 remain insufficient_history until a sprint with work exists"
@@ -154,7 +162,7 @@ workflow_observations:
     summarized: false
 
 last_activity: "/gse:review"            # e.g., /gse:produce
-last_activity_timestamp: "2026-12-10T13:59:47Z"
+last_activity_timestamp: "2026-12-10T14:06:13Z"
 
 # Per-activity completion history (appended by orchestrator at each transition).
 # Authoritative source for `workflow.completed[*].completed_at` in `.gse/plan.yaml`.
@@ -163,7 +171,7 @@ activity_history:
   - activity: /gse:reqs
     completed_at: "2026-12-10T13:16:55Z"
     sprint: 1
-    notes: "REQ-001/002/003/101 approved; requirements-analyst quality pass resolved 6 findings (3 MEDIUM) before approval; OQ-005 opened for DESIGN (refusal surfacing)"
+    notes: "REQ-001/002/003/101 approved; requirements-analyst quality pass resolved 6 findings (3 MEDIUM) before approval; OQ-005 opened for DESIGN"
   - activity: /gse:design
     completed_at: "2026-12-10T13:21:49Z"
     sprint: 1
@@ -171,23 +179,28 @@ activity_history:
   - activity: /gse:preview
     completed_at: "2026-12-10T13:28:09Z"
     sprint: 1
+    notes: "Static preview approved (variant: static, deviates from web default with reason). UX heuristic pass 9 findings all amended into wireframe and TASK-002/003 acceptance criteria"
   - activity: /gse:tests
     completed_at: "2026-12-10T13:35:28Z"
     sprint: 1
+    notes: "Strategy approved: 15 TSTs (8 unit/3 integration/3 policy/1 performance); E2E deferred to sprint 2; coverage floor 60% kept; ATDD per testing.strategy=auto; spec 6.1 table unavailable so pyramid derived (P15 Moderate)"
   - activity: /gse:produce
     completed_at: "2026-12-10T13:42:09Z"
     sprint: 1
+    notes: "TASK-001 scaffold produced in worktree .worktrees/sprint-01-chore-scaffold, branch gse/sprint-01/chore/scaffold, commit 8ad8e8c. Build/tsc/tests verified by orchestrator. Scope reconciliation vs 3b2a7c8: 15 files all traced to TASK-001/REQ-003/DEC-008 - aligned"
   - activity: /gse:produce
     completed_at: "2026-12-10T13:50:55Z"
     sprint: 1
+    notes: "TASK-002 intake produced ATDD: red 73d17af, green 2234855, merged 149c434. Re-verified 26/26 tests, tsc/eslint clean, coverage 91.93%. Scope reconciliation vs 6581ee5 aligned"
   - activity: /gse:produce
     completed_at: "2026-12-10T13:59:47Z"
     sprint: 1
-    notes: "Produce phase closed: TASK-003 list/chips produced ATDD (red 780ff40, green d30120c, merged). Sprint budget 3/3 consumed. Orchestrator re-verified 140/140 tests, coverage 95.12%, tsc/eslint clean, ATDD invariant intact"
-    notes: "TASK-002 (application intake) produced ATDD: red commit 73d17af, green commit 2234855, branch gse/sprint-01/feat/add-application. Orchestrator re-ran verification: 26/26 tests, tsc/eslint clean, coverage 91.93%. Scope reconciliation vs 6581ee5 aligned"
-    notes: "TASK-001 (scaffold) produced in worktree .worktrees/sprint-01-chore-scaffold, branch gse/sprint-01/chore/scaffold, commit 8ad8e8c. Build/tsc/tests verified by orchestrator. Scope reconciliation vs 3b2a7c8: 15 files, all traced to TASK-001/REQ-003/DEC-008 - aligned"
-    notes: "Strategy approved: 15 TSTs (8 unit/3 integration/3 policy/1 performance); E2E deferred to sprint 2; coverage floor 60% kept; ATDD per testing.strategy=auto; spec 6.1 table unavailable so pyramid is derived (P15 Moderate)"
-    notes: "Static preview approved (variant: static, deviates from web default with reason). UX heuristic pass 9 findings all amended into wireframe + TASK-002/003 acceptance criteria"
+  - activity: /gse:review
+    completed_at: "2026-12-10T14:06:13Z"
+    sprint: 1
+    notes: "Seven perspectives. 1 HIGH (TST-011/012/013/015 never implemented -> policy layer 0%) + 9 MEDIUM consolidated. State ledger duplicate-notes defect found by review and repaired in place. fix inserted at head of workflow.pending"
+    notes: "TASK-003 list/chips produced ATDD: red 780ff40, green d30120c, merged 8e3bc13. Produce phase closed, budget 3/3. Re-verified 142/142 tests, coverage 95.12%, tsc/eslint clean, ATDD invariant intact"
+
 
 # Stale sprint detection (complexity/session-based, not calendar-based)
 sessions_without_progress: 0           # incremented each /gse:go or /gse:resume with no TASK status change
