@@ -134,7 +134,7 @@ gse:
 - **Validates:** REQ-002 (AC1, AC2, AC3, AC4)
 - **Components:** `App` → `ApplicationList`, `StatusChips`
 - **Scenario:** render with 3 applications (2 Pending, 1 Applied) and with none
-- **Setup:** Testing Library + jsdom; a seeded array passed as props (no storage, no UI path needed — this is the end-to-end form of REQ-002 AC1)
+- **Setup:** Testing Library + jsdom; a seeded array passed as props. **This is component integration over an injected fixture, not end-to-end** — sprint 1 has no UI path to a non-Pending status; the end-to-end form of AC1 is verified in sprint 2 (review RVW-086)
 - **Steps:**
   1. Render with 3 applications.
   2. Assert each row shows company, role and status.
@@ -227,3 +227,37 @@ gse:
 - **Refusal fixtures:** the card's own examples — `"Acme"/"Trainer"` (accept), `""/"Trainer"` (refuse), plus whitespace-only and 80/81-character boundaries.
 - **No real personal data** (INT-001): company names are invented (`Acme`, `Globex`, `Initech`, `Umbrella`).
 - **Sprint 2 addition:** a `jobtrack.v1.applications` storage fixture, including a deliberately corrupt entry and an unknown status, to exercise the DEC-008 read-validation contract.
+
+## Tests added at FIX (review RVW-094 / RVW-045)
+
+_Three behaviours were implemented and tested during PRODUCE but carried no TST id, so — by the strategy's own rule — they were invisible to `--run TST-NNN` and to any reader drawing "TST-010 passed" from a run. They are specified here retroactively; the implementations already exist (or are renamed at FIX to carry these ids)._
+
+### TST-016 — An accepted submission clears both fields and announces the result
+
+- **Validates:** REQ-001 (AC1, AC7)
+- **Components:** `App` → `ApplicationForm`
+- **Scenario:** fill both fields, submit, observe the form and the announcement
+- **Given:** an empty form
+- **When:** "Acme"/"Trainer" is submitted
+- **Then:** both inputs are empty, no error is shown, and a polite live region (`role="status"`) announces the acceptance
+- **Level:** integration
+
+### TST-017 — The role branch refuses symmetrically to the company branch
+
+- **Validates:** REQ-001 (AC3, AC4, AC5)
+- **Components:** `App` → `ApplicationForm`
+- **Scenario:** the same three refusal cases, with the offending field being Role
+- **Given:** role `""`, then `"   "`, then 81 characters; company always valid
+- **When:** each is submitted
+- **Then:** each is refused with the Role-specific message under the Role field, values preserved, no row added
+- **Level:** integration
+
+### TST-018 — Labels and hint state the contract before the user fails
+
+- **Validates:** REQ-001 (AC5)
+- **Components:** `ApplicationForm`
+- **Scenario:** the discoverable form contract (preview RVW-010)
+- **Given:** the rendered form
+- **When:** the user inspects the fields before typing
+- **Then:** both labels carry `(required)`, a visible "up to 80 characters" hint is shown, no `maxLength` attribute is present, and `aria-required="true"` is set on both inputs
+- **Level:** integration

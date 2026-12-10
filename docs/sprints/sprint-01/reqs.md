@@ -33,7 +33,7 @@ gse:
 - **Feature:** application-intake
 - **Status:** approved
 - **Since:** sprint 1
-- **Changed:** —
+- **Changed:** DESIGN (OQ-005 → DES-004) — AC7 added: a refusal displays an inline message under the offending field and preserves both typed values
 - **Type:** functional
 - **Actor:** job seeker
 - **Capability:** record an application by giving a company and a role; every new application starts at status Pending
@@ -46,7 +46,8 @@ gse:
   4. Given company "   " (whitespace only) and role "Trainer", when she submits, then the submission is refused — both fields are trimmed before the emptiness check, so whitespace alone counts as empty.
   5. Given a company or role longer than 80 characters, when she submits, then the submission is refused (no application is added).
   6. Given an accepted submission, then the status shown for it is Pending and not any later status.
-- **Traces:** derives_from (TASK-002) | tested_by (TST-001, TST-002, TST-003, TST-004, TST-005, TST-008, TST-010) | supersedes (—) | superseded_by (—)
+  7. Given any refusal, then a message identifying the offending field is displayed directly under that field, and both typed values remain in the form (DES-004, from OQ-005).
+- **Traces:** implemented_by (TASK-002) | tested_by (TST-001, TST-002, TST-003, TST-004, TST-005, TST-008, TST-010) | supersedes (—) | superseded_by (—)
 
 ### REQ-002 — See every application with per-status counts and a total
 
@@ -64,7 +65,7 @@ gse:
   2. Given zero applications, when she looks at the counts, then the chip row reads Pending 0, Applied 0, Interview 0, Offer 0 and Total 0.
   3. Given any set of applications, when the list is displayed, then each row shows its company, its role and its status.
   4. Given the counts, then they are derived from the current list — no count can disagree with the rows shown.
-- **Traces:** derives_from (TASK-003) | tested_by (TST-006, TST-007, TST-009) | supersedes (—) | superseded_by (—)
+- **Traces:** implemented_by (TASK-003) | tested_by (TST-006, TST-007, TST-009) | supersedes (—) | superseded_by (—)
 
 ### REQ-003 — The app runs locally and builds for publishing
 
@@ -81,7 +82,7 @@ gse:
   1. Given a clean checkout on Node 20+ / npm 9+, when `npm install` and `npm run dev` are run, then the page is served locally without a build error.
   2. Given the same checkout, when `npm run build` is run, then it completes successfully and the emitted `dist/index.html` references its assets under the configured base path `/miniproject/` (the GitHub Pages subpath for repo `enchi-ko/miniproject`) — it contains no root-absolute `/assets/...` reference.
   3. Given the built output, then it contains no server runtime requirement: no `express`, `sqlite` or `better-sqlite3` in the dependency tree, and no request at runtime to an origin other than the one serving the static files.
-- **Traces:** derives_from (TASK-001) | tested_by (TST-013, TST-015) | supersedes (—) | superseded_by (—)
+- **Traces:** implemented_by (TASK-001) | tested_by (TST-013, TST-015) | supersedes (—) | superseded_by (—)
 
 ## Non-Functional Requirements
 
@@ -98,7 +99,7 @@ gse:
 - **Measurement:** Chrome (stable) on the development machine, median of 5 runs. The 500-application fixture is passed directly to the list/count rendering path (no UI path exists in sprint 1 to pre-load 500 entries); the measured value is recorded as test evidence, never estimated.
 - **Priority:** Should
 - **Verification status:** **unverified as of 2026-12-10.** The jsdom proxy measured 500 rows at 341.5 ms median — over the 200 ms target — but jsdom is 5–10× slower than a browser at DOM construction and has no layout/paint, so that is not evidence either way. The Chrome measurement is owed at the day-5 review. Do not treat REQ-101 as satisfied until that number exists.
-- **Traces:** derives_from (TASK-003) | tested_by (TST-014) | supersedes (—) | superseded_by (—)
+- **Traces:** implemented_by (TASK-003) | tested_by (TST-014) | supersedes (—) | superseded_by (—)
 
 ## Retired Requirements
 
@@ -149,11 +150,11 @@ _Questions pending resolution. Structured entries are auto-consumed by the activ
 - **OQ-005** — How should a refused submission be surfaced to the user — a visible message near the fields, a disabled submit action, or silent refusal (nothing added, no message)?
   - resolves_in: DESIGN
   - impact: cosmetic
-  - status: pending
+  - status: resolved
   - raised_at: REQ-001
-  - resolved_at: ""
-  - resolved_in: ""
-  - answer: ""
-  - answered_by: ""
-  - confidence: ""
-  - traces: []
+  - resolved_at: "2026-12-10"
+  - resolved_in: DESIGN
+  - answer: "Inline message under the offending field (DES-004), with both typed values preserved. Folded into REQ-001 as AC7 at FIX (review RVW-096)."
+  - answered_by: user
+  - confidence: Verified (user decision at the DESIGN Gate)
+  - traces: [DES-004, REQ-001]
