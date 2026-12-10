@@ -269,7 +269,11 @@ describe('TST-009 the list and chips render from one list', () => {
 
     const list = screen.getByRole('region', { name: 'Applications' })
     expect(within(list).queryAllByRole('listitem')).toHaveLength(0)
-    expect(within(list).getByText('No applications yet — add your first one above.')).toBeTruthy()
+    // Sprint 2 (TASK-005, preview RVW-125): the copy is neutral — "No applications to
+    // show" — because the previous wording asserted a first run, which is confidently
+    // wrong after a discarded payload. TST-034 pins the same full string; this assertion
+    // follows the approved preview amendment rather than the superseded sprint-1 copy.
+    expect(within(list).getByText('No applications to show — add one above.')).toBeTruthy()
   })
 })
 

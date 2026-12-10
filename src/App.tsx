@@ -12,6 +12,8 @@ import {
   type Draft,
   type FieldErrors,
 } from './domain/applications'
+import { applyReset, load, save, type SaveFailureReason } from './storage'
+import { theme } from './styles/theme'
 
 /**
  * Application shell — owns the single `applications` array (Shared State) and
@@ -30,6 +32,14 @@ import {
  * Advancing is dispatched to the domain's `advanceApplication` — the component reports the
  * result, it does not decide the transition (DES-001, DEC-011).
  *
+ * Persistence (sprint 2, TASK-005): the owned array is read from browser storage on the
+ * first render — after `applyReset()` has had its one chance to clear the store — and every
+ * mutation is written back. A write that cannot complete is **never silent**: `App` owns
+ * `saveFailure` and renders a fixed alert banner between the chips and the list, mounted
+ * only while a failure exists and cleared by the next successful save (REQ-005 AC9,
+ * DES-008, preview RVW-122/123). Copy is a fixed string per reason; no user text is ever
+ * interpolated (RVW-119).
+ *
  * The row id comes from `crypto.randomUUID()` where the platform provides it; that call
  * requires a **secure context** (HTTPS or `localhost`). `npm run preview -- --host`
  * serves over plain HTTP on a LAN address, which is not secure, so `newId` falls back
@@ -37,9 +47,10 @@ import {
  */
 type AppProps = {
   /**
-   * Seed for the owned array. Tests pass a mixed-status list here because sprint 1
-   * has no UI path to a non-Pending status (REQ-002 AC1 verification level); sprint 2's
-   * `storage.load()` replaces this seam when persistence lands (TASK-005).
+   * **Test-only seam** (RVW-133). When present, it seeds the owned array and the stored
+   * payload is neither reset nor read; production passes no prop, so `main.tsx` exercises
+   * the real load path. Tests that assert persistence (TST-033) must render `<App />`
+   * without it. PRODUCE must not use the seed in production code.
    */
   initialApplications?: readonly Application[]
 }
@@ -52,9 +63,29 @@ function newId(): string {
   )
 }
 
-export function App({ initialApplications = [] }: AppProps = {}) {
-  const [applications, setApplications] = useState<Application[]>(() => [...initialApplications])
+export function App({ initialApplications }: AppProps = {}) {
+  // One read per mount, in the initializer: `applyReset()` first (the reset must clear the
+  // store before it is read, not after), then the validated load. A seed prop is the
+  // test-only seam and skips both, so a test cannot accidentally touch the store.
+  const [applications, setApplications] = useState<Application[]>(() => {
+    if (initialApplications !== undefined) return [...initialApplications]
+    applyReset()
+    return load()
+  })
   const [announcement, setAnnouncement] = useState('')
+  const [saveFailure, setSaveFailure] = useState<SaveFailureReason | null>(null)
+
+  /**
+   * The one write path: update the owned array, then mirror it to storage. A failed write
+   * keeps the row on screen for this session and records why, so the banner can say that
+   * the change will not survive a reload (REQ-005 AC9).
+   */
+  const commit = (next: Application[]): void => {
+    setApplications(next)
+
+    const result = save(next)
+    setSaveFailure(result.ok ? null : result.reason)
+  }
 
   const handleAdd = (draft: Draft): FieldErrors | null => {
     // Discrete-event assumption (RVW-023): this runs from a form submit, a React discrete
@@ -67,7 +98,7 @@ export function App({ initialApplications = [] }: AppProps = {}) {
       return result.errors
     }
 
-    setApplications(result.list)
+    commit(result.list)
     const accepted = result.list[result.list.length - 1]
     setAnnouncement(
       `Added ${accepted.company} — ${accepted.role}. Pending ${countByStatus(result.list).pending}.`,
@@ -88,7 +119,7 @@ export function App({ initialApplications = [] }: AppProps = {}) {
     const after = advanced.find((application) => application.id === id)
     if (!before || !after || after.status === before.status) return
 
-    setApplications(advanced)
+    commit(advanced)
     setAnnouncement(
       `${after.company} advanced to ${labelFor(after.status)}. Pending ${countByStatus(advanced).pending}.`,
     )
@@ -99,12 +130,42 @@ export function App({ initialApplications = [] }: AppProps = {}) {
       <h1>JobTrack</h1>
       <ApplicationForm onAdd={handleAdd} onEdit={clearAnnouncement} />
       <StatusChips applications={applications} />
+      {saveFailure === null ? null : (
+        // Between the chips and the list (RVW-123): above the chips it would displace the
+        // counts she is checking; below the form it would read as a refused entry. Mounted
+        // only when a save failed, so nothing is announced at page load (DES-008).
+        <div role="alert" style={saveFailureStyle}>
+          {SAVE_FAILURE_MESSAGES[saveFailure]}
+        </div>
+      )}
       <ApplicationList applications={applications} onAdvance={handleAdvance} />
       <p role="status" style={announcementStyle}>
         {announcement}
       </p>
     </main>
   )
+}
+
+// Fixed copy, one string per reason (RVW-122): each names the cause, the consequence and
+// the reassurance that earlier applications are still saved. No user text is interpolated
+// (RVW-119). Both strings are pinned by TST-035 and the preview.
+const SAVE_FAILURE_MESSAGES: Record<SaveFailureReason, string> = {
+  quota:
+    "Could not save — this browser's storage is full. This change will be lost when you reload; your earlier applications are still saved.",
+  unavailable:
+    'Could not save — this browser is blocking storage (private windows often do). This change will be lost when you reload; your earlier applications are still saved.',
+}
+
+// The banner is a real block above the list: a hairline box in the error colour, so it is
+// unmissable without blocking further work (DES-008 rejected a toast as auto-dismissible).
+const saveFailureStyle: CSSProperties = {
+  margin: `${theme.spacing.md} 0`,
+  padding: `${theme.spacing.md} ${theme.spacing.lg}`,
+  border: `1px solid ${theme.error}`,
+  borderRadius: theme.radiusControl,
+  background: theme.surface,
+  color: theme.error,
+  fontWeight: 500,
 }
 
 // Visually hidden, still announced: the live region must not move anything on the page.
