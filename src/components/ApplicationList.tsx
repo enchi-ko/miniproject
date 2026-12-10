@@ -1,4 +1,5 @@
-import { STATUS_LABELS, type Application } from '../domain/applications'
+import { labelFor, type Application } from '../domain/applications'
+import { theme } from '../styles/theme'
 
 /**
  * Application list (design Component Diagram).
@@ -6,6 +7,10 @@ import { STATUS_LABELS, type Application } from '../domain/applications'
  * Rows render company, role and status as **plain text** (RVW-013): linking an inert
  * element to a button look would promise an action sprint 1 does not have. Each row
  * reads the same `applications` array `App` owns — no copy, no stored counters.
+ *
+ * The status goes through the domain's `labelFor`, not a direct map read (RVW-052): a
+ * status outside the contract (storage, sprint 2) renders its raw value or a fallback
+ * instead of an empty cell, so a `__proto__` value cannot blank the page.
  */
 type ApplicationListProps = {
   /** The single array owned by App (Shared State); read only here. */
@@ -26,9 +31,10 @@ export function ApplicationList({ applications }: ApplicationListProps) {
           {newestFirst.map((application) => (
             <li key={application.id} style={rowStyle}>
               <span style={companyStyle}>{application.company}</span>
-              <span>{application.role}</span>
+              {/* RVW-073: a long unbroken value wraps inside its column instead of overflowing. */}
+              <span style={roleStyle}>{application.role}</span>
               {/* Plain text, not a control: no border, no pointer cursor, no hover, no click. */}
-              <span style={statusStyle}>{STATUS_LABELS[application.status]}</span>
+              <span style={statusStyle}>{labelFor(application.status)}</span>
             </li>
           ))}
         </ul>
@@ -42,12 +48,14 @@ const listStyle = { listStyle: 'none', margin: 0, padding: 0 } as const
 const rowStyle = {
   display: 'grid',
   gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr) auto',
-  gap: '0.75rem',
+  gap: theme.spacing.lg,
   alignItems: 'baseline',
-  padding: '0.5rem 0',
-  borderBottom: '1px solid #e4e7ec',
+  padding: `${theme.spacing.sm} 0`,
+  borderBottom: `1px solid ${theme.rule}`,
 } as const
 
-const companyStyle = { fontWeight: 500 } as const
+const companyStyle = { fontWeight: 500, overflowWrap: 'anywhere' } as const
 
-const statusStyle = { color: '#475467' } as const
+const roleStyle = { overflowWrap: 'anywhere' } as const
+
+const statusStyle = { color: theme.mutedText } as const

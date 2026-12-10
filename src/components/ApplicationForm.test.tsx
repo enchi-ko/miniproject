@@ -46,6 +46,17 @@ describe('TST-010 a refused submission is visible, non-destructive and not stick
     const FOLLOWING = 4 // Node.DOCUMENT_POSITION_FOLLOWING
     expect(errorMessage.compareDocumentPosition(addButton) & FOLLOWING).toBeTruthy()
 
+    // RVW-072: the error is distinguishable from the hint without relying on colour
+    // alone — the ⚠ glyph (decorative, aria-hidden) plus the weight carry the signal,
+    // while the hint stays muted at default weight.
+    const hint = within(form).getAllByText('up to 80 characters')[0]
+    expect(errorMessage.querySelector('[aria-hidden="true"]')?.textContent).toBe('⚠')
+    expect(getComputedStyle(errorMessage).fontWeight).toBe('500')
+    // jsdom leaves an unset weight unresolved ('' rather than 400); the distinction that
+    // matters is that the hint does not carry the error's 500.
+    expect(getComputedStyle(hint).fontWeight).not.toBe('500')
+    expect(getComputedStyle(errorMessage).color).not.toBe(getComputedStyle(hint).color)
+
     // No row was added: the applications region holds no row for the typed values.
     // (Rows themselves are TASK-003; this checks that nothing leaked in.)
     const list = screen.getByRole('region', { name: 'Applications' })
@@ -59,7 +70,9 @@ describe('TST-010 a refused submission is visible, non-destructive and not stick
     // Step 4 — the message clears on the first keystroke in that field.
     fireEvent.change(companyInput, { target: { value: 'A' } })
     expect(within(form).queryByText('Company is required')).toBeNull()
-    expect(companyInput.getAttribute('aria-invalid')).toBe('false')
+    // RVW-025: validity is not asserted by `aria-invalid="false"` — the attribute is absent
+    // until a refusal actually establishes it, and absent again once the message clears.
+    expect(companyInput.getAttribute('aria-invalid')).toBeNull()
   })
 
   it('TST-010 leaves Role untouched when only Company is refused, and reports over-length text', () => {
@@ -80,15 +93,18 @@ describe('TST-010 a refused submission is visible, non-destructive and not stick
 })
 
 /**
- * REQ-001 AC1/AC6 (TASK-002 acceptance criteria, no TST id assigned) — an accepted
- * submission clears both fields and leaves no error behind.
+ * TST-016 — An accepted submission clears both fields and announces the result
  *
+ * Validates: REQ-001 (AC1, AC6, AC7), DES-004
+ * Components: `App` → `ApplicationForm`
  * Given: company "Acme", role "Trainer"
  * When: she presses Add
- * Then: both fields are cleared, no error is shown, and nothing was refused
+ * Then: both fields are cleared, no error is shown, and the polite live region announces
+ *       the accepted application; the next keystroke clears that announcement (RVW-075)
+ * Level: integration
  */
-describe('REQ-001 AC1/AC6 an accepted submission clears both fields', () => {
-  it('accepts "Acme"/"Trainer" and clears both inputs', () => {
+describe('TST-016 an accepted submission clears both fields and announces it', () => {
+  it('TST-016 accepts "Acme"/"Trainer", clears both inputs and announces the result', () => {
     render(<App />)
 
     const form = screen.getByRole('form', { name: 'Add an application' })
@@ -102,16 +118,43 @@ describe('REQ-001 AC1/AC6 an accepted submission clears both fields', () => {
     expect(companyInput).toHaveProperty('value', '')
     expect(roleInput).toHaveProperty('value', '')
     expect(within(form).queryByRole('alert')).toBeNull()
+
+    // RVW-075: success is announced, not silent, in a polite live region.
+    const announcement = screen.getByRole('status')
+    expect(announcement.textContent).toBe('Added Acme — Trainer. Pending 1.')
+  })
+
+  it('TST-016 clears the announcement on the next edit', () => {
+    render(<App />)
+
+    const form = screen.getByRole('form', { name: 'Add an application' })
+    const companyInput = within(form).getByLabelText(/Company/)
+
+    fireEvent.change(companyInput, { target: { value: 'Acme' } })
+    fireEvent.change(within(form).getByLabelText(/Role/), { target: { value: 'Trainer' } })
+    fireEvent.click(within(form).getByRole('button', { name: 'Add' }))
+
+    expect(screen.getByRole('status').textContent).toContain('Added Acme')
+
+    fireEvent.change(companyInput, { target: { value: 'A' } })
+    expect(screen.getByRole('status').textContent).toBe('')
   })
 })
 
 /**
- * Preview RVW-010/RVW-014 + REQ-001 — the form states its requirements up front and
- * never silently truncates: both labels carry "(required)", both fields show an
- * "up to 80 characters" hint, and neither input sets `maxLength`.
+ * TST-018 — Labels and hint state the contract before the user fails
+ *
+ * Validates: REQ-001 (AC5), preview RVW-010/RVW-014
+ * Components: `ApplicationForm`
+ * Given: the rendered form
+ * When: the user inspects the fields before typing
+ * Then: both labels carry "(required)", a visible "up to 80 characters" hint is shown,
+ *       no `maxLength` attribute is present, and `aria-required="true"` is set on both
+ *       inputs (RVW-025)
+ * Level: integration
  */
-describe('REQ-001 / preview RVW-010 the form states required and the 80-character bound', () => {
-  it('labels both fields (required), shows the hint, and sets no maxLength', () => {
+describe('TST-018 labels and hint state the contract before the user fails', () => {
+  it('TST-018 labels both fields (required), shows the hint, marks them required, sets no maxLength', () => {
     render(<App />)
 
     const form = screen.getByRole('form', { name: 'Add an application' })
@@ -122,5 +165,7 @@ describe('REQ-001 / preview RVW-010 the form states required and the 80-characte
     expect(within(form).getAllByText('up to 80 characters')).toHaveLength(2)
     expect(companyInput.hasAttribute('maxlength')).toBe(false)
     expect(roleInput.hasAttribute('maxlength')).toBe(false)
+    expect(companyInput.getAttribute('aria-required')).toBe('true')
+    expect(roleInput.getAttribute('aria-required')).toBe('true')
   })
 })

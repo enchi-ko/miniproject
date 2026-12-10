@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react'
 
 import { countByStatus, STATUS_LABELS, STATUS_ORDER, type Application } from '../domain/applications'
+import { theme } from '../styles/theme'
 
 /**
  * Status chips (design Component Diagram, REQ-002 AC1/AC2).
@@ -8,23 +9,15 @@ import { countByStatus, STATUS_LABELS, STATUS_ORDER, type Application } from '..
  * Five chips: the four statuses in `STATUS_ORDER`, then Total after a divider (RVW-011 —
  * so Total never reads as a fifth status). Every chip renders even at zero; zero chips are
  * muted. Counts come from `countByStatus` only — never from a second, stored copy (DES-003).
+ *
+ * Colours come from `theme` (RVW-097); the contrast floor is now asserted against the
+ * **rendered** chips' computed colours (RVW-027/RVW-047), not against exported constants,
+ * so a value changed here cannot pass a test that still reads an old copy.
  */
 type StatusChipsProps = {
   /** The single array owned by App (Shared State); the counts are derived from it. */
   applications: readonly Application[]
 }
-
-/**
- * Chip colours, exported so the contrast floor can be asserted in a test (RVW-014).
- *
- * Muting is a colour change, never `opacity`: `mutedText` on `background` measures 5.25:1,
- * above the 4.5:1 floor, while plain `text` measures far higher.
- */
-export const CHIP_PALETTE = {
-  background: '#f2f4f7',
-  text: '#1f2328',
-  mutedText: '#5f6673',
-} as const
 
 export function StatusChips({ applications }: StatusChipsProps) {
   const counts = countByStatus(applications)
@@ -50,7 +43,8 @@ export function StatusChips({ applications }: StatusChipsProps) {
         )
       })}
 
-      <span role="separator" aria-orientation="vertical" style={dividerStyle} />
+      {/* Decorative only (RVW-025): hidden from assistive technology, no separator role. */}
+      <span aria-hidden="true" style={dividerStyle} />
 
       <span data-status="total" data-muted="false" data-emphasis="false" style={chipStyle(false, false)}>
         Total applications {counts.total}
@@ -63,11 +57,11 @@ function chipStyle(muted: boolean, emphasised: boolean): CSSProperties {
   return {
     display: 'inline-flex',
     alignItems: 'baseline',
-    gap: '0.25rem',
-    padding: '0.15rem 0.55rem',
-    borderRadius: '999px',
-    background: CHIP_PALETTE.background,
-    color: muted ? CHIP_PALETTE.mutedText : CHIP_PALETTE.text,
+    gap: theme.spacing.xs,
+    padding: `${theme.spacing.xs} ${theme.spacing.md}`,
+    borderRadius: theme.radiusPill,
+    background: theme.surface,
+    color: muted ? theme.mutedText : theme.text,
     fontWeight: emphasised ? 600 : 400,
     whiteSpace: 'nowrap',
   }
@@ -78,13 +72,13 @@ const chipRowStyle: CSSProperties = {
   display: 'flex',
   flexWrap: 'wrap',
   alignItems: 'center',
-  gap: '0.5rem',
-  margin: '1rem 0',
+  gap: theme.spacing.md,
+  margin: `${theme.spacing.xl} 0`,
 }
 
 const dividerStyle: CSSProperties = {
   alignSelf: 'stretch',
   width: '1px',
-  background: '#c9d0da',
-  margin: '0 0.35rem',
+  background: theme.divider,
+  margin: `0 ${theme.spacing.sm}`,
 }
