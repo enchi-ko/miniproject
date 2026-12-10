@@ -4,116 +4,118 @@
 # Git state is tracked per-TASK — no separate worktree tracking file.
 #
 # Seeded by /gse:go Step 7 (Intent Capture) from INT-001 — docs/intent.md.
+# Re-sized by /gse:plan --strategic Step 0 (OQ-003 → DEC-003, OQ-004 → DEC-004):
+#   client-only app (no Express/SQLite), browser storage, 6 points total.
 
 items:
   - id: TASK-001
-    title: "Scaffold the TypeScript course stack (Vite + React + Express + SQLite)"
-    description: "Working client/server skeleton so the behaviours below can be built and run: Vite + React front end, Node/Express API, SQLite persistence layer."
+    title: "Scaffold the Vite + React + TypeScript client"
+    description: "Client-only skeleton: Vite + React + TypeScript, strict mode, a dev script, and the build base-path configured so the app can later be published under a GitHub Pages subpath. No server tier (see DEC-003/DEC-004)."
     artefact_type: config
-    sprint: null
+    sprint: 1
     priority: must
-    complexity: 2
+    complexity: 1
     traces:
-      implements: []
-      derives_from: [INT-001]
-    acceptance_criteria: "`npm run dev` starts the client and server locally; the page loads a placeholder; the API answers a health request; SQLite file is created."
-    status: open
+      implements: [REQ-003]
+      derives_from: [INT-001, DEC-003]
+    acceptance_criteria: "`npm install && npm run dev` serves the page locally; `npm run build` succeeds and the output references assets under the configured base path `/miniproject/`; `package-lock.json` is committed and `npm ci` reproduces the install (DEC-008/RVW-003)."
+    status: delivered
     requires_review: true
-    delivered_at: null
+    delivered_at: "2026-12-10T14:23:37Z"
     completed_at: null
     origin: user
     origin_ref: INT-001
     git:
-      branch: null
-      branch_status: null
+      branch: "gse/sprint-01/chore/scaffold"
+      branch_status: merged
       worktree: null
       worktree_status: null
-      last_commit: null
+      last_commit: "2026-12-10T14:40:00Z"
       uncommitted_changes: 0
     github_issue: null
     test_evidence:
-      status: absent
+      status: pass
       campaign_ref: null
-      timestamp: null
-      pass_rate: null
-      code_coverage: null
-      summary: null
+      timestamp: "2026-12-10T13:42:09Z"
+      pass_rate: 100
+      code_coverage: 8.33
+      summary: "TST-015 build smoke green (build 1.92s, dist assets under /miniproject/, 0 root-absolute); tsc clean; 2/2 scaffold sanity tests pass. Coverage 8.33% is expected for stubs — behaviour lands in TASK-002/003."
     created: "2026-12-10T13:55:00Z"
-    updated: "2026-12-10T13:55:00Z"
+    updated: "2026-12-10T14:23:37Z"
 
   - id: TASK-002
     title: "Add an application (company + role required, status Pending)"
     description: "Form/action to record an application. Both company and role non-empty; refused otherwise. New applications always start at status Pending."
     artefact_type: code
-    sprint: null
+    sprint: 1
     priority: must
     complexity: 1
     traces:
-      implements: []
+      implements: [REQ-001]
       derives_from: [INT-001]
-    acceptance_criteria: "\"Acme\"/\"Trainer\" is accepted and appears with status Pending; \"\"/\"Trainer\" is refused and nothing is added."
-    status: open
+    acceptance_criteria: "\"Acme\"/\"Trainer\" is accepted and appears with status Pending; \"\"/\"Trainer\" is refused and nothing is added. Labels carry (required) and a visible 'up to 80 characters' hint; the refusal message sits directly under the offending field inside the form and clears on its first keystroke; a refused submission preserves both typed values (preview RVW-007/008/009/010/014)."
+    status: delivered
     requires_review: true
-    delivered_at: null
+    delivered_at: "2026-12-10T14:23:37Z"
     completed_at: null
     origin: user
     origin_ref: INT-001
     git:
-      branch: null
-      branch_status: null
-      worktree: null
-      worktree_status: null
-      last_commit: null
+      branch: "gse/sprint-01/feat/add-application"
+      branch_status: merged
+      worktree: .worktrees/sprint-01-feat-add-application
+      worktree_status: active
+      last_commit: "2234855"
       uncommitted_changes: 0
     github_issue: null
     test_evidence:
-      status: absent
+      status: pass
       campaign_ref: null
-      timestamp: null
-      pass_rate: null
-      code_coverage: null
-      summary: null
+      timestamp: "2026-12-10T13:50:55Z"
+      pass_rate: 100
+      code_coverage: 91.93
+      summary: "26/26 tests pass (23 acceptance + 2 scaffold + 1 mirror); ATDD verified - 3 acceptance test files unchanged between red commit 73d17af and green commit 2234855; tsc/eslint clean; coverage 91.93% lines vs 60% floor"
     created: "2026-12-10T13:55:00Z"
-    updated: "2026-12-10T13:55:00Z"
+    updated: "2026-12-10T14:23:37Z"
 
   - id: TASK-003
     title: "List applications with per-status count chips and total"
     description: "The list of applications with their status, plus chips showing how many are in each status and a total."
     artefact_type: code
-    sprint: null
+    sprint: 1
     priority: must
     complexity: 1
     traces:
-      implements: []
+      implements: [REQ-002, REQ-101]
       derives_from: [INT-001]
-    acceptance_criteria: "With 3 applications (2 Pending, 1 Applied) the chips read Pending 2, Applied 1, Total 3."
-    status: open
+    acceptance_criteria: "With 3 applications (2 Pending, 1 Applied) the chips read Pending 2, Applied 1, Interview 0, Offer 0 and Total applications 3, with Total separated by a divider, zero-count chips muted but >=4.5:1 contrast, and Pending emphasised; rows render newest-first; the status in a row is plain text, not button-like (preview RVW-011/012/013/014)."
+    status: delivered
     requires_review: true
-    delivered_at: null
+    delivered_at: "2026-12-10T14:23:37Z"
     completed_at: null
     origin: user
     origin_ref: INT-001
     git:
-      branch: null
-      branch_status: null
-      worktree: null
-      worktree_status: null
-      last_commit: null
+      branch: "gse/sprint-01/feat/list-and-counts"
+      branch_status: merged
+      worktree: .worktrees/sprint-01-feat-list-and-counts
+      worktree_status: active
+      last_commit: "d30120c"
       uncommitted_changes: 0
     github_issue: null
     test_evidence:
-      status: absent
-      campaign_ref: null
-      timestamp: null
-      pass_rate: null
-      code_coverage: null
-      summary: null
+      status: pass
+      campaign_ref: docs/sprints/sprint-01/test-reports/campaign-2026-12-10.md
+      timestamp: "2026-12-10T14:21:36Z"
+      pass_rate: 100
+      code_coverage: 96.29
+      summary: "Post-FIX stamp: 61/61 pass, coverage 96.29%% lines with the 60%% threshold in force (campaign TCP-001). Includes TST-014 added after the original closure, plus the policy tests TST-011/012/013 and the RVW-091 total-sum fix. Test count fell 142->61 because the 101 duplicated generated cases were removed (RVW-092)."
     created: "2026-12-10T13:55:00Z"
-    updated: "2026-12-10T13:55:00Z"
+    updated: "2026-12-10T14:23:37Z"
 
   - id: TASK-004
     title: "Advance status Pending → Applied → Interview → Offer with live counts"
-    description: "Clicking an application's status moves it to the next one in order; chips update immediately. Depends on OQ-002 (whether a terminal Pass/Rejected status exists and where it sits)."
+    description: "Clicking an application's status moves it to the next one in order; chips update immediately. Blocked by OQ-002 (whether a terminal Pass/Rejected status exists and where it sits)."
     artefact_type: code
     sprint: null
     priority: must
@@ -144,18 +146,18 @@ items:
       code_coverage: null
       summary: null
     created: "2026-12-10T13:55:00Z"
-    updated: "2026-12-10T13:55:00Z"
+    updated: "2026-12-10T14:10:00Z"
 
   - id: TASK-005
-    title: "Persist applications across page reload"
-    description: "Applications and their statuses survive a reload. Implementation depends on OQ-004 — server-side SQLite through Express (card default, ~2 pts) vs browser storage (~1 pt)."
+    title: "Persist applications in browser storage across page reload"
+    description: "Applications and their statuses are written to localStorage on change and read back on load, so they survive a reload. Depends on DEC-004 (browser storage chosen over SQLite)."
     artefact_type: code
     sprint: null
     priority: must
-    complexity: 2
+    complexity: 1
     traces:
       implements: []
-      derives_from: [INT-001]
+      derives_from: [INT-001, DEC-004]
     acceptance_criteria: "Add 2 applications, reload the page — both are still present with their statuses."
     status: open
     requires_review: true
@@ -179,20 +181,20 @@ items:
       code_coverage: null
       summary: null
     created: "2026-12-10T13:55:00Z"
-    updated: "2026-12-10T13:55:00Z"
+    updated: "2026-12-10T14:10:00Z"
 
   - id: TASK-006
     title: "Demo rehearsal and delivery (one Gate shown, one lesson told)"
-    description: "Day-6 closure: add 3 invented applications, move one to Interview, show the counts change, reload, show one GSE-One Gate, tell one lesson. Sprints delivered and pushed per the milestones."
+    description: "Folded into the day-6 DELIVER closure by DEC-003 — demo rehearsal is part of the deliver activity, not a separately sized task. Kept for traceability of the card's demo line."
     artefact_type: doc
     sprint: null
     priority: should
     complexity: 1
     traces:
       implements: []
-      derives_from: [INT-001]
+      derives_from: [INT-001, DEC-003]
     acceptance_criteria: "The demo sequence runs end to end without a manual fix; one Gate and one lesson are shown; the sprint is delivered and pushed."
-    status: open
+    status: deferred
     requires_review: false
     delivered_at: null
     completed_at: null
@@ -214,4 +216,39 @@ items:
       code_coverage: null
       summary: null
     created: "2026-12-10T13:55:00Z"
-    updated: "2026-12-10T13:55:00Z"
+    updated: "2026-12-10T14:10:00Z"
+
+  - id: TASK-007
+    title: "Publish the app to GitHub Pages"
+    description: "Build the client and publish it to GitHub Pages at github.com/enchi-ko/miniproject so the demo has a public URL. Covers the Pages publish workflow and verifying the deployed page loads and persists applications."
+    artefact_type: config
+    sprint: null
+    priority: must
+    complexity: 1
+    traces:
+      implements: []
+      derives_from: [INT-001, DEC-003]
+    acceptance_criteria: "The app is reachable at its GitHub Pages URL; adding an application there, reloading, and seeing it survive works in a normal browser."
+    status: open
+    requires_review: true
+    delivered_at: null
+    completed_at: null
+    origin: user
+    origin_ref: DEC-003
+    git:
+      branch: null
+      branch_status: null
+      worktree: null
+      worktree_status: null
+      last_commit: null
+      uncommitted_changes: 0
+    github_issue: null
+    test_evidence:
+      status: absent
+      campaign_ref: null
+      timestamp: null
+      pass_rate: null
+      code_coverage: null
+      summary: null
+    created: "2026-12-10T14:10:00Z"
+    updated: "2026-12-10T14:10:00Z"

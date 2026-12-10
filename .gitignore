@@ -9,3 +9,10 @@ docs/dashboard.html
 # Python bytecode written when GSE-One tools run
 __pycache__/
 
+
+# Node toolchain (TASK-001)
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+npm-debug.log*

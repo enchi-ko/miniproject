@@ -1,0 +1,256 @@
+# Decision Journal
+
+<!-- Append DEC-NNN entries below. Gate/Inform: full format. Auto-tier: logged in decisions-auto.log. -->
+<!-- Target: .gse/decisions.md -->
+<!-- This is the AUTHORITATIVE format — spec §11 and activities reference this template. -->
+
+## Format
+
+Each DEC-NNN entry follows this canonical structure — the single DEC format; activities and spec §11.2 — Format follow it. The `sprint:` field is REQUIRED — it lets `/gse:compound` Axe 2 filter entries by sprint.
+
+### DEC-NNN — <Short title>
+
+- **Sprint:** {NN}
+- **Type:** scope-shaping | architectural | methodology-deviation | behavioral | cosmetic
+- **Tier:** Gate | Inform | Auto
+- **Date:** YYYY-MM-DD
+- **Activity:** /gse:<activity>
+- **Branch:** <branch name>
+- **Decision:** <what was decided, one sentence>
+- **Context:** <why this decision was needed>
+- **Options considered:** <Gate: the options presented; otherwise "not applicable (Inform/Auto tier)">
+- **Chosen:** <the selected option>
+- **Excluded alternative:** <choice-Gates with P8 analysis only>
+- **Rationale:** <why this option was chosen>
+- **Consequence horizon:**
+  - **Now:** <immediate effect>
+  - **3 months:** <medium-term effect>
+  - **1 year:** <long-term effect>
+- **Reversibility:** High cost | Medium cost | Low cost
+- **Review trigger:** <when to revisit>
+- **Traces:**
+  - derives_from: [...]
+  - impacts: [...]
+  - supersedes: [...]
+- **Status:** draft | accepted | superseded
+- **Decided by:** user | agent
+
+<!-- Begin DEC entries below this line. Entries are appended chronologically. -->
+
+### DEC-001 — Bootstrap via Intent Capture instead of Adopt baseline
+
+- **Sprint:** null
+- **Type:** methodology-deviation
+- **Tier:** Gate
+- **Date:** 2026-12-10
+- **Activity:** /gse:go
+- **Decision:** Start the project via Intent Capture (INT-001) rather than the Adopt-mode sprint-0 baseline, even though the repository holds a project card and therefore matched the "adopt candidate" branch of Step 1.
+- **Context:** `.gse/` held only the install registry (no GSE state) and `docs/project.md` existed with no source code, no manifest and two commits. Step 1 classifies that as an adopt candidate; Adopt mode's inference steps (prior sprints, releases, team context, branch patterns) had nothing to infer, and its only remaining contribution would have been a sprint-0 marker plus an optional frontmatter annotation of the card.
+- **Options considered:** (1) Adopt mode — sprint-0 baseline, optional annotation Gate, no intent artefact; (2) Intent Capture — transcribe the card into INT-001, seed tasks from it, existing files untouched; (3) explain both paths before choosing.
+- **Chosen:** Option 2, after the user asked to see the difference between paths (option 3 first, then option 2).
+- **Rationale:** The card is already an intent document. Recording it as INT-001 gives a traceability root (`INT-001 → OQ → TASK → REQ`) for one confirmation round, whereas Adopt mode would leave the card as an orphan artefact with no ID chain. No prior work exists to separate into a baseline sprint.
+- **Reversibility:** Low cost
+- **Review trigger:** If the project later needs a pre-GSE baseline for retrospective comparison, a sprint-0 record can be added retroactively from commit `3941ab9`.
+- **Traces:**
+  - derives_from: []
+  - impacts: [INT-001, TASK-001, TASK-002, TASK-003, TASK-004, TASK-005, TASK-006]
+- **Status:** accepted
+- **Decided by:** user
+
+### DEC-002 — Full lifecycle mode for JobTrack
+
+- **Sprint:** null
+- **Type:** methodology-deviation
+- **Tier:** Gate
+- **Date:** 2026-12-10
+- **Activity:** /gse:go
+- **Decision:** Run the project in Full mode (worktree isolation, DESIGN/PREVIEW/TESTS/REVIEW/FIX/COMPOUND, 8 health dimensions, complexity budget tracking).
+- **Context:** Complexity assessment: persistence and multi-component signals (both declared on the card, neither yet in code) match the rule for Full. The competing considerations were the 6-point milestone envelope and the two-day horizon, against which Full's ~11 activities per sprint are heavy ceremony.
+- **Options considered:** (1) Lightweight — PLAN > REQS > PRODUCE > DELIVER, branch-only, 3 health dimensions, agent recommended it for the budget; (2) Full — the rule-based match; (3) discuss.
+- **Chosen:** Full, at explicit user request.
+- **Rationale:** The user's declared learning goal is the GSE-One methodology itself (sprint / Gate / traceability cycle), and the card's demo requires showing one Gate. Full mode exercises the complete cycle the user wants to learn. Accepted cost: ceremony roughly equal to implementation effort across two 3-point sprints.
+- **Consequence horizon:**
+  - **Now:** ~11 activities per sprint against 3 points of work; DESIGN, PREVIEW, REVIEW and COMPOUND all become part of the two days.
+  - **3 months:** the project demonstrates the full methodology, not a subset; health trends and review findings exist as data.
+  - **1 year:** heavier process memory to revisit if the project is ever resumed casually — downgrading to Lightweight is available at any time.
+- **Reversibility:** Low cost (config field)
+- **Review trigger:** Day-5 review, if ceremony consumes implementation time.
+- **Traces:**
+  - derives_from: []
+  - impacts: [INT-001]
+- **Status:** accepted
+- **Decided by:** user
+
+### DEC-003 — Re-slice scope to fit the 6-point milestone envelope and drop the server tier
+
+- **Sprint:** 1
+- **Type:** scope-shaping
+- **Tier:** Gate
+- **Date:** 2026-12-10
+- **Activity:** /gse:plan --strategic (Step 0 — Open Questions Gate, OQ-003)
+- **Decision:** Honour the card's 3-points-per-sprint milestone: the app is client-only (Vite + React + browser storage), the Express/SQLite tier is dropped, TASK-006 is folded into the day-6 DELIVER closure, and a 1-point TASK-007 covers publishing to GitHub Pages. Total 6 points over two sprints.
+- **Context:** Seeded work totalled 8 points (TASK-001 2, TASK-002 1, TASK-003 1, TASK-004 1, TASK-005 2, TASK-006 1) against a 6-point envelope (2 sprints x 3). The card's own technology line (Vite + React + Node/Express + SQLite) conflicted with its own milestone line, which is what OQ-003 recorded.
+- **Options considered:** (1) Re-slice to 6 points keeping Express/SQLite inside TASK-001; (2) extend the budget to 8 points (4+4), breaking the stated 3-point milestone; (3) client-only, 5 points, stated stack unused; plus the user's question "which is fastest?" and the GitHub-hosting follow-up.
+- **Chosen:** Option 3, after the user asked for a GitHub Pages live link — which excludes a Node server, since Pages serves static files only. Sizes updated: TASK-001 2→1 (client-only scaffold), TASK-005 2→1 (browser storage), TASK-007 +1 (publish).
+- **Excluded alternative:** Option 1 (re-slice keeping the stack at 6 points) — excluded because the user's stated hosting requirement makes a server unrunnable at the published URL, so the Express/SQLite tier would be dead weight inside TASK-001; and cutting a card behaviour (e.g. the Offer status) to save points was rejected as trading a visible requirement for a rounding error.
+- **Rationale:** A published demo URL was an explicit user requirement and the milestone a stated constraint; both survive this option. Browser storage costs ~0.5 point against a server tier and removes the demo's most common failure modes (server not started, CORS, DB path).
+- **Consequence horizon:**
+  - **Now:** 6 points across two 3-point sprints; the demo is reachable at a public URL; scaffolding and persistence are simpler.
+  - **3 months:** data lives per-browser, so applications are lost on cache clearing and invisible across devices; growing the app to multi-device needs a new persistence tier.
+  - **1 year:** no server to maintain and nothing to secure, but the card's stated course stack is not exercised; if a course rubric requires it, this decision is the one to revisit.
+- **Reversibility:** Medium cost — adding a server tier later means reworking TASK-005 and TASK-001, roughly 2-3 points; dropping one is ~1 point.
+- **Review trigger:** Day-5 review, or immediately if the course rubric turns out to require Express/SQLite.
+- **Traces:**
+  - derives_from: [OQ-003, OQ-004]
+  - impacts: [TASK-001, TASK-005, TASK-006, TASK-007]
+- **Status:** accepted
+- **Decided by:** user
+
+### DEC-004 — Applications persist in browser storage
+
+
+- **Sprint:** 1
+- **Type:** architectural
+- **Tier:** Gate
+- **Date:** 2026-12-10
+- **Activity:** /gse:plan --strategic (Step 0, OQ-004 — settled early as a consequence of DEC-003)
+- **Decision:** Applications and their statuses persist in browser storage (`localStorage`) instead of a server-side SQLite database.
+- **Context:** The card names SQLite, but its only persistence requirement is "keep the applications after a reload", which browser storage satisfies. The user's requirement of a live GitHub Pages link makes a Node server unrunnable at the published URL.
+- **Options considered:** (1) SQLite through Express — card default, 2 points, real file; (2) browser storage — 1 point, no server; (3) defer to DESIGN.
+- **Chosen:** Option 2, recorded at PLAN rather than at DESIGN because DEC-003 made it a consequence rather than a free choice.
+- **Rationale:** Satisfies the stated behaviour at lower cost with fewer runtime dependencies. DESIGN therefore has no persistence decision left to make; it may still settle the state shape (status enum, single source of truth) but is not expected to reopen storage.
+- **Consequence horizon:**
+  - **Now:** one 1-point task (TASK-005) instead of a 2-point one, plus no server lifecycle to manage.
+  - **3 months:** per-browser data only; clearing site data erases applications. Amended 2026-12-10 after security pass RVW-002: `localStorage` is scoped per **origin**, and GitHub Pages project sites all share `enchi-ko.github.io`, so this app's stored data is readable and writable by every other project published under the same account. Mitigated by the namespaced key `jobtrack.v1.applications` (DES-005/DEC-008) — collision designed out, tampering not prevented.
+  - **1 year:** if the tool is ever used for real applications, a durable store is the first change required.
+- **Reversibility:** Medium cost
+- **Review trigger:** First sign that persistence across devices or browsers is wanted.
+- **Traces:**
+  - derives_from: [OQ-004, DEC-003]
+  - impacts: [TASK-001, TASK-005]
+- **Status:** accepted
+- **Decided by:** user
+
+### DEC-005 — Application lifecycle scope: no deletion, no Rejected status
+
+- **Sprint:** 1
+- **Type:** scope-shaping
+- **Tier:** Gate
+- **Date:** 2026-12-10
+- **Activity:** /gse:reqs (Step 0 — Open Questions Gate, OQ-001 + OQ-002)
+- **Decision:** An application can be recorded and advanced but never deleted, and the status chain is strictly linear Pending → Applied → Interview → Offer with Offer terminal — no Pass/Rejected status.
+- **Context:** The card's out-of-scope list never mentions deletion, and its only status statement is the four-step order; the demo moves one application to Interview. Both features were therefore genuinely open, and both cost points against a fully allocated 6-point budget (DEC-003).
+- **Options considered:** OQ-001 — (1) no deletion, (2) add a delete action with confirmation (~1 pt); OQ-002 — (1) keep it linear, (2) add a terminal Rejected status reachable from any point (~1 pt, turns TASK-004 into a two-action state machine).
+- **Chosen:** Option 1 for both.
+- **Rationale:** Preserves the 6-point envelope and matches the card's explicit text. Stated plainly to the user: these are the scope-preserving choices, not the better product — a real job tracker would want rejection as the most common terminal outcome, and a wrong entry currently cannot be corrected.
+- **Consequence horizon:**
+  - **Now:** TASK-004 stays a 1-point task and fits sprint 2 exactly; the app is append-and-advance only.
+  - **3 months:** the list only grows; an application rejected in reality can only be left sitting at Interview, so the count chips overstate live applications.
+  - **1 year:** a real-world use would need both deletion and a terminal rejected state; both are small additions (~1 pt each) once the budget allows.
+- **Reversibility:** Low cost — additive changes, no rework of existing requirements.
+- **Review trigger:** After the day-6 demo, or the first time a mistyped entry is noticed.
+- **Traces:**
+  - derives_from: [OQ-001, OQ-002]
+  - impacts: [TASK-004, REQ-001]
+- **Status:** accepted
+- **Decided by:** user
+
+### DEC-006 — Framework-free domain module behind the React UI
+
+- **Sprint:** 1
+- **Type:** architectural
+- **Tier:** Gate
+- **Date:** 2026-12-10
+- **Activity:** /gse:design
+- **Branch:** gse/sprint-01/integration
+- **Decision:** All application rules (validation, adding, counting, and from sprint 2 advancing) live in a plain TypeScript module `src/domain/applications.ts` that imports nothing from React; React components only render and dispatch.
+- **Context:** Two acceptance criteria cannot be exercised through the UI in sprint 1 — REQ-002 AC1 needs an application in a non-Pending status (only TASK-004 in sprint 2 can produce one) and REQ-101 needs 500 entries pre-loaded (needs TASK-005's storage). The REQS quality pass (RVW-001/RVW-002) handed this over as a design constraint. Step 2 of /gse:design requires checking whether a framework-free domain module is warranted whenever a heavy UI framework is in scope.
+- **Options considered:** (1) plain domain module + React components; (2) logic inside components/hooks, tested through rendering (jsdom + testing-library); (3) discuss.
+- **Chosen:** Option 1.
+- **Rationale:** Converts the two unverifiable criteria into plain unit tests and gives sprint 2's advance-and-persist work a single place to land. React is a heavy framework, so the boundary is warranted by the criteria themselves, not by style preference.
+- **Consequence horizon:**
+  - **Now:** one extra directory and an import boundary enforced by a policy test; every rule testable without a browser.
+  - **3 months:** rules survive any UI change; a component rewrite would not touch the domain.
+  - **1 year:** if the app grows a second surface (mobile, CLI), the domain module is reusable as-is.
+- **Reversibility:** Low cost — inlining the module back into components is mechanical.
+- **Review trigger:** If the module becomes a dumping ground rather than a rule set.
+- **Traces:**
+  - derives_from: [REQ-001, REQ-002, REQ-101]
+  - impacts: [DES-001, TASK-002, TASK-003]
+- **Status:** accepted
+- **Decided by:** user
+
+### DEC-007 — Status stored as a named string with one explicit order array
+
+- **Sprint:** 1
+- **Type:** architectural
+- **Tier:** Gate
+- **Date:** 2026-12-10
+- **Activity:** /gse:design
+- **Branch:** gse/sprint-01/integration
+- **Decision:** A status is stored as one of the strings `pending` | `applied` | `interview` | `offer`, with the chain order expressed once in `STATUS_ORDER`; not as a numeric index.
+- **Context:** `data-model` sits in `config.yaml → decisions.always_gate`, so the representation is Gate-tier by project configuration. REQ-002 counts per status and TASK-004 (sprint 2) advances along the order fixed by DEC-005; browser storage will hold these values verbatim from sprint 2 (DEC-004).
+- **Options considered:** (1) named strings + explicit order array; (2) numeric index 0–3 where advancing is `+1`; (3) discuss.
+- **Chosen:** Option 1.
+- **Rationale:** Browser storage is the only store and may be inspected by a human, so readable values become part of the data contract. Named strings also survive a later status insertion without rewriting stored entries — an index would shift every stored number. Order lives in exactly one array, keeping DEC-005's linear chain single-sourced.
+- **Consequence horizon:**
+  - **Now:** advancing needs an index lookup rather than arithmetic — one line of code.
+  - **3 months:** stored data stays legible in devtools; adding a status is additive.
+  - **1 year:** a migration to any other store keeps the same readable values.
+- **Reversibility:** Medium cost once real data exists in storage (a migration would rewrite every entry); Low cost before sprint 2's persistence lands.
+- **Review trigger:** If a status is ever inserted mid-chain, confirm stored values still map cleanly.
+- **Traces:**
+  - derives_from: [REQ-002, DEC-005]
+  - impacts: [DES-002, TASK-004, TASK-005]
+- **Status:** accepted
+- **Decided by:** user
+
+### DEC-008 — Storage is an untrusted boundary (validated read, namespaced key, surfaced write)
+
+- **Sprint:** 1
+- **Type:** architectural
+- **Tier:** Gate
+- **Date:** 2026-12-10
+- **Activity:** /gse:design (Step 5.5 security pass — RVW-001, RVW-002, plus the quota gap)
+- **Branch:** gse/sprint-01/integration
+- **Decision:** The sprint-2 storage layer validates every entry on read (field whitelist, re-applied trim and 1–80 bound, `status` ∈ `STATUS_ORDER`, no prototype-merging), uses the namespaced key `jobtrack.v1.applications`, returns a result from `save()` instead of throwing on quota failure, and offers a `?reset` escape hatch.
+- **Context:** The security-auditor rated three MEDIUM findings against the design. Two concerned the storage layer: `load()` guaranteed only "parseable" (so tampered or stale data could break the count invariant, regress an advance, or permanently blank the page — unrecoverable because DEC-005 removed deletion), and `localStorage` is scoped per origin, which on GitHub Pages is shared with every other project published by the same account. The same pass exposed that `save(): void` had no failure path for `QuotaExceededError`.
+- **Options considered:** (1) amend the design as recommended for all four findings; (2) amend RVW-001 only and defer the rest to implementation review; (3) accept as-is with a DEC justifying the risk; (4) discuss.
+- **Chosen:** Option 1 — all four amendments.
+- **Rationale:** Every fix is text plus one scaffold line, and RVW-001 is cheapest before any storage code exists. Validating on read converts three durable failure modes into dropped entries; namespacing the key designs collisions out without encryption, which would protect nothing here (no confidentiality asset, no key to hold).
+- **Consequence horizon:**
+  - **Now:** no code cost in sprint 1 — the contract is written ahead of TASK-005, which inherits it. TASK-001 gains lockfile/`npm ci` acceptance criteria.
+  - **3 months:** stored data stays legible and namespaced across the user's other Pages projects; a corrupt entry costs that entry, not the page.
+  - **1 year:** if the app is used with real applications, the trust stance ("stored data is untrusted input") is already the right one; only the storage *durability* would need revisiting (DEC-004).
+- **Reversibility:** Low cost — a stricter read path can be loosened, a namespaced key renamed with one migration.
+- **Review trigger:** When TASK-005 implements `storage.ts`, confirm the contract is implemented as written rather than partially.
+- **Traces:**
+  - derives_from: [RVW-001, RVW-002, RVW-003, RVW-004, DEC-004]
+  - impacts: [DES-005, TASK-001, TASK-005]
+- **Status:** accepted
+- **Decided by:** user
+
+### DEC-009 — TASK-001 fast-forwarded into the sprint integration branch before REVIEW
+
+- **Sprint:** 1
+- **Type:** methodology-deviation
+- **Tier:** Gate
+- **Date:** 2026-12-10
+- **Activity:** /gse:produce (TASK-002 start)
+- **Branch:** gse/sprint-01/integration
+- **Decision:** Produced tasks are merged into `gse/sprint-01/integration` before REVIEW runs, so later tasks can branch from integration and build on earlier work: TASK-001 `8ad8e8c` was fast-forwarded; TASK-002 was integrated with a merge commit (`149c434`) because integration had gained record-only commits while the feature branch was out.
+- **Context:** The plan gives every task its own branch cut from the sprint integration branch, but TASK-002/003 depend on files created by TASK-001 (and TASK-003 on TASK-002). With no merge, those branches would either lack the prior code or have to stack — and `merge_strategy_default: squash` makes stacked branches muddy at DELIVER. Merging a feature branch is Gate-tier (`decisions.always_gate: merge-strategy`) and merging *unreviewed* code is a Hard guardrail, so neither was done silently. **Scope of this decision:** it applies to the whole produce phase of sprint 1, not to a single merge.
+- **Options considered:** (1) fast-forward into integration now, REVIEW at the end of the produce phase as normal; (2) stack TASK-002 on TASK-001's branch; (3) run REVIEW on TASK-001 alone before merging; (4) discuss.
+- **Chosen:** Option 1.
+- **Rationale:** Integration is the sprint workspace, not `main`; TASK-001 was verified green by the orchestrator (build, types, tests, subpath assets) rather than merely reported. REVIEW is deferred to its designed position, not skipped. The alternative histories cost more in branch-graph clarity than they buy in guardrail purity.
+- **Consequence horizon:**
+  - **Now:** linear history, tasks branch cleanly from integration, REVIEW sees the full sprint at once.
+  - **3 months:** if REVIEW flags TASK-001 code, the fix lands on a new branch against integration — a normal flow, not a rewrite.
+  - **1 year:** integration is discarded at DELIVER in favour of `main`; the intermediate state has no lasting footprint beyond the history.
+- **Reversibility:** Medium cost — if this decision proves wrong, integration can be reset to `3b2a7c8` and TASK-001 re-isolated, at the cost of the TASK-002 work cut from it.
+- **Review trigger:** If REVIEW raises findings against TASK-001 code, confirm they are fixed on integration rather than assumed.
+- **Traces:**
+  - derives_from: [DEC-003]
+  - impacts: [TASK-001, TASK-002, TASK-003]
+- **Status:** accepted
+- **Decided by:** user

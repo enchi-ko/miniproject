@@ -58,23 +58,47 @@ Single user, no accounts and no sharing: one career changer managing her own app
 - **OQ-001** — Can an application be deleted?
   - resolves_in: REQS
   - impact: scope-shaping
-  - status: pending
+  - status: resolved
   - raised_at: INT-001
+  - resolved_at: "2026-12-10"
+  - resolved_in: REQS
+  - answer: "No deletion in sprints 1-2. The app is append-and-advance only; a delete action costs ~1 point against a fully allocated 6-point budget. Revisit after the demo if mistyped entries become a nuisance."
+  - answered_by: user
+  - confidence: Verified (user decision, recorded as DEC-005)
+  - traces: [DEC-005]
 
 - **OQ-002** — Is there a "Pass/Rejected" status, and where does it sit in the Pending → Applied → Interview → Offer order?
   - resolves_in: REQS
   - impact: behavioral
-  - status: pending
+  - status: resolved
   - raised_at: INT-001
+  - resolved_at: "2026-12-10"
+  - resolved_in: REQS
+  - answer: "No Rejected status. The chain stays strictly linear: Pending → Applied → Interview → Offer, with Offer terminal. Keeps TASK-004 at 1 point; the resolution carries into sprint 2 when TASK-004's REQ is written."
+  - answered_by: user
+  - confidence: Verified (user decision, recorded as DEC-005)
+  - traces: [DEC-005]
 
 - **OQ-003** — Milestones allot 3 points per sprint on days 5 and 6 (6 points total), while the five behaviours read as more than that. Trim scope, or extend the budget?
   - resolves_in: PLAN
   - impact: scope-shaping
-  - status: pending
+  - status: resolved
   - raised_at: INT-001
+  - resolved_at: "2026-12-10"
+  - resolved_in: PLAN
+  - answer: "Honour the 6-point envelope (3 per sprint). The app is client-only (Vite + React + browser storage); the Express/SQLite tier is dropped; TASK-006 is folded into the day-6 DELIVER closure; a 1-point TASK-007 covers publishing to GitHub Pages. Total 6 points."
+  - answered_by: user
+  - confidence: Verified (user decision, recorded as DEC-003)
+  - traces: [DEC-003]
 
 - **OQ-004** — Persistence: the card names SQLite, but "survives a reload" could also be browser storage. Which one?
   - resolves_in: DESIGN
   - impact: architectural
-  - status: pending
+  - status: resolved
   - raised_at: INT-001
+  - resolved_at: "2026-12-10"
+  - resolved_in: PLAN
+  - answer: "Browser storage (localStorage). Settled early: the user requires a live GitHub Pages link, and Pages serves static files only, so no Node server can run there. Recorded as DEC-004; DESIGN no longer needs to decide storage."
+  - answered_by: user
+  - confidence: Verified (platform constraint + user decision)
+  - traces: [DEC-003, DEC-004]

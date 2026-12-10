@@ -1,0 +1,193 @@
+/**
+ * Framework-free domain module (DES-001 / DEC-006).
+ *
+ * Every rule of the app lives here: validation, adding and counting (and, from
+ * sprint 2, advancing). This module imports nothing from `react` — a policy test
+ * (TST-011) enforces that, and React components must never re-implement these
+ * rules; they render and dispatch only.
+ *
+ * The descriptors below are the interface contract from
+ * docs/sprints/sprint-01/design.md. Validation, adding and counting are implemented;
+ * `nextStatus` belongs to sprint 2 (TASK-004).
+ */
+
+/** The four statuses of the application lifecycle (DES-002 / DEC-007). */
+export type Status = 'pending' | 'applied' | 'interview' | 'offer'
+
+/**
+ * The chain order, expressed exactly once (DEC-007): index = position in the
+ * chain fixed by DEC-005. Frozen so no component can reorder the chain at runtime.
+ */
+export const STATUS_ORDER: readonly Status[] = Object.freeze([
+  'pending',
+  'applied',
+  'interview',
+  'offer',
+])
+
+/**
+ * The human-readable name of each status. Typed as `Record<Status, string>` so a
+ * status added later cannot be rendered label-less — the compiler refuses.
+ */
+export const STATUS_LABELS: Record<Status, string> = Object.freeze({
+  pending: 'Pending',
+  applied: 'Applied',
+  interview: 'Interview',
+  offer: 'Offer',
+})
+
+/** Shown when a stored status is outside the contract and carries no text to echo. */
+export const UNKNOWN_STATUS_LABEL = 'Unknown'
+
+/**
+ * The label to render for a status value that may be outside the contract (RVW-052).
+ *
+ * The type says `Status`, but browser storage can hand back anything in sprint 2. An
+ * own-property check keeps a value the label map does not describe (including
+ * `__proto__`, which inherits instead of owning) from reading `undefined` into the DOM:
+ * the raw value is shown, or `UNKNOWN_STATUS_LABEL` when there is nothing to show.
+ */
+export function labelFor(status: string): string {
+  if (Object.hasOwn(STATUS_LABELS, status)) return STATUS_LABELS[status as Status]
+  return status.trim().length > 0 ? status : UNKNOWN_STATUS_LABEL
+}
+
+/** One recorded application (Data Model, design.md). */
+export type Application = {
+  id: string
+  company: string
+  role: string
+  status: Status
+}
+
+/** Raw form text, before validation trims it. */
+export type Draft = { company: string; role: string }
+
+/** One human-readable message per offending field. */
+export type FieldErrors = { company?: string; role?: string }
+
+/** Result of validating raw field text. */
+export type ValidationResult =
+  | { ok: true; value: Draft }
+  | { ok: false; errors: FieldErrors }
+
+/** Result of appending an application to the list. */
+export type AddResult =
+  | { ok: true; list: Application[] }
+  | { ok: false; errors: FieldErrors }
+
+/** A count for all four statuses, zero included, plus the grand total. */
+export type StatusCounts = Record<Status, number> & { total: number }
+
+/** The 1–80 character bound on both trimmed fields (REQ-001 AC5, interface contract). */
+export const MAX_FIELD_LENGTH = 80
+
+/** The one message per refusal case, kept stable for the UI to render (TST-008). */
+const MESSAGES = {
+  companyRequired: 'Company is required',
+  roleRequired: 'Role is required',
+  companyTooLong: 'Company must be 80 characters or fewer',
+  roleTooLong: 'Role must be 80 characters or fewer',
+} as const
+
+/**
+ * The value a field is stored as: trimmed, so whitespace alone counts as empty
+ * (REQ-001 AC4) and no untrimmed value ever escapes the domain.
+ */
+function trimmed(raw: string): string {
+  return raw.trim()
+}
+
+/** One message per offending field, or `undefined` when the field is valid. */
+function fieldError(field: 'company' | 'role', raw: string): string | undefined {
+  const value = trimmed(raw)
+  if (value.length === 0) {
+    return field === 'company' ? MESSAGES.companyRequired : MESSAGES.roleRequired
+  }
+  if (value.length > MAX_FIELD_LENGTH) {
+    return field === 'company' ? MESSAGES.companyTooLong : MESSAGES.roleTooLong
+  }
+  return undefined
+}
+
+/**
+ * Trim, require and length-check both fields (REQ-001 AC2–AC5). An accepted result
+ * carries the trimmed values ready to store; a refusal carries one message per
+ * offending field and nothing else.
+ */
+export function validateDraft(draft: Draft): ValidationResult {
+  const companyError = fieldError('company', draft.company)
+  const roleError = fieldError('role', draft.role)
+
+  if (companyError || roleError) {
+    const errors: FieldErrors = {}
+    if (companyError) errors.company = companyError
+    if (roleError) errors.role = roleError
+    return { ok: false, errors }
+  }
+
+  return { ok: true, value: { company: trimmed(draft.company), role: trimmed(draft.role) } }
+}
+
+/**
+ * Append an accepted draft at the end of the list, always at status 'pending'
+ * (REQ-001 AC1/AC6). The input list is never mutated; a refusal returns the
+ * validation errors and leaves the list untouched (AC2–AC5).
+ */
+export function addApplication(
+  list: readonly Application[],
+  draft: Draft,
+  id: string,
+): AddResult {
+  const validated = validateDraft(draft)
+  if (!validated.ok) return validated
+
+  return {
+    ok: true,
+    list: [
+      ...list,
+      {
+        id,
+        company: validated.value.company,
+        role: validated.value.role,
+        status: 'pending',
+      },
+    ],
+  }
+}
+
+/**
+ * Derive the per-status counts and the grand total from the one list (DES-003).
+ *
+ * All four statuses are always present — zero included — plus `total`, the number of
+ * **counted** entries: it is derived as the sum of the four counts (RVW-091), never read
+ * from `list.length`, so the total can never account for a row no chip accounts for
+ * (REQ-002 AC1/AC2/AC4). Nothing is stored: the counts are recomputed from the array on
+ * every call, so no count can drift away from the rows it describes (AC4).
+ *
+ * Defensive (TST-007, DEC-008): an entry whose status is outside `STATUS_ORDER` is
+ * skipped rather than counted under a fifth key, and is therefore excluded from `total`
+ * too. Such a value can only arrive from browser storage, which drops such entries on
+ * read in sprint 2; excluding it here keeps a tampered blob from breaking the invariant.
+ */
+export function countByStatus(list: readonly Application[]): StatusCounts {
+  const counts: StatusCounts = {
+    pending: 0,
+    applied: 0,
+    interview: 0,
+    offer: 0,
+    total: 0,
+  }
+
+  for (const application of list) {
+    if (!STATUS_ORDER.includes(application.status)) continue
+    counts[application.status] += 1
+  }
+
+  counts.total = counts.pending + counts.applied + counts.interview + counts.offer
+
+  return counts
+}
+
+// TODO(TASK-004, sprint 2): nextStatus(status: Status): Status | null, returning
+// null at 'offer' so Offer stays terminal (DEC-005).

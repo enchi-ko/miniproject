@@ -3,8 +3,8 @@
 # Schema aligned with current spec (see VERSION file at repository root)
 
 gse_version: "0.93.7"                        # filled by /gse:hug from VERSION registry at project init
-current_sprint: 0                      # 0 = pre-first-sprint baseline (just after /gse:hug); PLAN promotes to 1 (first GSE-managed sprint) — see go.md Adopt Step 5 — Set baseline
-current_phase: LC01                    # LC00 | LC01 | LC02 | LC03
+current_sprint: 1                      # promoted by /gse:plan --strategic (PLN-001) on 2026-12-10
+current_phase: LC03                    # transitioned at /gse:deliver closure with plan status completed
 
 # Session pause state (set by /gse:pause, cleared by /gse:resume)
 session_paused: false                  # true between /gse:pause and /gse:resume
@@ -56,7 +56,13 @@ activity_start_sha: ""                 # HEAD SHA at the start of the current cr
 # Each entry records a preamble offered by the coach and the user's response.
 # Used to respect `not-interested` (permanent suppress) and `not-now` (activity-scoped).
 # Persists across /gse:pause / /gse:resume.
-learning_preambles: []                 # list of { topic, offered_at, sprint, response, lrn_ref, timestamp }
+learning_preambles:
+  - topic: "Traceability as an executable claim — why a trace edge to a non-existent test is the most expensive defect class"
+    offered_at: "2026-12-10T14:13:00Z"
+    sprint: 1
+    response: not-now
+    lrn_ref: null
+    timestamp: "2026-12-10T14:13:00Z"
 
 # P14 coach agent — inferred-gap ledger (only populated if coach.proactive_gap_detection: true)
 # Running record of friction patterns the coach observes during the sprint (pedagogy axis).
@@ -79,22 +85,183 @@ profile_drift_signals: {}              # map of { dimension → { observations: 
 # At each sprint close, /gse:compound Axe 2 summarizes raw observations
 # into condensed trend entries (but does NOT purge them) — this keeps
 # the ledger bounded in size while preserving historical signal.
-workflow_observations: []              # list of { axis, moment, observation, evidence, severity, timestamp, sprint, summarized: bool }
+workflow_observations:
+  - axis: sprint_velocity
+    moment: "/gse:go after recovery check"
+    observation: "Seeded backlog (8 points) already exceeds the 6-point milestone envelope before sprint 1 opens; even the cheapest reading is 7 points."
+    evidence: "backlog.yaml: 6 TASKs = 8 pts; docs/project.md Milestones: 2 sprints x 3 pts; config complexity.budget_per_sprint: 10 does not match the 3-point milestone"
+    severity: medium
+    timestamp: "2026-12-10T12:58:00Z"
+    sprint: 0
+    summarized: false
+  - axis: sustainability
+    moment: "/gse:go after recovery check"
+    observation: "Full-mode ceremony (~11 activities) against 3 points per 2-day sprint is the main sustainability risk; two activities have low yield here (DESIGN only for OQ-004, ASSESS has little to gap-analyse)."
+    evidence: "config lifecycle.mode=full chosen this session; testing.coverage.minimum=60; milestone horizon 2 days"
+    severity: medium
+    timestamp: "2026-12-10T12:58:00Z"
+    sprint: 0
+    summarized: false
+  - axis: workflow_health
+    moment: "/gse:go after recovery check"
+    observation: "Four open questions gate the next three activities: OQ-001/OQ-002 at REQS, OQ-003 at PLAN, OQ-004 at DESIGN; OQ-004 sets TASK-001's shape and TASK-001 is produced first."
+    evidence: "docs/intent.md Open Questions; backlog.yaml TASK-004 and TASK-005 descriptions depend on OQ-002 and OQ-004"
+    severity: low
+    timestamp: "2026-12-10T12:58:00Z"
+    sprint: 0
+    summarized: false
+  - axis: profile_calibration
+    moment: "/gse:go after recovery check"
+    observation: "skip — insufficient observations (profile established this session, no drift signals, no behaviour to compare)"
+    evidence: "profile_drift_signals: {}"
+    severity: none
+    timestamp: "2026-12-10T12:58:00Z"
+    sprint: 0
+    summarized: false
+  - axis: quality_trends
+    moment: "/gse:go after recovery check"
+    observation: "skip — insufficient history (sprint 0, no review archive, no test campaign, no coverage)"
+    evidence: "no docs/sprints/sprint-*/review.md, no test-reports/"
+    severity: none
+    timestamp: "2026-12-10T12:58:00Z"
+    sprint: 0
+    summarized: false
+  - axis: engagement_pattern
+    moment: "/gse:go after recovery check"
+    observation: "skip — no gate sequence yet (consecutive_acceptances 0, pushback_dismissed 0); the Full-over-Lightweight choice is healthy divergence, not an acceptance streak"
+    evidence: "status.yaml counters at 0"
+    severity: none
+    timestamp: "2026-12-10T12:58:00Z"
+    sprint: 0
+    summarized: false
+  - axis: process_deviation
+    moment: "/gse:go after recovery check"
+    observation: "skip — nothing executed beyond /gse:hug and /gse:go; no plan.yaml yet, so no sequence to deviate from"
+    evidence: "status.yaml activity_history: /gse:go only"
+    severity: none
+    timestamp: "2026-12-10T12:58:00Z"
+    sprint: 0
+    summarized: false
+  - axis: workflow_health
+    moment: "activity_closure:/gse:collect"
+    observation: "skip — clean inventory, nothing skipped from the internal-mode step sequence (Steps 2/3/5 legitimately empty: no sprint dirs, no learning notes, no manifest)"
+    evidence: "docs/sprints absent, docs/learning absent, no package.json"
+    severity: none
+    timestamp: "2026-12-10T12:54:42Z"
+    sprint: 0
+    summarized: false
+  - axis: process_deviation
+    moment: "sprint 1 retrospective (recorded at /gse:review closure, review RVW-098)"
+    observation: "Coach was NOT invoked after sprint 0: REQS, DESIGN, PREVIEW, TESTS and 3 PRODUCE closures (13:16-13:59) left zero workflow_observations although coach.enabled=true and all 8 axes are on. The empty ledger implied 'coach ran, nothing to say' — the opposite was true. Orchestrator omission, disclosed here rather than left silent."
+    evidence: "workflow_observations latest timestamp 12:54:42Z vs activity_history 7 sprint-1 closures"
+    severity: medium
+    timestamp: "2026-12-10T14:06:13Z"
+    sprint: 1
+    summarized: false
+  - axis: workflow_health
+    moment: "activity_closure:/gse:assess"
+    observation: "skip — no new signal since the 12:58 coach pass (same session, 3 minutes earlier); axes 3-5 remain insufficient_history until a sprint with work exists"
+    evidence: "coach pass at /gse:go returned insufficient_history for profile_calibration, quality_trends, engagement_pattern, process_deviation"
+    severity: none
+    timestamp: "2026-12-10T12:54:42Z"
+    sprint: 0
+    summarized: false
+  - axis: sprint_velocity
+    moment: "sprint 1 review closure"
+    observation: "Budget closed 3/3 with ~12 fix-now items queued outside it, and sprint 2 already shaped at another full 3 points with zero reserve. Recording budget_impact '0 pts (review-driven)' makes the load invisible rather than visible."
+    evidence: "plan.yaml budget 3/3/0; review triage fix-now set RVW-090..100 + 072/074/075; sprint 2 shape TASK-004+005+007 = 3 pts"
+    severity: high
+    timestamp: "2026-12-10T14:12:00Z"
+    sprint: 1
+    summarized: false
+  - axis: process_deviation
+    moment: "sprint 1 review closure"
+    observation: "One defect with three faces - mandatory steps executed by prose discipline only: coach contract unmet across 7 closures, state ledger mis-written twice (detected by review, not by validation), three methodology-deviation DECs in one sprint (001, 002, 009). counters.py never ran, so the >=5-transition backstop never fired either."
+    evidence: "activity_history 8 closures; workflow_observations stopped 12:54:42Z; counters_last_write empty; review.md 'Repairs made during this review'"
+    severity: high
+    timestamp: "2026-12-10T14:12:00Z"
+    sprint: 1
+    summarized: false
+  - axis: workflow_health
+    moment: "sprint 1 review closure"
+    observation: "Five deterministic fields contradicted the sprint's own files: stale task_status_snapshot, review_findings_open 0 with 10 open, plan.yaml updated earlier than created, health never computed, TASK-003 evidence predating TST-014. Snapshot, finding count and plan timestamp repaired at this closure; the rest are FIX items."
+    evidence: "status.yaml snapshot/review_findings_open; plan.yaml updated/created; review RVW-100"
+    severity: medium
+    timestamp: "2026-12-10T14:12:00Z"
+    sprint: 1
+    summarized: false
+  - axis: pedagogy
+    moment: "sprint 1 review closure"
+    observation: "propose (offered at /gse:fix start): traceability as an executable claim - why REQ-003 AC3 tracing to a non-existent TST-013 was the sprint's most expensive defect, and what a trace line does and does not prove."
+    evidence: "review RVW-090; matching learning_goal 'GSE-One methodology - sprint / Gate / traceability cycle'"
+    severity: none
+    timestamp: "2026-12-10T14:12:00Z"
+    sprint: 1
+    summarized: false
+  - axis: profile_calibration
+    moment: "sprint 1 review closure"
+    observation: "skip - insufficient observations (1 signal type, threshold 3). Signal recorded: 9 Gates, 0 Discuss selections, expert-density output accepted throughout; hypotheses unresolved between 'profile under-stated (intermediate->advanced)' and 'Gates accepted without being read'. Re-surface at sprint 2, second observation."
+    evidence: "9 Gates; consecutive_acceptances 0 because counters.py never wrote"
+    severity: none
+    timestamp: "2026-12-10T14:12:00Z"
+    sprint: 1
+    summarized: false
 
-last_activity: ""                      # e.g., /gse:produce
-last_activity_timestamp: ""            # ISO 8601 timestamp
+last_activity: "/gse:deliver"            # e.g., /gse:produce
+last_activity_timestamp: "2026-12-10T14:23:37Z"
 
 # Per-activity completion history (appended by orchestrator at each transition).
 # Authoritative source for `workflow.completed[*].completed_at` in `.gse/plan.yaml`.
 # Scoped to the current sprint — reset when `/gse:plan --strategic` creates a new sprint.
-activity_history: []                   # list of { activity, completed_at, sprint, notes }
+activity_history:
+  - activity: /gse:reqs
+    completed_at: "2026-12-10T13:16:55Z"
+    sprint: 1
+    notes: "REQ-001/002/003/101 approved; OQ-005 opened for DESIGN"
+  - activity: /gse:design
+    completed_at: "2026-12-10T13:21:49Z"
+    sprint: 1
+    notes: "DES-001..DES-005 approved; DEC-006/007/008 recorded; security pass 3 MEDIUM + 1 LOW amended"
+  - activity: /gse:preview
+    completed_at: "2026-12-10T13:28:09Z"
+    sprint: 1
+    notes: "Static preview approved; 9 UX findings amended into wireframe + task criteria"
+  - activity: /gse:tests
+    completed_at: "2026-12-10T13:35:28Z"
+    sprint: 1
+    notes: "Strategy approved: 15 TSTs; E2E deferred; coverage floor 60%; ATDD"
+  - activity: /gse:produce
+    completed_at: "2026-12-10T13:42:09Z"
+    sprint: 1
+    notes: "TASK-001 scaffold (8ad8e8c), verified"
+  - activity: /gse:produce
+    completed_at: "2026-12-10T13:50:55Z"
+    sprint: 1
+    notes: "TASK-002 intake ATDD (red 73d17af, green 2234855, merged 149c434)"
+  - activity: /gse:produce
+    completed_at: "2026-12-10T13:59:47Z"
+    sprint: 1
+    notes: "TASK-003 list/chips ATDD (red 780ff40, green d30120c, merged 8e3bc13); TST-014 added after closure (RVW-100)"
+  - activity: /gse:review
+    completed_at: "2026-12-10T14:06:13Z"
+    sprint: 1
+    notes: "7 perspectives: 1 HIGH + 9 MEDIUM consolidated; state ledger defect found and repaired"
+  - activity: /gse:fix
+    completed_at: "2026-12-10T14:21:36Z"
+    sprint: 1
+    notes: "18 items applied (5 commits on gse/sprint-01/fix/review-findings, ff-merged 078866d). Policy tests proven to fail when violated; countByStatus total=sum; thresholds 60/60; smoke:dev; form styled; campaign TCP-001. 2 findings deferred (RVW-053 CI, RVW-054 CSP)"
+  - activity: /gse:deliver
+    completed_at: "2026-12-10T14:23:37Z"
+    sprint: 1
+    notes: "Sprint 1 delivered: integration merged to main --no-ff (ATDD history preserved), tag v0.1.0, pushed to origin, worktrees and feature branches removed after backup tag. Plan archived. LC02 -> LC03. REQ-101 Chrome measurement still owed"
+
 
 # Stale sprint detection (complexity/session-based, not calendar-based)
 sessions_without_progress: 0           # incremented each /gse:go or /gse:resume with no TASK status change
-task_status_snapshot: {}               # map TASK-id → status at the end of the last /gse:go or /gse:resume — comparison source for sessions_without_progress
+task_status_snapshot: {TASK-001: review, TASK-002: review, TASK-003: review, TASK-004: open, TASK-005: open, TASK-006: deferred, TASK-007: open}  # map TASK-id → status at the end of the last /gse:go or /gse:resume — comparison source for sessions_without_progress
 
 # Review findings counter (used by hooks)
-review_findings_open: 0
+review_findings_open: 2
 
 # /gse:audit history — appended by /gse:audit Step 6 after each audit execution.
 # Used for trend analysis (spec §14 Methodology Audit) and /gse:audit --auto cooldown checks.

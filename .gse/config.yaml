@@ -9,7 +9,7 @@ project:
 
 # --- Section 2: Lifecycle ---
 lifecycle:
-  mode: ""                             # full | lightweight | micro — left empty by /gse:hug; /gse:go fills it after Complexity Assessment (spec §14.3 Step 6)
+  mode: "full"                         # set by /gse:go Step 6 on 2026-12-10 (user choice; rule-based assessment also matched Full)
   stale_sprint_sessions: 3              # sessions without progress before stale detection (/gse:go)
   phases:
     LC02:
@@ -41,7 +41,10 @@ guardrails:
 
 # --- Section 6: Complexity ---
 complexity:
-  budget_per_sprint: 10                # Directional tool, not precise constraint.
+  budget_per_sprint: 3                 # Directional tool, not precise constraint.
+                                       # Set to 3 on 2026-12-10 to match the card's milestone
+                                       # ("sprints of 3 points on days 5 and 6") — the template
+                                       # default of 10 would have made budget alerts meaningless.
                                        # One point measures coupled effort + complexity for
                                        # the AI + user pair (code added + AI generation +
                                        # human review). Indicative anchor: 1 pt ≈ 1
