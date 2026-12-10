@@ -64,7 +64,7 @@ export function ApplicationList({ applications, onAdvance }: ApplicationListProp
   return (
     <section aria-label="Applications">
       {newestFirst.length === 0 ? (
-        <p>No applications yet — add your first one above.</p>
+        <p>No applications to show — add one above.</p>
       ) : (
         <ul style={listStyle}>
           {newestFirst.map((application) => {
