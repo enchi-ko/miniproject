@@ -58,8 +58,11 @@ workflow:
     - activity: review
       completed_at: "2026-12-10T14:06:13Z"
       notes: "7 perspectives; 1 HIGH (policy tests TST-011/012/013/015 unimplemented), 9 MEDIUM consolidated from ~60 raw findings. State ledger corruption found and repaired during review. fix inserted"
-  active: fix
-  pending: [fix, deliver]
+    - activity: fix
+      completed_at: "2026-12-10T14:21:36Z"
+      notes: "FIX pass: 18 items applied on gse/sprint-01/fix/review-findings (5 commits, ff-merged at 078866d). Policy tests TST-011/012/013 now execute and were proven to fail when violated; countByStatus total=sum; coverage thresholds 60/60 in force; smoke:dev added; form styled; 61/61 tests, 96.29% lines. Campaign TCP-001 recorded"
+  active: deliver
+  pending: [deliver]
   skipped: []
 
 coherence:
@@ -98,4 +101,4 @@ risks:
     mitigation: "Verify with the trainer before day 5; revisit at the day-5 review."
 
 created: "2026-12-10T14:10:00Z"
-updated: "2026-12-10T14:12:00Z"
+updated: "2026-12-10T14:21:36Z"

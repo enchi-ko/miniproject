@@ -19,7 +19,7 @@ items:
       implements: [REQ-003]
       derives_from: [INT-001, DEC-003]
     acceptance_criteria: "`npm install && npm run dev` serves the page locally; `npm run build` succeeds and the output references assets under the configured base path `/miniproject/`; `package-lock.json` is committed and `npm ci` reproduces the install (DEC-008/RVW-003)."
-    status: review
+    status: done
     requires_review: true
     delivered_at: null
     completed_at: null
@@ -41,7 +41,7 @@ items:
       code_coverage: 8.33
       summary: "TST-015 build smoke green (build 1.92s, dist assets under /miniproject/, 0 root-absolute); tsc clean; 2/2 scaffold sanity tests pass. Coverage 8.33% is expected for stubs — behaviour lands in TASK-002/003."
     created: "2026-12-10T13:55:00Z"
-    updated: "2026-12-10T13:42:09Z"
+    updated: "2026-12-10T14:21:36Z"
 
   - id: TASK-002
     title: "Add an application (company + role required, status Pending)"
@@ -54,7 +54,7 @@ items:
       implements: [REQ-001]
       derives_from: [INT-001]
     acceptance_criteria: "\"Acme\"/\"Trainer\" is accepted and appears with status Pending; \"\"/\"Trainer\" is refused and nothing is added. Labels carry (required) and a visible 'up to 80 characters' hint; the refusal message sits directly under the offending field inside the form and clears on its first keystroke; a refused submission preserves both typed values (preview RVW-007/008/009/010/014)."
-    status: review
+    status: done
     requires_review: true
     delivered_at: null
     completed_at: null
@@ -76,7 +76,7 @@ items:
       code_coverage: 91.93
       summary: "26/26 tests pass (23 acceptance + 2 scaffold + 1 mirror); ATDD verified - 3 acceptance test files unchanged between red commit 73d17af and green commit 2234855; tsc/eslint clean; coverage 91.93% lines vs 60% floor"
     created: "2026-12-10T13:55:00Z"
-    updated: "2026-12-10T13:50:55Z"
+    updated: "2026-12-10T14:21:36Z"
 
   - id: TASK-003
     title: "List applications with per-status count chips and total"
@@ -89,7 +89,7 @@ items:
       implements: [REQ-002, REQ-101]
       derives_from: [INT-001]
     acceptance_criteria: "With 3 applications (2 Pending, 1 Applied) the chips read Pending 2, Applied 1, Interview 0, Offer 0 and Total applications 3, with Total separated by a divider, zero-count chips muted but >=4.5:1 contrast, and Pending emphasised; rows render newest-first; the status in a row is plain text, not button-like (preview RVW-011/012/013/014)."
-    status: review
+    status: done
     requires_review: true
     delivered_at: null
     completed_at: null
@@ -105,13 +105,13 @@ items:
     github_issue: null
     test_evidence:
       status: pass
-      campaign_ref: null
-      timestamp: "2026-12-10T13:59:47Z"
+      campaign_ref: docs/sprints/sprint-01/test-reports/campaign-2026-12-10.md
+      timestamp: "2026-12-10T14:21:36Z"
       pass_rate: 100
-      code_coverage: 95.12
-      summary: "142/142 pass (114 new: 106 unit + 8 integration); ATDD verified - both acceptance test files unchanged between red 780ff40 and green d30120c; tsc/eslint clean; coverage 95.12% lines; TST-010 still passes unchanged"
+      code_coverage: 96.29
+      summary: "Post-FIX stamp: 61/61 pass, coverage 96.29%% lines with the 60%% threshold in force (campaign TCP-001). Includes TST-014 added after the original closure, plus the policy tests TST-011/012/013 and the RVW-091 total-sum fix. Test count fell 142->61 because the 101 duplicated generated cases were removed (RVW-092)."
     created: "2026-12-10T13:55:00Z"
-    updated: "2026-12-10T13:59:47Z"
+    updated: "2026-12-10T14:21:36Z"
 
   - id: TASK-004
     title: "Advance status Pending → Applied → Interview → Offer with live counts"

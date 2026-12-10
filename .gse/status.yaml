@@ -207,8 +207,8 @@ workflow_observations:
     sprint: 1
     summarized: false
 
-last_activity: "/gse:review"            # e.g., /gse:produce
-last_activity_timestamp: "2026-12-10T14:06:13Z"
+last_activity: "/gse:fix"            # e.g., /gse:produce
+last_activity_timestamp: "2026-12-10T14:21:36Z"
 
 # Per-activity completion history (appended by orchestrator at each transition).
 # Authoritative source for `workflow.completed[*].completed_at` in `.gse/plan.yaml`.
@@ -217,35 +217,39 @@ activity_history:
   - activity: /gse:reqs
     completed_at: "2026-12-10T13:16:55Z"
     sprint: 1
-    notes: "REQ-001/002/003/101 approved; requirements-analyst pass resolved 6 findings (3 MEDIUM); OQ-005 opened for DESIGN"
+    notes: "REQ-001/002/003/101 approved; OQ-005 opened for DESIGN"
   - activity: /gse:design
     completed_at: "2026-12-10T13:21:49Z"
     sprint: 1
-    notes: "design.md approved: DES-001..DES-005; DEC-006/007/008 recorded; security pass 3 MEDIUM + 1 LOW all amended"
+    notes: "DES-001..DES-005 approved; DEC-006/007/008 recorded; security pass 3 MEDIUM + 1 LOW amended"
   - activity: /gse:preview
     completed_at: "2026-12-10T13:28:09Z"
     sprint: 1
-    notes: "Static preview approved; UX heuristic pass 9 findings all amended into wireframe and TASK-002/003 acceptance criteria"
+    notes: "Static preview approved; 9 UX findings amended into wireframe + task criteria"
   - activity: /gse:tests
     completed_at: "2026-12-10T13:35:28Z"
     sprint: 1
-    notes: "Strategy approved: 15 TSTs (8 unit/3 integration/3 policy/1 performance); E2E deferred to sprint 2; coverage floor 60% kept; ATDD"
+    notes: "Strategy approved: 15 TSTs; E2E deferred; coverage floor 60%; ATDD"
   - activity: /gse:produce
     completed_at: "2026-12-10T13:42:09Z"
     sprint: 1
-    notes: "TASK-001 scaffold produced, worktree .worktrees/sprint-01-chore-scaffold, branch gse/sprint-01/chore/scaffold, commit 8ad8e8c; build/tsc/tests verified by orchestrator; scope reconciliation aligned"
+    notes: "TASK-001 scaffold (8ad8e8c), verified"
   - activity: /gse:produce
     completed_at: "2026-12-10T13:50:55Z"
     sprint: 1
-    notes: "TASK-002 intake ATDD: red 73d17af, green 2234855, merged 149c434; 26/26 tests, coverage 91.93%; scope aligned"
+    notes: "TASK-002 intake ATDD (red 73d17af, green 2234855, merged 149c434)"
   - activity: /gse:produce
     completed_at: "2026-12-10T13:59:47Z"
     sprint: 1
-    notes: "TASK-003 list/chips ATDD: red 780ff40, green d30120c, merged 8e3bc13; produce phase closed, budget 3/3; 142/142 tests, coverage 95.12% (note: TST-014 added after this closure - review RVW-100)"
+    notes: "TASK-003 list/chips ATDD (red 780ff40, green d30120c, merged 8e3bc13); TST-014 added after closure (RVW-100)"
   - activity: /gse:review
     completed_at: "2026-12-10T14:06:13Z"
     sprint: 1
-    notes: "Seven perspectives: 1 HIGH (policy tests unimplemented) + 9 MEDIUM consolidated from ~60 raw findings; state ledger defect found and repaired during review; fix inserted at head of pending"
+    notes: "7 perspectives: 1 HIGH + 9 MEDIUM consolidated; state ledger defect found and repaired"
+  - activity: /gse:fix
+    completed_at: "2026-12-10T14:21:36Z"
+    sprint: 1
+    notes: "18 items applied (5 commits on gse/sprint-01/fix/review-findings, ff-merged 078866d). Policy tests proven to fail when violated; countByStatus total=sum; thresholds 60/60; smoke:dev; form styled; campaign TCP-001. 2 findings deferred (RVW-053 CI, RVW-054 CSP)"
 
 
 # Stale sprint detection (complexity/session-based, not calendar-based)
@@ -253,7 +257,7 @@ sessions_without_progress: 0           # incremented each /gse:go or /gse:resume
 task_status_snapshot: {TASK-001: review, TASK-002: review, TASK-003: review, TASK-004: open, TASK-005: open, TASK-006: deferred, TASK-007: open}  # map TASK-id → status at the end of the last /gse:go or /gse:resume — comparison source for sessions_without_progress
 
 # Review findings counter (used by hooks)
-review_findings_open: 10
+review_findings_open: 2
 
 # /gse:audit history — appended by /gse:audit Step 6 after each audit execution.
 # Used for trend analysis (spec §14 Methodology Audit) and /gse:audit --auto cooldown checks.

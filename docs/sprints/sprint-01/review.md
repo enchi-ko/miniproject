@@ -3,7 +3,7 @@ gse:
   type: review
   sprint: 1
   branch: gse/sprint-01/integration
-  status: draft
+  status: reviewed
   created: "2026-12-10"
   updated: "2026-12-10"
   traces:
@@ -161,7 +161,34 @@ Stated explicitly, because an adversarial pass that only lists defects is itself
 4. `docs/dashboard.html` contents.
 5. Commit trailer compliance on every PRODUCE commit.
 
-## Triage
+## Fix pass (FIX closure)
+
+`/gse:fix` applied 18 items on `gse/sprint-01/fix/review-findings` (5 commits, fast-forward merged at `078866d`). Verified by the orchestrator independently of the sub-agent's report:
+
+| Finding | Status | Evidence |
+|---|---|---|
+| RVW-090 (HIGH) | **Fixed** | `src/policy.test.ts` implements TST-011/012/013. Proven to bite: appending `import { useState } from "react"` to `src/domain/applications.ts` made TST-011 fail (`1 failed | 4 passed`); file restored. |
+| RVW-091 (MEDIUM) | **Fixed** | `countByStatus` now computes `total` as the sum of the four counts; the old 3-with-2 assertion is now 2-and-sum-equals-total. |
+| RVW-092 (MEDIUM) | **Fixed** | the 101-case loop replaced by an uneven distribution, 20 seeded lists and a 500-entry list asserting per-status counts against filtered rows. Case count fell 142 → 61 by removing duplicates, not coverage. |
+| RVW-093 (MEDIUM) | **Fixed** | `coverage.thresholds` 60/60 in force; firing proved with `--coverage.thresholds.lines=99` → exit 1. Campaign `TCP-001` written to `test-reports/campaign-2026-12-10.md`. |
+| RVW-094 (MEDIUM) | **Fixed** | TST-016/017/018 specified; the three unlabelled behaviours renamed to carry them; ATDD exception recorded in the strategy. |
+| RVW-095 (MEDIUM) | **Fixed** | `scripts/smoke-dev.mjs` + `npm run smoke:dev`; HTTP 200 with `id="root"` observed. |
+| RVW-096 (MEDIUM) | **Fixed** | REQ-001 AC7 added, `Changed:` set, OQ-005 resolved with `answered_by: user`. |
+| RVW-097 (MEDIUM) | **Fixed** | `src/styles/theme.ts` token layer; form field row, spacing rhythm, right-aligned Add. Deviated from literal `1fr 1fr` to `repeat(auto-fit, minmax(12rem, 1fr))` — same intent, wraps without a media query. |
+| RVW-098 (MEDIUM) | **Fixed** | coach invoked at review closure; the seven-closure gap recorded as a `process_deviation` observation rather than left silent. |
+| RVW-099 (MEDIUM) | **Fixed** | REQs now say `implemented_by`; TASK-001/002/003 carry `implements: [REQ-…]`. |
+| RVW-100 (MEDIUM) | **Fixed** | TASK-003 evidence re-stamped with TST-014, the post-closure note and campaign reference `TCP-001`. |
+| RVW-072/073/074/075 (LOW, visible) | **Fixed** | error distinguished by colour + weight + `⚠` glyph; `overflowWrap` on row cells; divider at ≥3:1 computed from the rendered element; `role="status"` announcement on acceptance. |
+| RVW-023/024/025/026/027/028/035/046/047/052 (LOW) | **Fixed** | discrete-event comment; `MAX_FIELD_LENGTH` interpolated; `aria-required`, valid-or-absent `aria-invalid`, decorative divider hidden; `randomUUID` fallback; contrast read from rendered elements; config hygiene + `eslint-plugin-react-hooks`; role boundary cases; `labelFor` render guard. |
+
+**Deferred, not accepted** (recorded so they are decisions rather than omissions):
+
+- **RVW-053** — no CI workflow (`npm ci` / audit / lockfile-drift gate). CI is a sprint-2 candidate; the sprint has no pipeline to break yet.
+- **RVW-054** — CSP. The security pass contradicted `design.md`'s recorded rationale for dismissing it, so it needs a Gate of its own rather than a quiet code change. Deferred to sprint 2.
+
+**Not closed by this pass:** REQ-101's Chrome measurement (still unverified by design) and TST-015 as an executable test (evidenced by `npm run build`, not encoded).
+
+## Triage (as issued at review closure — superseded by the fix pass above)
 
 `fix` is inserted at the head of `plan.yaml.workflow.pending` (MEDIUM findings present). Two findings were repaired in place during review (state ledger; duplicate-key validation). The remaining work splits into:
 
