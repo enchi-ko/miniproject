@@ -68,6 +68,13 @@ describe('TST-029 activating the control advances the row and the chips', () => 
     addViaForm('Globex', 'Analyst')
     addViaForm('Initech', 'Designer')
 
+    // Establish the Given state of REQ-004 AC1 / TST-029 — a 3-application list with
+    // 2 Pending and 1 Applied — before Acme is the one advanced. The form alone can only
+    // create Pending rows (REQ-001 AC1), so Globex is advanced first.
+    fireEvent.click(screen.getByRole('button', { name: 'Advance Globex from Pending to Applied' }))
+    expect(textOf(chip('pending'))).toBe('Pending 2')
+    expect(textOf(chip('applied'))).toBe('Applied 1')
+
     // Newest-first: Initech, Globex, Acme (RVW-012).
     const before = rows()
     expect(before).toHaveLength(3)
@@ -89,10 +96,11 @@ describe('TST-029 activating the control advances the row and the chips', () => 
     const after = rows()
     expect(after).toHaveLength(3)
 
-    // Untouched rows keep their text, status and rendered position.
+    // Untouched rows keep their text, status and rendered position: Initech stays Pending,
+    // Globex (already advanced to establish the Given) stays Applied.
     expect(after.slice(0, 2).map(textOf)).toEqual(untouchedBefore)
     expect(textOf(after[0])).toContain('Pending')
-    expect(textOf(after[1])).toContain('Pending')
+    expect(textOf(after[1])).toContain('Applied')
 
     // Acme is Applied now, and its control targets the next status.
     expect(textOf(after[2])).toContain('Acme')

@@ -309,7 +309,9 @@ describe('RVW-073 long unbroken values wrap inside their column', () => {
   it('RVW-073 sets overflow-wrap: anywhere on the company and role cells', () => {
     const longValue = 'a'.repeat(120)
     const list: Application[] = [
-      { id: 'long-1', company: longValue, role: longValue, status: 'pending' },
+      // Offer is terminal, so the status renders as a plain-text span (DES-006) and the row
+      // keeps its three cells; the company/role overflow rule is the same for every row.
+      { id: 'long-1', company: longValue, role: longValue, status: 'offer' },
     ]
 
     render(<App initialApplications={list} />)

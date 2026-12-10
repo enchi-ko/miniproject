@@ -84,17 +84,24 @@ describe('TST-014 the list and its counts stay fast as applications accumulate',
     expect(measured).toBeLessThan(50)
   })
 
-  it('TST-014 renders 500 rows without throwing and scales roughly linearly, not quadratically', () => {
-    const small = measureRender(125)
-    const large = measureRender(500)
-    const ratio = large / small
-    console.log(
-      `TST-014 render: 125 rows ${small.toFixed(1)} ms, 500 rows ${large.toFixed(1)} ms ` +
-        `(4× the rows → ${ratio.toFixed(2)}× the time; linear ≈ 4, quadratic ≈ 16)`,
-    )
+  // 20 s (was the 5 s default): jsdom is 5–10× slower than a browser, and from sprint 2
+  // 375 of these 500 rows render an advance control (TASK-004). Only the harness timeout
+  // changed — the assertion below (ratio < 8, i.e. roughly linear) is unchanged.
+  it(
+    'TST-014 renders 500 rows without throwing and scales roughly linearly, not quadratically',
+    () => {
+      const small = measureRender(125)
+      const large = measureRender(500)
+      const ratio = large / small
+      console.log(
+        `TST-014 render: 125 rows ${small.toFixed(1)} ms, 500 rows ${large.toFixed(1)} ms ` +
+          `(4× the rows → ${ratio.toFixed(2)}× the time; linear ≈ 4, quadratic ≈ 16)`,
+      )
 
-    expect(large).toBeGreaterThan(0)
-    // Generous ceiling: catches a pathological blow-up while tolerating jsdom noise.
-    expect(ratio).toBeLessThan(8)
-  })
+      expect(large).toBeGreaterThan(0)
+      // Generous ceiling: catches a pathological blow-up while tolerating jsdom noise.
+      expect(ratio).toBeLessThan(8)
+    },
+    20_000,
+  )
 })
