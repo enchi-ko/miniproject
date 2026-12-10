@@ -7,8 +7,8 @@ current_sprint: 2                      # promoted by /gse:plan --strategic (PLN-
 current_phase: LC02                    # corrected at pause: sprint promotion had left LC03 from sprint 1; LC02 from the REQS closure
 
 # Session pause state (set by /gse:pause, cleared by /gse:resume)
-session_paused: true                  # true between /gse:pause and /gse:resume
-pause_checkpoint: "checkpoint-2026-12-10-1524.yaml"                   # filename of the active checkpoint (e.g., checkpoint-2026-04-21-1430.yaml)
+session_paused: false                  # true between /gse:pause and /gse:resume
+pause_checkpoint: ""                   # filename of the active checkpoint (e.g., checkpoint-2026-04-21-1430.yaml)
 # plan_status removed in v0.20.1 — use .gse/plan.yaml `status` field instead
 # (active | completed | abandoned). Fallback file-existence check for pre-v0.20 projects.
 
@@ -267,22 +267,58 @@ workflow_observations:
     timestamp: "2026-12-10T14:58:07Z"
     sprint: 2
     summarized: false
+  - axis: sustainability
+    moment: "/gse:go after recovery check"
+    observation: "skip - coach not invoked at this resume: the session was paused and resumed within the same working session minutes apart, and both the pause-time end-of-session check and the sprint-promotion check returned no output. A third invocation minutes later would duplicate, not inform. Recorded so the skip is traceable rather than silent."
+    evidence: "checkpoint-2026-12-10-1524.yaml; coach invocations at 14:36Z (empty) and 14:53Z (no output)"
+    severity: none
+    timestamp: "2026-12-10T15:33:37Z"
+    sprint: 2
+    summarized: false
 
-last_activity: "/gse:tests"            # e.g., /gse:produce
-last_activity_timestamp: "2026-12-10T15:24:56Z"
+last_activity: "/gse:produce"            # e.g., /gse:produce
+last_activity_timestamp: "2026-12-10T15:42:48Z"
 
 # Per-activity completion history (appended by orchestrator at each transition).
 # Authoritative source for `workflow.completed[*].completed_at` in `.gse/plan.yaml`.
 # Scoped to the current sprint — reset when `/gse:plan --strategic` creates a new sprint.
 activity_history:
+  - activity: /gse:collect
+    completed_at: "2026-12-10T14:53:49Z"
+    sprint: 2
+    notes: "Incremental inventory: 36 project files, 13 tracked artefacts, 9 test files, 2 runtime deps; S02 seeded; one documented local tool patch"
+  - activity: /gse:assess
+    completed_at: "2026-12-10T14:53:49Z"
+    sprint: 2
+    notes: "Card coverage: intake + list/counts met, REQ-101 partial/unverified, advance + reload + live URL uncovered (tasks existed, no REQs)"
+  - activity: /gse:plan
+    completed_at: "2026-12-10T14:53:49Z"
+    sprint: 2
+    notes: "PLN-002: TASK-004/005/007 = 3 points. TASK-011 folded into DESIGN, not a point"
   - activity: /gse:reqs
     completed_at: "2026-12-10T15:05:39Z"
     sprint: 2
-    notes: "REQ-004/REQ-005 approved after the analyst pass (1 HIGH: AC2 conflated payload- and entry-level failure; 6 MEDIUM incl. missing cap/id/reset coverage). REQ-001 AC5 unit named"                   # reset at sprint promotion; sprint-1 history archived in docs/sprints/sprint-01/plan-summary.md
+    notes: "REQ-004/REQ-005 approved after the analyst pass (1 HIGH: AC2 conflated payload- and entry-level failure; 6 MEDIUM incl. missing cap/id/reset coverage). REQ-001 AC5 unit named"
+  - activity: /gse:design
+    completed_at: "2026-12-10T15:12:57Z"
+    sprint: 2
+    notes: "DES-006..DES-009; DEC-010 (narrow CSP) + DEC-011 (storage contract). Security pass 0 HIGH, 2 MEDIUM fixed (cap ordering, CSP injection), 8 LOW folded; bidi residual carried"
+  - activity: /gse:preview
+    completed_at: "2026-12-10T15:15:44Z"
+    sprint: 2
+    notes: "Delta wireframes approved. UX pass 0 HIGH, 4 MEDIUM (visible label, button grammar, banner copy, neutral empty state) + 5 LOW amended into TASK-004/005 criteria"
+  - activity: /gse:tests
+    completed_at: "2026-12-10T15:24:56Z"
+    sprint: 2
+    notes: "Strategy approved, 21 TSTs (TST-019..039). TST-SPEC pass auto-fired at 20: 1 HIGH (TST-037 unnamed directive set; DEC-010 amended) + 7 MEDIUM + 2 LOW applied. E2E deferred; CSP enforcement assigned to TASK-007"
+  - activity: /gse:produce
+    completed_at: "2026-12-10T15:42:48Z"
+    sprint: 2
+    notes: "TASK-004 advance produced ATDD: red aad1426, setup-correction 2088458, green de978b7. Orchestrator re-verified 76/76, lines 95.3%, tsc/eslint/build clean. Scope aligned"
 
 # Stale sprint detection (complexity/session-based, not calendar-based)
-sessions_without_progress: 0           # incremented each /gse:go or /gse:resume with no TASK status change
-task_status_snapshot: {TASK-004: planned, TASK-005: planned, TASK-007: planned, TASK-006: deferred, TASK-008: open, TASK-009: open, TASK-010: open, TASK-011: open}  # map TASK-id → status at the end of the last /gse:go or /gse:resume — comparison source for sessions_without_progress
+sessions_without_progress: 1           # incremented each /gse:go or /gse:resume with no TASK status change
+task_status_snapshot: {TASK-004: planned, TASK-005: planned, TASK-006: deferred, TASK-007: planned, TASK-008: open, TASK-009: open, TASK-010: open, TASK-011: open}  # map TASK-id → status at the end of the last /gse:go or /gse:resume — comparison source for sessions_without_progress
 
 # Review findings counter (used by hooks)
 review_findings_open: 2

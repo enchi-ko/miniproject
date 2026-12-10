@@ -19,7 +19,7 @@ items:
       implements: []
       derives_from: [INT-001]
     acceptance_criteria: 'Clicking "Acme" while Pending moves it to Applied and updates the chips to Pending 1, Applied 2. Offer is the last advanceable status (pending OQ-002). Visible label is "Pending to Applied" (a substring of the accessible name); the control is a bordered button in theme.text with pointer cursor, hover and a visible focus ring, while the chips stay inert pills; at Interview->Offer focus moves to the row via li tabIndex=-1; success is announced in the existing role=status region (preview RVW-120/121/124/126).'
-    status: planned
+    status: review
     requires_review: true
     delivered_at: null
     completed_at: null
@@ -27,19 +27,19 @@ items:
     origin_ref: INT-001
     git:
       branch: gse/sprint-02/feat/advance-status
-      branch_status: planned
-      worktree: null
-      worktree_status: null
-      last_commit: null
+      branch_status: active
+      worktree: .worktrees/sprint-02-feat-advance-status
+      worktree_status: active
+      last_commit: "de978b7"
       uncommitted_changes: 0
     github_issue: null
     test_evidence:
-      status: absent
+      status: pass
       campaign_ref: null
-      timestamp: null
-      pass_rate: null
-      code_coverage: null
-      summary: null
+      timestamp: "2026-12-10T15:42:48Z"
+      pass_rate: 100
+      code_coverage: 95.3
+      summary: "76/76 pass, lines 95.3%% with the 60%% thresholds enforced. ATDD: red aad1426, setup-correction 2088458 (setup only - assertions preserved), green de978b7 leaves every test file byte-identical. Accessible name + visible label verified from a rendered probe; focus lands on the row after Interview->Offer"
     created: "2026-12-10T13:55:00Z"
     updated: "2026-12-10T14:53:49Z"
   - id: TASK-005
