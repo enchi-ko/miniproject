@@ -286,3 +286,26 @@ change here would be manufacturing a signal.
 1. **The methodology measured the work it planned and nothing else.** 45 findings against 3 points is the sprint's real shape, and it was recorded as `3/3 consumed, 0 remaining` with the entire remediation pass owned by nobody (T1, coach `sprint_velocity` ×2). Third emission: the advice stops being advice at sprint-3 planning.
 2. **Every mechanism that failed this sprint failed by returning green.** Scope Reconciliation said "aligned", `test_evidence` said `pass`, the built-output tests said "108/108", the seeded file said "nothing worked here yet", and the decisions journal said "Gate" without an excluded alternative (T2, T3). Presence checks stood in for re-derivations, and the redundancy between prose and fields is the only reason anything was caught.
 3. **A trace edge and a count are both claims, and both were taken on trust.** `TST-015` never existed for two sprints on the one criterion the publish depended on (`RVW-178`), and the carried-findings count was 20 in four artefacts against 42 in the file it describes (O16). Neither is a coding defect; both are the same defect — a number nobody re-derives.
+
+## Integration (via /gse:integrate, 2026-12-11)
+
+**Axe 1 — project.** Routed into `.gse/config.yaml` as `review.custom_checks` (5 checks), each
+naming a defect that survived a green test run this sprint: recompute counts, derive timestamps from
+git, resolve trace edges, treat skips as unrun, require the excluded alternative on Gate-tier DECs.
+
+**Axe 2 — methodology.** **No issues were submitted.** The user's decision: the observations are
+learning material for this project, not reports to the upstream maintainer. `.gse/compound-tickets-
+draft.yaml` held three sprint-1 tickets, all already `skipped` by the user at that time, and was
+deleted so a later run cannot re-propose them silently. The themes live in
+`docs/sprints/sprint-02/methodology-feedback.md` and `docs/learning/LRN-002-verify-your-records.md`.
+
+**Axe 3 — competencies.** `profile.yaml` gained a `competencies` map with three evidence-backed
+entries (sprint discipline, traceability verification, mutation thinking) and one learning goal
+(LRN-002's three recomputations). No learning note was manufactured beyond LRN-002.
+
+**Debt routing deferred by the Sprint Freeze.** Fourteen pool findings still have no owning TASK
+(42 open findings total). Creating TASKs is a write into a frozen sprint, so the routing plan is
+recorded here for sprint-3 PLAN instead: open with `src/storage.ts` as one ~2 pt contract task
+(RVW-150/153/154/169/183), price TASK-009's CI next to it (closes RVW-143/184), and close TASK-010/011
+(RVW-166). RVW-153 must land before TASK-012's deadline field, or the first required field wipes
+every stored list.

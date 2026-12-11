@@ -20,8 +20,24 @@ dimensions:
   team_context: solo
   learning_goals:
     - "GSE-One methodology — sprint / Gate / traceability cycle"
+    - "Recomputing project records at every closure — counts, timestamps, trace edges (LRN-002)"
   contextual_tips: true
   emoji: false
+competencies:
+  # Evidence-based, not self-assessed: each entry names the sprint artefact that shows it.
+  sprint_discipline:
+    level: practising
+    evidence: "sprint 2: accepted a 3-of-45 fix scope explicitly instead of declaring the sprint clean"
+    last_practiced: "2026-12-11"
+  traceability_verification:
+    level: practising
+    evidence: "sprint 2: RVW-178 — a phantom trace edge found and closed by encoding the missing assertion"
+    last_practiced: "2026-12-11"
+  mutation_thinking:
+    level: practising
+    evidence: "sprint 2: both new assertions reverted to watch them fail before being trusted"
+    last_practiced: "2026-12-11"
+
 inferred:
   it_expertise: false
   scientific_expertise: false

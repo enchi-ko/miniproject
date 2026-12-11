@@ -156,3 +156,15 @@ coach:
     engagement_pattern: true           # 6. P16 acceptance-streak / pushback_dismissed observation
     process_deviation: true            # 7. Sanctioned activities bypassed (e.g., produce without preview)
     sustainability: true               # 8. Session length / cadence drift from profile
+
+# --- Section 16: Review (custom checks) ---
+# Routed by /gse:integrate from sprint-2 capitalization (LRN-002, RVW-178/143/146/181).
+# These are review-time checks, not preferences: each one names a defect that survived a
+# green test run in sprint 2.
+review:
+  custom_checks:
+    - "Recompute every count from the artefact that holds it; never quote a number from a summary or a previous report (sprint 2 reported 20 open findings where 42 were)."
+    - "Derive timestamps from `git log --format=%cI`; hand-typed state timestamps drifted ~1h15 and inverted the FIX/DELIVER order."
+    - "Resolve every id in a trace edge (tested_by, implements, derives_from) to a file that actually contains it; an unresolvable edge is a HIGH finding, not a formatting nit (RVW-178: REQ-003 -> TST-015, which never existed)."
+    - "Treat a skipped check as unrun, never as passed: if a recorded campaign builds, the built-output specs must fail when dist/ is absent (RVW-143)."
+    - "Check that each Gate-tier DEC carries its excluded alternative and reason; absence is a defect, not style (RVW-182)."

@@ -625,6 +625,10 @@ activity_history:
     completed_at: "2026-12-11T10:45:00Z"
     sprint: 2
     notes: "3 axes + consolidation + archival. 17 observations -> 6 themes (6 HIGH). Sprint-3 seeded (reqs/design/test-strategy, 6 REQs carried, OQ-006 pending). Traceability: no findings, REQ id guard OK. 3 delivered TASKs archived. Sub-agent flagged 6 contradictions in the sprint's own records - 2 were mine and are corrected here"
+  - activity: /gse:integrate
+    completed_at: "2026-12-11T11:05:00Z"
+    sprint: 2
+    notes: "Axe 1: 5 review custom_checks routed into config.yaml. Axe 2: no tickets (user decision, teaching instead); stale sprint-1 draft deleted so it cannot re-propose. Axe 3: 3 evidence-backed competencies + LRN-002 as a learning goal. Debt routing deferred to sprint-3 PLAN because TASK creation is a frozen-sprint write"
 
 # Stale sprint detection (complexity/session-based, not calendar-based)
 sessions_without_progress: 0           # incremented each /gse:go or /gse:resume with no TASK status change — reset 2026-12-11 (TASK-004/005 moved planned→review)
