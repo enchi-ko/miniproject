@@ -42,8 +42,11 @@ workflow:
     - activity: design
       completed_at: "2026-12-11T12:55:00Z"
       notes: "DES-010..014: payload envelope v2 with validated trust input, first-wins quarantine, split reset, load notice lifecycle, fourth reason 'unreadable', cross-tab surface-not-merge, CI hardening + dependabot. Security pass 1 HIGH + 5 MEDIUM + 1 LOW all resolved; the HIGH (remedy deleted the backup) was real. DEC-015 records the contract"
-  active: tests
-  pending: [produce, review, deliver]
+    - activity: tests
+      completed_at: "2026-12-11T13:10:00Z"
+      notes: "12 TSTs (040-051): envelope/version, quarantine, notice lifecycle, cross-tab, CI contract, page-load perf. Two carried decisions resolved rather than inherited: no Playwright (jsdom+CDP campaigns suffice, budget 3/3), and REQ-004 AC6's register wording reconciled (RVW-145); hover test gets TST-052 at PRODUCE (RVW-159). Auto-triggers checked and did not fire (12<20 TSTs, no quality_gap, web not security-sensitive, budget<15)"
+  active: produce
+  pending: [review, deliver]
   skipped:
     - preview
   # preview is skipped: sprint 3 changes no visible UI (storage contract + CI)

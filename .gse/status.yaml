@@ -49,7 +49,7 @@ counters_last_write: "2026-12-11T10:01:17.190100Z"                # ISO 8601 —
 # P6 scope reconciliation — recorded at start of creator activities (produce, task)
 # Used at closure to compute `git diff --name-status <sha>..HEAD` and detect scope drift
 # Cleared at activity closure; empty when not in a creator activity
-activity_start_sha: ""                 # HEAD SHA at the start of the current creator activity (cleared at TASK-007 closure, scope reconciled)
+activity_start_sha: "4d642c3dffe46e7e5163b1a93da414314e3db9c5"  # TASK-014 start (sprint 3)
 
 # P14 coach agent — pedagogy-axis history (spec P14 + agents/coach.md)
 # Each entry records a preamble offered by the coach and the user's response.
@@ -135,7 +135,7 @@ counters_last_write: "2026-12-11T10:01:17.190100Z"                # ISO 8601 —
 # P6 scope reconciliation — recorded at start of creator activities (produce, task)
 # Used at closure to compute `git diff --name-status <sha>..HEAD` and detect scope drift
 # Cleared at activity closure; empty when not in a creator activity
-activity_start_sha: ""                 # HEAD SHA at the start of the current creator activity (cleared at TASK-007 closure, scope reconciled)
+activity_start_sha: "4d642c3dffe46e7e5163b1a93da414314e3db9c5"  # TASK-014 start (sprint 3)
 
 # P14 coach agent — pedagogy-axis history (spec P14 + agents/coach.md)
 # Each entry records a preamble offered by the coach and the user's response.
@@ -1081,6 +1081,10 @@ activity_history:
     completed_at: "2026-12-11T12:55:00Z"
     sprint: 3
     notes: "Storage contract v2 + CI hardening. Security pass found one HIGH in the draft (the only documented remedy deleted the preserved backup) and five MEDIUM; all resolved. DEC-015"
+  - activity: /gse:tests
+    completed_at: "2026-12-11T13:10:00Z"
+    sprint: 3
+    notes: "Strategy approved: 12 TSTs (040-051). No Playwright (recorded with reasons); REQ-004 AC6 register reconciled; CI trigger map defined"
 # Stale sprint detection (complexity/session-based, not calendar-based)
 sessions_without_progress: 0           # reset 2026-12-11: TASK-004/005/007 left the backlog (delivered + archived)
 task_status_snapshot: {TASK-004: review, TASK-005: review, TASK-006: deferred, TASK-007: planned, TASK-008: open, TASK-009: open, TASK-010: open, TASK-011: open}  # map TASK-id → status at the end of the last /gse:go or /gse:resume — comparison source for sessions_without_progress
