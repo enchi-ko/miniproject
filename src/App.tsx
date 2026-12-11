@@ -23,6 +23,7 @@ import {
   type LoadNotice,
   type LoadResult,
   type SaveFailureReason,
+  type SaveResult,
 } from './storage'
 import { theme } from './styles/theme'
 
@@ -154,12 +155,12 @@ export function App({ initialApplications }: AppProps = {}) {
    * keeps the row on screen for this session and records why, so the banner can say that
    * the change will not survive a reload (REQ-005 AC9).
    */
-  const commit = (next: Application[]): void => {
+  const commit = (next: Application[]): SaveResult => {
     setApplications(next)
 
     // RVW-150: a seeded App is a test seam, not a user session — it must not write the
     // fixtures into the real store (and must not overwrite a real list with them).
-    if (isSeeded) return
+    if (isSeeded) return { ok: true }
 
     const result = save(next)
     if (result.ok) {
@@ -174,11 +175,12 @@ export function App({ initialApplications }: AppProps = {}) {
       setLoadNotice((current) =>
         current.notice === 'over-cap' ? { ...current, notice: null, discarded: undefined } : current,
       )
-      return
+      return result
     }
 
     setSaveFailure(result.reason)
     setFailureSeq((sequence) => sequence + 1)
+    return result
   }
 
   const handleAdd = (draft: Draft): FieldErrors | null => {
@@ -215,10 +217,11 @@ export function App({ initialApplications }: AppProps = {}) {
     const after = advanced.find((application) => application.id === id)
     if (!before || !after || after.status === before.status) return
 
-    hasUnpersistedIntent.current = false
-    commit(advanced)
+    const saved = commit(advanced)
     setAnnouncement(
-      `${after.company} advanced to ${labelFor(after.status)}. Pending ${countByStatus(advanced).pending}.`,
+      saved.ok
+        ? `${after.company} advanced to ${labelFor(after.status)}. Pending ${countByStatus(advanced).pending}.`
+        : `${after.company} was not saved — see the notice above.`,
     )
   }
 
@@ -327,9 +330,11 @@ export function App({ initialApplications }: AppProps = {}) {
           )}
           {loadNotice.notice === 'unreadable' ? (
             <div style={noticeActionsStyle}>
-              <button type="button" style={noticeButtonStyle} onClick={copyQuarantined}>
-                Copy saved data
-              </button>
+              {loadNotice.quarantined ? (
+                <button type="button" style={noticeButtonStyle} onClick={copyQuarantined}>
+                  Copy saved data
+                </button>
+              ) : null}
               {/* Names the consequence and the key, so acceptance is informed (DES-011). */}
               <button type="button" style={noticeButtonStyle} onClick={dismissLoadNotice}>
                 Dismiss this warning — saved data stays at {QUARANTINE_KEY}
@@ -389,7 +394,7 @@ const UNREADABLE_NOTICE_NO_COPY =
 
 /** The over-cap copy states both numbers, so the read-side loss is never silent (AC13). */
 function overCapNotice(retained: number, discarded: number): string {
-  return `Only the first ${retained} applications could be loaded — ${discarded} stored applications were not.`
+  return `Only the first ${retained} applications could be loaded — ${discarded} stored applications were not. Nothing can be saved while this list is larger than this build supports: copy or export the saved data, then use the reset link to start from an empty list.`
 }
 
 // The banner is a real block above the list: a hairline box in the error colour, so it is

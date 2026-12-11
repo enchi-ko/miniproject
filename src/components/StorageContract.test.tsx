@@ -339,5 +339,7 @@ describe('RVW-190 an advance after an over-cap load cannot erase the dropped ent
 
     expect(screen.getByRole('alert')).toBeTruthy()
     expect(storedRaw()).toBe(before)
-  })
+    // RVW-190 follow-up: a blocked session must not announce a success it did not have.
+    expect(screen.queryByText(/^Added /)).toBeNull()
+  }, 20000)
 })
