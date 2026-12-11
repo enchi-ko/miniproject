@@ -1,6 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 /**
  * Policy tests (TST-011..TST-013) — the architectural and security invariants of the
@@ -82,11 +82,20 @@ function filesUnder(directory: string): string[] {
 const HAS_BUILD = existsSync(DIST_INDEX)
 const REQUIRES_BUILD_IN_CI = process.env.CI_REQUIRE_BUILD === '1'
 
-function skipWithoutBuild(context: { skip: () => void }, spec: string): boolean {
-  if (HAS_BUILD) return false
+export function skipWithoutBuild(
+  context: { skip: () => void },
+  spec: string,
+  // Injected so the throw path can be exercised (RVW-198). The defaults are the real
+  // module-level facts; a test passes them explicitly because a branch that never runs
+  // is indistinguishable from a branch that cannot work — which is how the dead `tee`
+  // guard (RVW-191) survived its own test.
+  hasBuild: boolean = HAS_BUILD,
+  requiresBuild: boolean = REQUIRES_BUILD_IN_CI,
+): boolean {
+  if (hasBuild) return false
 
   const reason = `${DIST_INDEX} does not exist`
-  if (REQUIRES_BUILD_IN_CI) {
+  if (requiresBuild) {
     throw new Error(
       `${spec} cannot run: ${reason}, and CI_REQUIRE_BUILD=1 is set. A built-output spec may not skip in CI (RVW-143) — the build step must precede the suite.`,
     )
@@ -576,5 +585,23 @@ describe('TST-050 rotation exists for the pins it enforces (RVW-172/185)', () =>
     // Grouped: five pin bumps in one reviewable diff rather than five PRs a human learns
     // to ignore.
     expect(githubActions).toMatch(/groups:/)
+  })
+})
+
+describe('RVW-198 the CI skip guard can actually fire', () => {
+  it('throws instead of skipping when CI_REQUIRE_BUILD is in force', () => {
+    const skip = vi.fn()
+
+    expect(() => skipWithoutBuild({ skip }, 'TST-013', false, true)).toThrow(
+      /may not skip in CI/,
+    )
+    expect(skip).not.toHaveBeenCalled()
+  })
+
+  it('still skips locally, where a missing build is not an error', () => {
+    const skip = vi.fn()
+
+    expect(skipWithoutBuild({ skip }, 'TST-013', false, false)).toBe(true)
+    expect(skip).toHaveBeenCalledOnce()
   })
 })

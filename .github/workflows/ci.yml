@@ -64,13 +64,14 @@ jobs:
         run: npm run build
 
       # `npm run coverage` is `vitest run --coverage`; the 60% line/statement floor from
-      # vite.config.ts applies, so a regression fails the run (RVW-093). Output is teed
-      # for the skip guard below; `set -o pipefail` keeps vitest's exit status, which a
-      # bare `| tee` would swallow.
+      # vite.config.ts applies, so a regression fails the run (RVW-093). `2>&1` is
+      # load-bearing (RVW-191): vitest writes its reporter to STDERR, so a bare `| tee`
+      # captured only npm's banner (~52 bytes measured) and the skip guard below could
+      # never match. `set -o pipefail` keeps vitest's exit status.
       - name: Test with coverage
         run: |
           set -o pipefail
-          npm run coverage | tee test-output.txt
+          npm run coverage 2>&1 | tee test-output.txt
         env:
           # Read by src/policy.test.ts: with this set, a missing build is a failure, not a
           # skip. CI has just built, so a skip can only mean the build output vanished.
