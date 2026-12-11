@@ -652,7 +652,7 @@ sessions_without_progress: 0           # reset 2026-12-11: TASK-004/005/007 left
 task_status_snapshot: {TASK-004: review, TASK-005: review, TASK-006: deferred, TASK-007: planned, TASK-008: open, TASK-009: open, TASK-010: open, TASK-011: open}  # map TASK-id → status at the end of the last /gse:go or /gse:resume — comparison source for sessions_without_progress
 
 # Review findings counter (used by hooks)
-review_findings_open: 20                     # HIGH+MEDIUM open only, by definition; 42 findings are open in total (20 MEDIUM + 22 LOW)
+review_findings_open: 4                      # HIGH+MEDIUM open at sprint-3 close (RVW-192/195b/197/199); 8 total with the four LOW
 
 # /gse:audit history — appended by /gse:audit Step 6 after each audit execution.
 # Used for trend analysis (spec §14 Methodology Audit) and /gse:audit --auto cooldown checks.
@@ -1106,7 +1106,7 @@ sessions_without_progress: 0           # reset 2026-12-11: TASK-004/005/007 left
 task_status_snapshot: {TASK-004: review, TASK-005: review, TASK-006: deferred, TASK-007: planned, TASK-008: open, TASK-009: open, TASK-010: open, TASK-011: open}  # map TASK-id → status at the end of the last /gse:go or /gse:resume — comparison source for sessions_without_progress
 
 # Review findings counter (used by hooks)
-review_findings_open: 20                     # HIGH+MEDIUM open only, by definition; 42 findings are open in total (20 MEDIUM + 22 LOW)
+review_findings_open: 4                      # HIGH+MEDIUM open at sprint-3 close (RVW-192/195b/197/199); 8 total with the four LOW
 
 # /gse:audit history — appended by /gse:audit Step 6 after each audit execution.
 # Used for trend analysis (spec §14 Methodology Audit) and /gse:audit --auto cooldown checks.
