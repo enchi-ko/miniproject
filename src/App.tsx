@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from 'react'
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
 
 import { ApplicationForm } from './components/ApplicationForm'
 import { ApplicationList } from './components/ApplicationList'
@@ -12,7 +12,19 @@ import {
   type Draft,
   type FieldErrors,
 } from './domain/applications'
-import { applyReset, load, save, type SaveFailureReason } from './storage'
+import {
+  applyReset,
+  load,
+  QUARANTINE_KEY,
+  readQuarantine,
+  save,
+  serialize,
+  STORAGE_KEY,
+  type LoadNotice,
+  type LoadResult,
+  type SaveFailureReason,
+  type SaveResult,
+} from './storage'
 import { theme } from './styles/theme'
 
 /**
@@ -32,13 +44,25 @@ import { theme } from './styles/theme'
  * Advancing is dispatched to the domain's `advanceApplication` — the component reports the
  * result, it does not decide the transition (DES-001, DEC-011).
  *
- * Persistence (sprint 2, TASK-005): the owned array is read from browser storage on the
- * first render — after `applyReset()` has had its one chance to clear the store — and every
- * mutation is written back. A write that cannot complete is **never silent**: `App` owns
- * `saveFailure` and renders a fixed alert banner between the chips and the list, mounted
- * only while a failure exists and cleared by the next successful save (REQ-005 AC9,
- * DES-008, preview RVW-122/123). Copy is a fixed string per reason; no user text is ever
- * interpolated (RVW-119).
+ * Persistence (sprint 2 TASK-005; contract v2 in sprint 3 TASK-014): the owned array is
+ * read from browser storage on the first render — after `applyReset()` has had its one
+ * chance to clear the store — and every mutation is written back. A write that cannot
+ * complete is **never silent**: `App` owns `saveFailure` and renders a fixed alert banner
+ * between the chips and the list, mounted only while a failure exists and cleared by the
+ * next successful save (REQ-005 AC9, DES-008, preview RVW-122/123). Copy is a fixed string
+ * per reason; no user text is ever interpolated (RVW-119).
+ *
+ * A **load** problem is a different event from a write problem (DES-012): it has its own
+ * `role="status"` region above the chips, its own fixed copy, and its own lifecycle — the
+ * unreadable notice is never cleared by an incidental save, only by an explicit
+ * acknowledgement that names the quarantine key (or a successful restore, which does not
+ * exist yet by design). The over-cap notice clears on the next successful save.
+ *
+ * Cross-tab (DES-013): the tab listens for `storage` events, re-reads and re-renders, and
+ * sets state only — it NEVER writes from the listener, because a foreign write answered
+ * with a local write is an event-driven write loop across tabs. A foreign write that
+ * arrives while this tab has unpersisted form text is surfaced ("changed in another tab —
+ * reload to see it") rather than applied, so a lost update is never silent (REQ-102).
  *
  * The row id comes from `crypto.randomUUID()` where the platform provides it; that call
  * requires a **secure context** (HTTPS or `localhost`). `npm run preview -- --host`
@@ -51,8 +75,20 @@ type AppProps = {
    * payload is neither reset nor read; production passes no prop, so `main.tsx` exercises
    * the real load path. Tests that assert persistence (TST-033) must render `<App />`
    * without it. PRODUCE must not use the seed in production code.
+   *
+   * A seeded `App` also **never writes** (RVW-150): before this guard the seam protected
+   * only the read path, so a mutated fixture was persisted into the real store.
    */
   initialApplications?: readonly Application[]
+}
+
+/** The load notice's copy of the last read (DES-012). */
+type NoticeState = {
+  notice: LoadNotice | null
+  /** Entries retained by that read; freezes the over-cap copy against later adds. */
+  retained: number
+  discarded?: number
+  quarantined: boolean
 }
 
 /** A unique row id, with a fallback for contexts where `randomUUID` is unavailable (RVW-026). */
@@ -63,15 +99,29 @@ function newId(): string {
   )
 }
 
+/** The notice state a `load()` result should produce. */
+function noticeStateOf(result: LoadResult): NoticeState {
+  return {
+    notice: result.notice,
+    retained: result.applications.length,
+    discarded: result.discarded,
+    quarantined: result.quarantined,
+  }
+}
+
 export function App({ initialApplications }: AppProps = {}) {
   // One read per mount, in the initializer: `applyReset()` first (the reset must clear the
   // store before it is read, not after), then the validated load. A seed prop is the
   // test-only seam and skips both, so a test cannot accidentally touch the store.
-  const [applications, setApplications] = useState<Application[]>(() => {
-    if (initialApplications !== undefined) return [...initialApplications]
+  const [initialLoad] = useState<LoadResult>(() => {
+    if (initialApplications !== undefined) {
+      return { applications: [...initialApplications], notice: null, quarantined: false }
+    }
     applyReset()
     return load()
   })
+  const [applications, setApplications] = useState<Application[]>(initialLoad.applications)
+  const [loadNotice, setLoadNotice] = useState<NoticeState>(() => noticeStateOf(initialLoad))
   const [announcement, setAnnouncement] = useState('')
   const [saveFailure, setSaveFailure] = useState<SaveFailureReason | null>(null)
   // A monotonic counter, not the reason itself, is what re-announces a **repeated** failure
@@ -80,18 +130,57 @@ export function App({ initialApplications }: AppProps = {}) {
   // promised "never silent per event" (RVW-124). The counter changes on every failed write,
   // so the banner remounts and the region speaks again.
   const [failureSeq, setFailureSeq] = useState(0)
+  // Cross-tab state (DES-013): `conflict` asks for a reload, `reset` names a removal.
+  const [crossTab, setCrossTab] = useState<'conflict' | 'reset' | null>(null)
+  // RVW-193: an affordance with no feedback is still a sentence. 'copied'/'failed' render one
+  // fixed line in the notice region; the clipboard path is otherwise silent, including on a
+  // non-secure context where the API is absent.
+  const [copyStatus, setCopyStatus] = useState<'copied' | 'failed' | null>(null)
+  // The raw value this tab last wrote, so its own write is not mistaken for a foreign one.
+  const lastWritten = useRef<string | null>(null)
+  // Form text typed but not committed: a foreign write while this is true is a lost-update
+  // candidate and must be surfaced rather than applied.
+  const hasUnpersistedIntent = useRef(false)
+
+  const isSeeded = initialApplications !== undefined
+
+  /** Replace the owned state from one classified read — identical for every load (DES-013). */
+  const applyLoad = useCallback((result: LoadResult): void => {
+    setApplications(result.applications)
+    setLoadNotice(noticeStateOf(result))
+  }, [])
 
   /**
    * The one write path: update the owned array, then mirror it to storage. A failed write
    * keeps the row on screen for this session and records why, so the banner can say that
    * the change will not survive a reload (REQ-005 AC9).
    */
-  const commit = (next: Application[]): void => {
+  const commit = (next: Application[]): SaveResult => {
     setApplications(next)
 
+    // RVW-150: a seeded App is a test seam, not a user session — it must not write the
+    // fixtures into the real store (and must not overwrite a real list with them).
+    if (isSeeded) return { ok: true }
+
     const result = save(next)
-    setSaveFailure(result.ok ? null : result.reason)
-    if (!result.ok) setFailureSeq((sequence) => sequence + 1)
+    if (result.ok) {
+      lastWritten.current = serialize(next)
+      setSaveFailure(null)
+      // RVW-195(a): only a *successful* write ends the intent. Clearing it before the result
+      // let a failed save count as "no intent", so the next foreign write dropped the row.
+      hasUnpersistedIntent.current = false
+      // The over-cap notice clears on the next successful save — nothing is at risk
+      // (DES-012). The unreadable notice is deliberately NOT cleared here: a benign add
+      // must not erase the last visible record of unreadable data (security pass, HIGH).
+      setLoadNotice((current) =>
+        current.notice === 'over-cap' ? { ...current, notice: null, discarded: undefined } : current,
+      )
+      return result
+    }
+
+    setSaveFailure(result.reason)
+    setFailureSeq((sequence) => sequence + 1)
+    return result
   }
 
   const handleAdd = (draft: Draft): FieldErrors | null => {
@@ -113,7 +202,9 @@ export function App({ initialApplications }: AppProps = {}) {
     return null
   }
 
-  const clearAnnouncement = () => {
+  /** First keystroke: mark unpersisted intent and drop the previous announcement (RVW-075). */
+  const handleEdit = () => {
+    hasUnpersistedIntent.current = true
     setAnnouncement((current) => (current === '' ? current : ''))
   }
 
@@ -126,16 +217,132 @@ export function App({ initialApplications }: AppProps = {}) {
     const after = advanced.find((application) => application.id === id)
     if (!before || !after || after.status === before.status) return
 
-    commit(advanced)
+    const saved = commit(advanced)
     setAnnouncement(
-      `${after.company} advanced to ${labelFor(after.status)}. Pending ${countByStatus(advanced).pending}.`,
+      saved.ok
+        ? `${after.company} advanced to ${labelFor(after.status)}. Pending ${countByStatus(advanced).pending}.`
+        : `${after.company} was not saved — see the notice above.`,
     )
+  }
+
+  /**
+   * Cross-tab seam (DES-013). Sets state only — never `save()`/`commit()` — so a foreign
+   * write cannot be turned into a local write and then into an event-driven loop.
+   */
+  useEffect(() => {
+    const handleStorage = (event: StorageEvent) => {
+      // `null` is a `clear()` from another tab; any other key is not ours.
+      if (event.key !== null && event.key !== STORAGE_KEY) return
+
+      if (event.key === STORAGE_KEY && event.newValue === null) {
+        // Removal is a real event, not "no change": re-read and name the reset. Checked
+        // before the own-write comparison, because `lastWritten` is `null` until this tab
+        // writes and `null === null` would swallow the reset event.
+        applyLoad(load())
+        setCrossTab('reset')
+        hasUnpersistedIntent.current = false
+        return
+      }
+
+      // Our own write, echoed back by a same-window store (jsdom, tests): not foreign.
+      if (event.key === STORAGE_KEY && event.newValue === lastWritten.current) return
+
+      if (hasUnpersistedIntent.current) {
+        // Lost update is surfaced, not merged: a merge can resolve a same-id conflict
+        // wrongly and silently, while an explicit reload prompt is not silent (REQ-102).
+        setCrossTab('conflict')
+        return
+      }
+
+      applyLoad(load())
+      setCrossTab(null)
+    }
+
+    window.addEventListener('storage', handleStorage)
+    return () => window.removeEventListener('storage', handleStorage)
+  }, [applyLoad])
+
+  /** The user's acknowledgement of a foreign write: now the array is replaced. */
+  const acknowledgeCrossTab = () => {
+    applyLoad(load())
+    setCrossTab(null)
+    hasUnpersistedIntent.current = false
+  }
+
+  /** Put the quarantined bytes on the clipboard — a read, never a restore (DES-011). */
+  const copyQuarantined = () => {
+    const raw = readQuarantine()
+    // RVW-193: every exit says what happened. Silence here asks the user to trust a click
+    // before dismissing — and dismissing is when the copy becomes the only record.
+    if (raw === null) return setCopyStatus('failed')
+    const clipboard = navigator.clipboard
+    if (clipboard === undefined) return setCopyStatus('failed')
+    void clipboard
+      .writeText(raw)
+      .then(() => setCopyStatus('copied'))
+      .catch(() => setCopyStatus('failed'))
+  }
+
+  /** The only way the unreadable notice disappears without a successful restore. */
+  const dismissLoadNotice = () => {
+    setLoadNotice((current) => ({ ...current, notice: null }))
   }
 
   return (
     <main>
       <h1>JobTrack</h1>
-      <ApplicationForm onAdd={handleAdd} onEdit={clearAnnouncement} />
+      <ApplicationForm onAdd={handleAdd} onEdit={handleEdit} />
+      {crossTab === null ? null : (
+        // A cross-tab change gets its own polite region: it is a load-time fact about the
+        // store, not a failed write, and it must not be read as one (DES-012/DES-013).
+        <div role="status" aria-label="Changes in another tab" style={loadNoticeStyle}>
+          {crossTab === 'conflict' ? (
+            <>
+              <span>Changed in another tab — reload to see it.</span>{' '}
+              <button type="button" style={noticeButtonStyle} onClick={acknowledgeCrossTab}>
+                Reload to see it
+              </button>
+            </>
+          ) : (
+            <span>Applications were reset in another tab.</span>
+          )}
+        </div>
+      )}
+      {loadNotice.notice === null ? null : (
+        // Its OWN region above the chips, `role="status"` (polite) — deliberately not the
+        // save banner's `role="alert"`: a load problem and a write problem are different
+        // events with different remedies (DES-012). `aria-label` gives the region a name so
+        // it is addressable next to the visually-hidden announcement region.
+        <div role="status" aria-label="Storage notice" style={loadNoticeStyle}>
+          <span>
+            {loadNotice.notice === 'unreadable'
+              ? loadNotice.quarantined
+                ? UNREADABLE_NOTICE
+                : UNREADABLE_NOTICE_NO_COPY
+              : overCapNotice(loadNotice.retained, loadNotice.discarded ?? 0)}
+          </span>
+          {copyStatus === null ? null : (
+            <p style={copyStatusStyle} role="status">
+              {copyStatus === 'copied'
+                ? 'Copied — paste it somewhere safe before dismissing.'
+                : 'Could not copy automatically. Select the key above and copy it by hand.'}
+            </p>
+          )}
+          {loadNotice.notice === 'unreadable' ? (
+            <div style={noticeActionsStyle}>
+              {loadNotice.quarantined ? (
+                <button type="button" style={noticeButtonStyle} onClick={copyQuarantined}>
+                  Copy saved data
+                </button>
+              ) : null}
+              {/* Names the consequence and the key, so acceptance is informed (DES-011). */}
+              <button type="button" style={noticeButtonStyle} onClick={dismissLoadNotice}>
+                Dismiss this warning — saved data stays at {QUARANTINE_KEY}
+              </button>
+            </div>
+          ) : null}
+        </div>
+      )}
       <StatusChips applications={applications} />
       {saveFailure === null ? null : (
         // Between the chips and the list (RVW-123): above the chips it would displace the
@@ -167,6 +374,27 @@ const SAVE_FAILURE_MESSAGES: Record<SaveFailureReason, string> = {
   // deletion is out of scope — the honest message is that this is the limit, not a glitch.
   cap:
     'Could not save — this list holds the maximum of 500 applications. This change will be lost when you reload; your earlier applications are still saved.',
+  // Fourth reason (DES-012 security pass, DEC-015): the session could not preserve what it
+  // could not read, or the stored payload is newer than this build. Either way the stored
+  // value is untouched — that is the point of refusing.
+  unreadable:
+    'Could not save — the saved applications could not be read, and this change will be lost when you reload. Nothing already stored has been overwritten.',
+}
+
+/**
+ * Fixed unreadable copy (DES-012). It names the quarantine key and states what is true:
+ * a copy exists here, or the browser refused to keep one. It deliberately makes **no**
+ * claim that new applications will not be saved — with a successful copy they are saved
+ * (TST-045), and with a newer payload the save banner reports the refusal when it happens.
+ */
+const UNREADABLE_NOTICE =
+  `Saved applications could not be read. An untouched copy is kept under ${QUARANTINE_KEY} — copy it before resetting if you want to recover it.`
+const UNREADABLE_NOTICE_NO_COPY =
+  'Saved applications could not be read, and this browser refused to keep a copy. New changes cannot be saved until a copy can be made — do not reset unless you accept losing the stored data.'
+
+/** The over-cap copy states both numbers, so the read-side loss is never silent (AC13). */
+function overCapNotice(retained: number, discarded: number): string {
+  return `Only the first ${retained} applications could be loaded — ${discarded} stored applications were not. Nothing can be saved while this list is larger than this build supports: copy or export the saved data, then use the reset link to start from an empty list.`
 }
 
 // The banner is a real block above the list: a hairline box in the error colour, so it is
@@ -179,6 +407,37 @@ const saveFailureStyle: CSSProperties = {
   background: theme.surface,
   color: theme.error,
   fontWeight: 500,
+}
+
+// The load notice reuses the palette's control border and body text rather than the error
+// colour: it reports a property of the stored data, not a failed action. No new token —
+// the palette stays in `theme.ts` (RVW-070).
+const loadNoticeStyle: CSSProperties = {
+  margin: `${theme.spacing.md} 0`,
+  padding: `${theme.spacing.md} ${theme.spacing.lg}`,
+  border: `1px solid ${theme.controlBorder}`,
+  borderRadius: theme.radiusControl,
+  background: theme.surface,
+  color: theme.text,
+}
+
+const noticeActionsStyle = { display: 'flex', flexWrap: 'wrap', gap: theme.spacing.sm } as const
+
+const copyStatusStyle: CSSProperties = {
+  margin: `${theme.spacing.sm} 0 0`,
+  fontSize: '0.9em',
+  color: theme.text,
+}
+
+const noticeButtonStyle: CSSProperties = {
+  marginTop: theme.spacing.sm,
+  padding: `${theme.spacing.sm} ${theme.spacing.md}`,
+  border: `1px solid ${theme.controlBorder}`,
+  borderRadius: theme.radiusControl,
+  background: 'transparent',
+  color: theme.text,
+  font: 'inherit',
+  cursor: 'pointer',
 }
 
 // Visually hidden, still announced: the live region must not move anything on the page.

@@ -88,7 +88,61 @@ const MESSAGES = {
   roleRequired: 'Role is required',
   companyTooLong: 'Company must be 80 characters or fewer',
   roleTooLong: 'Role must be 80 characters or fewer',
+  // RVW-170: a `Cf` character is invisible in the rendered string, so the stored name and
+  // the announced one can disagree. Named as a rule, not as a technical category, because
+  // the message is read by the person typing.
+  companyFormat: 'Company must not contain invisible formatting characters',
+  roleFormat: 'Role must not contain invisible formatting characters',
 } as const
+
+/**
+ * Unicode general category `Cf` (format characters), as code-point ranges (RVW-170).
+ *
+ * `Cf` covers the bidi overrides and embeddings (U+202A–202E), the isolates
+ * (U+2066–2069), zero-width characters (U+200B–U+200F, U+FEFF) and the remaining
+ * invisible-formatting assignments in Unicode 15/16. A `Cf` character occupies no width,
+ * so a field can render as one name while its value — and any later copy of it — reads as
+ * another: a display-spoofing vector that survives every length and emptiness check.
+ *
+ * Ranges, not a regex: `no-control-regex` rejects the escaped forms, and a disable comment
+ * would hide a real rule for one table. The table is written out rather than using
+ * `\p{Cf}` so the exact policy is visible in review and does not move with a runtime's
+ * Unicode version.
+ */
+const FORMAT_CHARACTER_RANGES: ReadonlyArray<readonly [number, number]> = [
+  [0x00ad, 0x00ad], // soft hyphen
+  [0x0600, 0x0605],
+  [0x061c, 0x061c],
+  [0x06dd, 0x06dd],
+  [0x070f, 0x070f],
+  [0x0890, 0x0891],
+  [0x08e2, 0x08e2],
+  [0x180e, 0x180e],
+  [0x200b, 0x200f], // zero-width space/joiners + LRM/RLM
+  [0x202a, 0x202e], // bidi embeddings and overrides (LRE, RLE, PDF, LRO, RLO)
+  [0x2060, 0x2064],
+  [0x2066, 0x206f], // bidi isolates (LRI, RLI, FSI, PDI) + word joiner/invisible operators
+  [0xfeff, 0xfeff], // zero-width no-break space (BOM)
+  [0xfff9, 0xfffb],
+  [0x110bd, 0x110bd],
+  [0x110cd, 0x110cd],
+  [0x13430, 0x1343f],
+  [0x1bca0, 0x1bca3],
+  [0x1d173, 0x1d17a],
+  [0xe0001, 0xe0001],
+  [0xe0020, 0xe007f],
+]
+
+/** Whether a string carries any `Cf` character (RVW-170). */
+function hasFormatCharacter(value: string): boolean {
+  for (const character of value) {
+    const codePoint = character.codePointAt(0) ?? 0
+    for (const [first, last] of FORMAT_CHARACTER_RANGES) {
+      if (codePoint >= first && codePoint <= last) return true
+    }
+  }
+  return false
+}
 
 /**
  * The value a field is stored as: trimmed, so whitespace alone counts as empty
@@ -106,6 +160,11 @@ function fieldError(field: 'company' | 'role', raw: string): string | undefined 
   }
   if (value.length > MAX_FIELD_LENGTH) {
     return field === 'company' ? MESSAGES.companyTooLong : MESSAGES.roleTooLong
+  }
+  // The bidi/format rule (RVW-170) is part of the same predicate the storage read path
+  // calls, so one check closes both the form and a tampered blob.
+  if (hasFormatCharacter(value)) {
+    return field === 'company' ? MESSAGES.companyFormat : MESSAGES.roleFormat
   }
   return undefined
 }
