@@ -170,11 +170,15 @@ describe('TST-035 a failed save shows the banner and keeps the row', () => {
 
       addViaForm('Acme', 'Trainer')
       expect(screen.getAllByRole('alert')).toHaveLength(1)
+      const firstBanner = screen.getByRole('alert')
 
-      // A second failure keeps exactly one alert node and re-renders its text, so the live
-      // region announces again ("never silent" holds per event, not only per session).
+      // A repeat failure must be announced again, and that requires a DOM mutation: the
+      // banner is keyed on a failure counter, so the node is REPLACED. The previous version
+      // of this test asserted only "one node with the same text", which holds whether or not
+      // anything is re-announced — it documented a mechanism the app did not have (RVW-141).
       addViaForm('Globex', 'Analyst')
       expect(screen.getAllByRole('alert')).toHaveLength(1)
+      expect(screen.getByRole('alert')).not.toBe(firstBanner)
       expect(textOf(screen.getByRole('alert'))).toBe(QUOTA_MESSAGE)
       expect(rows()).toHaveLength(2)
     } finally {

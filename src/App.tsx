@@ -74,6 +74,12 @@ export function App({ initialApplications }: AppProps = {}) {
   })
   const [announcement, setAnnouncement] = useState('')
   const [saveFailure, setSaveFailure] = useState<SaveFailureReason | null>(null)
+  // A monotonic counter, not the reason itself, is what re-announces a **repeated** failure
+  // (RVW-141). Setting the same reason twice is an Object.is bailout: React writes no DOM,
+  // so `role="alert"` stays silent for every save after the first — while the preview
+  // promised "never silent per event" (RVW-124). The counter changes on every failed write,
+  // so the banner remounts and the region speaks again.
+  const [failureSeq, setFailureSeq] = useState(0)
 
   /**
    * The one write path: update the owned array, then mirror it to storage. A failed write
@@ -85,6 +91,7 @@ export function App({ initialApplications }: AppProps = {}) {
 
     const result = save(next)
     setSaveFailure(result.ok ? null : result.reason)
+    if (!result.ok) setFailureSeq((sequence) => sequence + 1)
   }
 
   const handleAdd = (draft: Draft): FieldErrors | null => {
@@ -134,7 +141,9 @@ export function App({ initialApplications }: AppProps = {}) {
         // Between the chips and the list (RVW-123): above the chips it would displace the
         // counts she is checking; below the form it would read as a refused entry. Mounted
         // only when a save failed, so nothing is announced at page load (DES-008).
-        <div role="alert" style={saveFailureStyle}>
+        // `key={failureSeq}` is load-bearing: without a changing key the second identical
+        // failure re-renders the same node with the same text and announces nothing.
+        <div key={failureSeq} role="alert" style={saveFailureStyle}>
           {SAVE_FAILURE_MESSAGES[saveFailure]}
         </div>
       )}
@@ -154,6 +163,10 @@ const SAVE_FAILURE_MESSAGES: Record<SaveFailureReason, string> = {
     "Could not save — this browser's storage is full. This change will be lost when you reload; your earlier applications are still saved.",
   unavailable:
     'Could not save — this browser is blocking storage (private windows often do). This change will be lost when you reload; your earlier applications are still saved.',
+  // The cap names the cause the user can act on (RVW-140): she must remove nothing, because
+  // deletion is out of scope — the honest message is that this is the limit, not a glitch.
+  cap:
+    'Could not save — this list holds the maximum of 500 applications. This change will be lost when you reload; your earlier applications are still saved.',
 }
 
 // The banner is a real block above the list: a hairline box in the error colour, so it is

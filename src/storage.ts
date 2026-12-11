@@ -44,8 +44,15 @@ export const RAW_SCAN_LIMIT = 1000
 /** The `id` bound from the contract (RVW-116); rows are keyed by `id`. */
 export const MAX_ID_LENGTH = 64
 
-/** Why a write could not complete (REQ-005 AC9): two causes, two fixed messages. */
-export type SaveFailureReason = 'quota' | 'unavailable'
+/**
+ * Why a write could not complete (REQ-005 AC9): three causes, three fixed messages.
+ *
+ * `cap` is the third (RVW-140). The read path retains the **first** `ENTRY_LIMIT` entries, so
+ * a longer array would be written whole and then truncated on the next load — silently losing
+ * the newest application. Refusing the write keeps storage and `load()` in agreement and turns
+ * the loss into something the banner can say out loud.
+ */
+export type SaveFailureReason = 'quota' | 'unavailable' | 'cap'
 
 /** A write either succeeded or carries the reason it did not. Never throws. */
 export type SaveResult = { ok: true } | { ok: false; reason: SaveFailureReason }
@@ -173,14 +180,21 @@ function isQuotaFailure(error: unknown): boolean {
 }
 
 /**
- * Write the whole list, reporting failure instead of throwing it into a React event
- * handler (REQ-005 AC9). With DEC-005's append-only growth, an unreported quota failure
- * is silent data loss.
+ * Write the list, reporting failure instead of throwing it into a React event handler
+ * (REQ-005 AC9). With DEC-005's append-only growth, an unreported failure is silent data
+ * loss — which is why the cap is checked here as well as on read (RVW-140), and why the
+ * caller must treat a non-`ok` result as "this change will not survive a reload".
  */
 export function save(list: readonly Application[]): SaveResult {
   try {
     const store = getStore()
     if (store === null) return { ok: false, reason: 'unavailable' }
+
+    // The write-side half of the cap (RVW-140). `load()` retains the FIRST ENTRY_LIMIT valid
+    // entries and the app appends to the END, so persisting a longer array would guarantee that
+    // the newest entry is the one discarded on reload — with `{ok:true}` reporting success.
+    // Refusing here is the only outcome that is both safe and audible.
+    if (list.length > ENTRY_LIMIT) return { ok: false, reason: 'cap' }
 
     store.setItem(STORAGE_KEY, JSON.stringify(list))
     return { ok: true }

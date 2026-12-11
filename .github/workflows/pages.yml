@@ -1,0 +1,81 @@
+# Publish JobTrack to GitHub Pages (TASK-007, REQ-003 AC2).
+#
+# Pages cannot set response headers, so the Content-Security-Policy the app ships is a
+# <meta> tag injected into dist/index.html at build time (DES-009 / DEC-010). What is
+# uploaded here is the ordinary `npm run build` output — no extra step transforms it, and
+# TST-037 asserts the tag is present and ordered before the first <script>.
+#
+# This workflow builds and publishes only. Tests, lint and lockfile-drift checking are
+# deliberately NOT here: they live in TASK-009 (the CI workflow), kept separate so a red
+# test suite does not block a hotfix deploy and so the deploy job stays short.
+#
+# Action majors are pinned at the set chosen for this task (the levels the Pages deploy
+# flow documents: checkout@v4, setup-node@v4, configure-pages@v5,
+# upload-pages-artifact@v3, deploy-pages@v4). Pinning the major keeps automatic
+# patch/minor updates while never floating across a breaking major on an unattended
+# deploy. Writing this, newer majors already existed (checkout v7, setup-node v7,
+# configure-pages v6, upload-pages-artifact v5, deploy-pages v5); bumping all five is its
+# own change with its own verification and is deliberately not folded into this commit.
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  # Manual run: needed to prove the pipeline on a feature branch before the merge into
+  # main lands, and to redeploy without an empty commit.
+  workflow_dispatch:
+
+# Least privilege for the Pages deployment flow: read the repo, write the Pages site,
+# and mint the OIDC token deploy-pages exchanges for the deployment. No `contents: write`.
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One deployment at a time; a queued run waits rather than cancelling the deploy that is
+# already publishing (cancelling mid-upload can leave the site half-updated).
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node 22 with the npm cache
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      # `npm ci` (not `npm install`): the lockfile is the source of truth, so the
+      # published artefact is built from the same dependency tree as every local run.
+      - name: Install dependencies
+        run: npm ci
+
+      # The build also type-checks (`tsc --noEmit && vite build`) and emits the CSP meta
+      # via the vite.config.ts plugin — this single command is the whole production path.
+      - name: Build
+        run: npm run build
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload the built site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deploy
+        uses: actions/deploy-pages@v4

@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import type { Application } from './domain/applications'
-import { save } from './storage'
+import { ENTRY_LIMIT, STORAGE_KEY, save } from './storage'
 import { blockStorage, failSetItem } from './test/storage-fixtures'
 
 /**
@@ -52,5 +52,35 @@ describe('TST-027 a failed save is returned, never thrown', () => {
     expect(fresh.load()).toEqual([])
     expect(() => fresh.save(LIST)).not.toThrow()
     expect(fresh.save(LIST)).toEqual({ ok: false, reason: 'unavailable' })
+  })
+})
+
+describe('RVW-140 the cap is enforced on the write path too', () => {
+  /** `count` valid entries, ids `ok-0..ok-(count-1)`. */
+  function entries(count: number): Application[] {
+    return Array.from({ length: count }, (_, index) => ({
+      id: `ok-${index}`,
+      company: 'Acme',
+      role: 'Trainer',
+      status: 'pending' as const,
+    }))
+  }
+
+  it('RVW-140 refuses to persist more than ENTRY_LIMIT entries, and writes nothing', () => {
+    // The read path keeps the FIRST ENTRY_LIMIT and the app appends to the END, so writing
+    // 501 would guarantee the newest application is the one dropped on reload — reported as
+    // success. Refusing keeps storage and load() in agreement.
+    const before = localStorage.getItem(STORAGE_KEY)
+    const result = save(entries(ENTRY_LIMIT + 1))
+
+    expect(result).toEqual({ ok: false, reason: 'cap' })
+    expect(localStorage.getItem(STORAGE_KEY)).toBe(before)
+  })
+
+  it('RVW-140 still persists exactly ENTRY_LIMIT entries (the boundary is inclusive)', () => {
+    expect(save(entries(ENTRY_LIMIT))).toEqual({ ok: true })
+
+    const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]') as Application[]
+    expect(stored).toHaveLength(ENTRY_LIMIT)
   })
 })
