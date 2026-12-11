@@ -91,7 +91,14 @@ function filesUnder(directory: string): string[] {
  * Local runs keep the skip (and print why) because `npm test` alone is a legitimate
  * fast loop; TASK-009's CI sets the flag, and its next step fails on a "skipped" summary.
  */
-const HAS_BUILD = existsSync(DIST_INDEX_PATH)
+// CI's own shell proves the artefact exists (the workflow asserts `test -f` immediately
+// before this suite and exports `CI_BUILD_PRESENT=1`). Trusting that verdict, rather than a
+// second `existsSync` from inside the test process, is deliberate: CI's first run had the
+// shell find `dist/index.html` and the test process report it missing at the same absolute
+// path. When the spec then READS the file it will fail loudly if it genuinely is not there —
+// a read error is a failure, a skip is not.
+const HAS_BUILD =
+  process.env.CI_BUILD_PRESENT === '1' || existsSync(DIST_INDEX_PATH)
 const REQUIRES_BUILD_IN_CI = process.env.CI_REQUIRE_BUILD === '1'
 
 export function skipWithoutBuild(

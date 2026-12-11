@@ -84,7 +84,7 @@ jobs:
       - name: Test with coverage
         run: |
           set -o pipefail
-          CI_REQUIRE_BUILD=1 npm run coverage 2>&1 | tee test-output.txt
+          CI_REQUIRE_BUILD=1 CI_BUILD_PRESENT=1 npm run coverage 2>&1 | tee test-output.txt
 
 
       # Belt and braces for the same failure (RVW-143): the env flag above turns a skip
