@@ -39,8 +39,11 @@ workflow:
     - activity: reqs
       completed_at: "2026-12-11T12:25:00Z"
       notes: "No new feature this sprint. Delta: REQ-003 AC4 (CSP criterion, RVW-148) + AC5 (CI contract for TASK-009); REQ-005 AC11-14 (TASK-014's surface); REQ-102 data-integrity NFR; trace edges repaired (RVW-149). Analyst pass: 4 HIGH + 6 MEDIUM, all resolved (AC2/AC12 contradiction my own; AC11 vacuous; AC13 redundant-but-misdirected; OQ-006 still pending in-file). OQ-006 resolved as DEC-014"
-  active: design
-  pending: [tests, produce, review, deliver]
+    - activity: design
+      completed_at: "2026-12-11T12:55:00Z"
+      notes: "DES-010..014: payload envelope v2 with validated trust input, first-wins quarantine, split reset, load notice lifecycle, fourth reason 'unreadable', cross-tab surface-not-merge, CI hardening + dependabot. Security pass 1 HIGH + 5 MEDIUM + 1 LOW all resolved; the HIGH (remedy deleted the backup) was real. DEC-015 records the contract"
+  active: tests
+  pending: [produce, review, deliver]
   skipped:
     - preview
   # preview is skipped: sprint 3 changes no visible UI (storage contract + CI)

@@ -8,7 +8,7 @@ gse:
     implements: [REQ-001, REQ-002, REQ-003, REQ-004, REQ-005, REQ-101]
     tested_by: [TST-011, TST-012, TST-013, TST-037, TST-038]
     decided_by: [DEC-003, DEC-004, DEC-005, DEC-006, DEC-007, DEC-008, DEC-010, DEC-011, DEC-013]
-  status: draft
+  status: approved
   carried_from: 2
   created: "2026-12-11"
   updated: "2026-12-11"
@@ -193,7 +193,7 @@ question raised in sprint 1 (`OQ-005`, how a refusal is surfaced) was resolved a
 the deadlines notification channel — resolves at **REQS**, not DESIGN, and is carried in
 `reqs.md`; it may spawn a design question once its answer is known._
 
-## Inform-tier Decisions
+## Inform-tier Decisions (sprint 3, accepted)
 
 _None carried — Inform-tier decisions are per sprint, like `DES-` entries._
 
@@ -345,3 +345,13 @@ Findings from the Step 5.5 threat pass and their disposition:
 **Confirmed sound by the pass:** entry-level validation is unchanged by the envelope; DEC-013's
 write-side cap survives the format change; `?reset` keeps `removeItem`-only; no new sink or runtime
 origin; the `storage` listener does not loop as designed; CI job scoping closes RVW-155/179/184.
+
+### Inform-tier decisions accepted at design closure
+
+1. The envelope lives in the **existing key**; no `v2` key bump (one version home).
+2. `load()` returns a result object instead of gaining a second function.
+3. The load notice uses `role="status"`, deliberately distinct from the save banner's `role="alert"`.
+4. Cross-tab lost update is surfaced with a reload prompt, not merged by `id` (a merge can resolve a
+   same-id conflict wrongly and silently).
+5. No automatic restore from quarantine — a wrong restore is worse than a read.
+6. `DES-` numbering continues at 010; earlier sprints' decisions stay in their own folders.
