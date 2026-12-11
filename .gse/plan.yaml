@@ -2,96 +2,66 @@
 # Created by /gse:plan --strategic. Maintained by orchestrator throughout sprint.
 
 version: 1
-id: PLN-002
-sprint: 2
+id: PLN-003
+sprint: 3
 mode: full
-status: completed                         # delivered 2026-12-11 as v0.2.0
-goal: "Day 6 — advance a status, survive a reload, publish the app to GitHub Pages."
+status: draft                             # activated on user approval
+goal: "Make the stored list survive its own next feature, and make the evidence chain executable."
 
 tasks:
-  - id: TASK-004
+  - id: TASK-014
     order: 1
-    complexity: 1
-    branch: gse/sprint-02/feat/advance-status
-  - id: TASK-005
+    complexity: 2
+    branch: gse/sprint-03/feat/storage-contract
+  - id: TASK-009
     order: 2
     complexity: 1
-    branch: gse/sprint-02/feat/persistence
-  - id: TASK-007
-    order: 3
-    complexity: 1
-    branch: gse/sprint-02/chore/pages-publish
+    branch: gse/sprint-03/chore/ci-workflow
 
 budget:
   total: 3
-  consumed: 3
-  remaining: 0
+  consumed: 0
+  remaining: 3
+  remediation: 0                          # explicit: no reserve this sprint (RVW-153 is the reserve)
 
 workflow:
   expected: [collect, assess, plan, reqs, design, preview, tests, produce, review, deliver]
   completed:
     - activity: collect
-      completed_at: "2026-12-10T14:53:49Z"
-      notes: "Incremental inventory: 36 project files, 13 tracked artefacts, 9 test files, 2 runtime deps; S02 seeded; one uncommitted local dashboard patch (documented)"
+      completed_at: "2026-12-11T11:32:00Z"
+      notes: "Internal inventory: 32 source files, 28 tracked artefacts, 2 learning notes, 0 vulnerabilities, main-only git. Found 4 artefacts claiming statuses they never earned and a stale remote branch (-> TASK-016)"
     - activity: assess
-      completed_at: "2026-12-10T14:53:49Z"
-      notes: "Card coverage: 3 goals met, REQ-101 partial/unverified, advance + reload + live URL uncovered (tasks exist, no REQs yet), storage contract gap"
+      completed_at: "2026-12-11T11:40:00Z"
+      notes: "5 of 9 goals covered, 1 partial (persistence fragile), 1 at risk (REQ-101 unverified), 2 uncovered (deadlines, record truthfulness). Routed GAP-01..06 to TASK-014/015/016 and folded the build/deploy family into TASK-009"
     - activity: plan
-      completed_at: "2026-12-10T14:53:49Z"
-      notes: "PLN-002: TASK-004/005/007 = 3 points (card completion). TASK-011 folded into DESIGN as a required step, not a point. Velocity calibration: sprint 1 delivered 3/3 plus ~2.5 review-driven points"
-    - activity: reqs
-      completed_at: "2026-12-10T15:05:39Z"
-      notes: "REQ-004 (advance, 6 ACs) + REQ-005 (persistence, 10 ACs) approved; REQ-001 AC5 unit fixed. requirements-analyst pass: 1 HIGH + 6 MEDIUM + 1 LOW, all resolved. Quality matrix added; sprint-1 Reliability/Accessibility deferrals closed in scope"
-    - activity: design
-      completed_at: "2026-12-10T15:12:57Z"
-      notes: "DES-006..DES-009 approved; DEC-010 (narrow CSP) + DEC-011 (storage contract). Security pass: 0 HIGH, 2 MEDIUM fixed (cap ordering, CSP injection), 8 LOW folded; bidi residual carried to TESTS/REVIEW"
-    - activity: preview
-      completed_at: "2026-12-10T15:15:44Z"
-      notes: "Delta wireframes approved. UX pass: 0 HIGH, 4 MEDIUM (visible label, button grammar, banner copy, neutral empty state) + 5 LOW, all amended and folded into TASK-004/005 criteria"
-    - activity: tests
-      completed_at: "2026-12-10T15:24:56Z"
-      notes: "Strategy approved with 21 TSTs (TST-019..TST-039). TST-SPEC pass auto-fired at 20: 1 HIGH (TST-037 unnamed directive set; DEC-010 amended) + 7 MEDIUM + 2 LOW applied. E2E deferred with the enforcement residual assigned to TASK-007"
-    - activity: produce
-      completed_at: "2026-12-11T09:42:00Z"
-      notes: "TASK-007 produced: build-only CSP plugin (head-prepend), TST-037 (3 assertions, negative-evidence confirmed), pages.yml + Pages enabled (build_type workflow). Re-verified 108/108, lines 96.8%, tsc/eslint clean. Deploy itself cannot run before the main merge - GitHub registers workflows from the default branch only - so reachability stays owed at DELIVER (TCP-002). Budget closed 3/3"
-    - activity: review
-      completed_at: "2026-12-11T10:20:00Z"
-      notes: "6 isolated perspectives + devil's advocate: 45 findings (2 HIGH, 21 MEDIUM, 22 LOW). Both HIGHs orchestrator-verified at source. RVW-178 (phantom TST-015 edge) is the sharpest: REQ-003 AC2, the precondition for the Pages publish, is asserted by nothing. Review inserted fix at the head of pending"
-    - activity: fix
-      completed_at: "2026-12-11T10:18:00Z"
-      notes: "3 findings fixed: RVW-140 write-side cap (DEC-013), RVW-141 re-announcement, RVW-178 TST-015 encoded. 112/112, lines 96.84%. All HIGH closed; 20 MEDIUM/LOW remain open and are carried, not hidden"
-    - activity: deliver
-      completed_at: "2026-12-11T10:20:00Z"
-      notes: "v0.2.0 tagged and pushed; integration squash-merged and main merged --no-ff; branches and worktrees cleaned with backup tags. Pages deploy green on the first run; URL 200, CSP served, bundle executes under policy with zero violations. Interactive reload at the live URL owned by TASK-013 (RVW-147)"
-  active: null
-  pending: []
-  skipped: []
+      completed_at: "2026-12-11T11:50:00Z"
+      notes: "PLN-003: TASK-014 (2) + TASK-009 (1) = 3/3. Option A chosen over shipping deadlines: TASK-012 needs a payload schema version first or a required field wipes stored lists. TASK-010/011 closed as satisfied (RVW-166)"
+  active: reqs
+  pending: [design, preview, tests, produce, review, deliver]
+  skipped:
+    - preview
+  # preview is skipped: sprint 3 changes no visible UI (storage contract + CI)
+  # REQS opens with the OQ-006 Gate? No — OQ-006 resolves at REQS but TASK-012 is NOT in this
+  # sprint, so the Gate is deferred with the feature rather than answered against a draft.
 
 coherence:
-  last_evaluated: "2026-12-11T09:42:00Z"
-  scope_changes:
-    - trigger: user
-      description: "TASK-012 (deadlines + due-date reminder, 3 pts) captured into the pool during TASK-007 production and scheduled as the first item of sprint 3 (DEC-012, OQ-006). Not a sprint-2 change: zero points remain, so it cannot enter this sprint"
-    - trigger: review
-      description: "RETROSPECTIVE (RVW-181): two presentation artefacts (standup-deck .html/.pdf, commit d7fd93b) entered the sprint diff with no TASK, REQ or DEC, and the TASK-007 closure recorded 'scope reconciled'. Disposition: kept, untraced, flagged to move to docs/presentations/ at sprint 3; the reconciliation mechanism reported clean on a visible drift, which is the subject of the finding, not the deck"
+  last_evaluated: "2026-12-11T11:50:00Z"
+  scope_changes: []
   alerts: []
 
 risks:
-  - description: "TASK-004 and TASK-005 have backlog acceptance criteria but no REQs, and the Hard guardrail forbids PRODUCE without REQS."
+  - description: "The storage contract changes the payload contract that TASK-005 shipped; a botched migration loses the user's data exactly as RVW-153 warns."
+    likelihood: medium
+    mitigation: "Design the version envelope and the unresolvable-payload behaviour first (REQS/DESIGN), and treat a store that cannot be read as a case to announce, not to discard."
+  - description: "TASK-012 (deadlines) now waits a sprint; the user asked for it explicitly."
     likelihood: high
-    mitigation: "REQS is the first LC02 activity this sprint: write REQ-004 (advance) and REQ-005 (persistence) with Given/When/Then before any code."
-  - description: "TASK-005 will implement a storage contract whose owner-side clauses (quota message, ?reset, seed-prop trust) are unspecified (TASK-011, RVW-064)."
-    likelihood: high
-    mitigation: "DESIGN must settle those three in sprint 2 before TASK-005 is produced; TASK-011 stays in the pool as the record of that obligation."
-  - description: "CSP decision (TASK-010, RVW-054) contradicts design.md's recorded rationale; deferring it again would launder a known-wrong rationale."
+    mitigation: "Recorded in the release notes and in OQ-006. It enters sprint 4 with the schema problem gone, and its channel question is answered at that sprint's REQS."
+  - description: "CI (TASK-009) makes the built-output assertions run, which may surface failures that were invisible while the specs skipped."
     likelihood: medium
-    mitigation: "Put it on the sprint-2 DESIGN agenda as a Gate, not as an optional extra."
-  - description: "REQ-101 remains unverified in a browser (TASK-008 in pool). Sprint 2 adds the reload path, which completes the measurement conditions."
+    mitigation: "That is the point of the task. Expect a red first run and treat it as the finding it is."
+  - description: "No remediation reserve: if REVIEW finds a HIGH, there is no point to spend."
     likelihood: medium
-    mitigation: "Measure at the day-6 review and record a TCP- campaign; TASK-008 is the pool item that owns it."
-  - description: "No E2E layer: click-to-advance and reload are the first behaviours no browser test covers."
-    likelihood: medium
-    mitigation: "TESTS decides whether to add Playwright or extend scripts/smoke-dev.mjs; do not let PRODUCE claim E2E coverage it lacks."
+    mitigation: "Accepted explicitly at PLAN. Any HIGH is either fixed by displacing a task or recorded as a DEC-."
 
-created: "2026-12-10T14:53:49Z"
-updated: "2026-12-11T11:35:00Z"
+created: "2026-12-11T11:50:00Z"
+updated: "2026-12-11T11:50:00Z"

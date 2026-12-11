@@ -81,22 +81,22 @@ items:
     title: "Add a CI workflow (npm ci + tests + build + lockfile drift)"
     description: "GitHub Actions workflow: npm ci, vitest run --coverage with the 60% thresholds, npm run build, and a package-lock drift check. Pairs naturally with TASK-007 (Pages publish), which also needs an action."
     artefact_type: config
-    sprint: null
+    sprint: 3
     priority: should
     complexity: 1
     traces:
       implements: [REQ-003]
       derives_from: [DEC-008, RVW-053]
     acceptance_criteria: "A push triggers the workflow; it installs from the lockfile, builds BEFORE testing (so TST-013/TST-015/TST-037 execute instead of calling context.skip() - RVW-143), runs the suite with thresholds, and fails on lockfile drift. The emitted bundle (not only dist/index.html) is scanned for third-party origins (RVW-184). Workflow permissions are scoped per job, so the build job holds neither pages:write nor id-token:write (RVW-155), and deploy is gated to refs/heads/main (RVW-179). Actions are pinned by commit SHA with the version in a comment (RVW-172/185). Reproducibility no longer depends on discipline."
-    status: open
+    status: planned
     requires_review: true
     delivered_at: null
     completed_at: null
     origin: compound
     origin_ref: docs/sprints/sprint-01/compound.md
     git:
-      branch: null
-      branch_status: null
+      branch: "gse/sprint-03/chore/ci-workflow"
+      branch_status: planned
       worktree: null
       worktree_status: null
       last_commit: null
@@ -114,7 +114,7 @@ items:
 
   - id: TASK-010
     title: "CSP decision at sprint-2 DESIGN (contested rationale)"
-    description: "The security pass contested design.md's dismissal of CSP: script-src 'self' would still block injected inline handlers, which is the payload class the 80-char inputs allow. Decide at DESIGN, or record why not. Constraints: a meta CSP breaks Vite dev HMR, so it must be injected at build; inline style objects need 'unsafe-inline' for style-src."
+    description: "CLOSED at sprint-3 PLAN (RVW-166) — satisfied earlier: DEC-010 decided the CSP at sprint-2 DESIGN. Original: The security pass contested design.md's dismissal of CSP: script-src 'self' would still block injected inline handlers, which is the payload class the 80-char inputs allow. Decide at DESIGN, or record why not. Constraints: a meta CSP breaks Vite dev HMR, so it must be injected at build; inline style objects need 'unsafe-inline' for style-src."
     artefact_type: design
     sprint: null
     priority: should
@@ -123,10 +123,10 @@ items:
       implements: []
       derives_from: [RVW-054, DEC-008]
     acceptance_criteria: "Either a DES- decision adds a production-only CSP with its constraints documented, or a DEC records the explicit reason for no CSP. The existing rationale is not left uncontested."
-    status: open
+    status: done
     requires_review: false
     delivered_at: null
-    completed_at: null
+    completed_at: "2026-12-11T11:50:00Z"
     origin: compound
     origin_ref: docs/sprints/sprint-01/compound.md
     git:
@@ -149,7 +149,7 @@ items:
 
   - id: TASK-011
     title: "Assign owners for the storage seam (quota message + ?reset)"
-    description: "DES-005 promises that App surfaces a save() quota failure and that a ?reset query parameter clears the stored key, but the component table names no owner for either and App's seed prop is an unvalidated public entry point (RVW-022/052/064). Specify all three in sprint-2 DESIGN before storage.ts is built."
+    description: "CLOSED at sprint-3 PLAN (RVW-166) — satisfied earlier: DES-007/DES-008 assigned the storage-seam owners at sprint-2 DESIGN. Original: DES-005 promises that App surfaces a save() quota failure and that a ?reset query parameter clears the stored key, but the component table names no owner for either and App's seed prop is an unvalidated public entry point (RVW-022/052/064). Specify all three in sprint-2 DESIGN before storage.ts is built."
     artefact_type: design
     sprint: null
     priority: must
@@ -158,10 +158,10 @@ items:
       implements: []
       derives_from: [DEC-008, RVW-064, RVW-052]
     acceptance_criteria: "The sprint-2 design names the component that renders a quota failure, the place ?reset is read (defensively, after load()), and whether initialApplications survives as a test-only override. TASK-005 can then be built against a complete contract."
-    status: open
+    status: done
     requires_review: false
     delivered_at: null
-    completed_at: null
+    completed_at: "2026-12-11T11:50:00Z"
     origin: compound
     origin_ref: docs/sprints/sprint-01/compound.md
     git:
@@ -256,22 +256,22 @@ items:
     title: "Storage contract: payload schema version and no truncate-then-overwrite"
     description: "One contract task over src/storage.ts absorbing the whole carried storage family: RVW-153 (no payload schema version, so a future required field invalidates every stored entry), RVW-183 (a 700-entry store loads as 500 and the next write erases 501-700), RVW-154 (cross-tab last-writer-wins with no storage event listener), RVW-150 (the test seed bypasses the write guard), RVW-169 (an unreadable payload is indistinguishable from empty and is then overwritten) and RVW-170 (bidi Cf characters let a rendered company differ from its announced name)."
     artefact_type: code
-    sprint: null
+    sprint: 3
     priority: must
     complexity: 2
     traces:
       implements: [REQ-005]
       derives_from: [RVW-153, RVW-183, RVW-154, RVW-150, RVW-169, RVW-170]
     acceptance_criteria: 'A stored payload carries a schema version and a documented migration path, OR a DEC records that fields are additive-only and a required field is a deliberate store-wiping change mitigated by ?reset. A store holding more entries than the cap is never silently truncated and then overwritten: the retained set is explicit and the discarded set is announced. Two tabs no longer destroy each other (a storage listener re-reads, or the single-tab assumption is recorded as a DEC). A seeded App does not write to the real store. Bidi formatting characters are refused by the same predicate the form uses. Each clause traces to its RVW and has a test that fails without it.'
-    status: open
+    status: planned
     requires_review: true
     delivered_at: null
     completed_at: null
     origin: assess
     origin_ref: GAP-01
     git:
-      branch: null
-      branch_status: null
+      branch: "gse/sprint-03/feat/storage-contract"
+      branch_status: planned
       worktree: null
       worktree_status: null
       last_commit: null
