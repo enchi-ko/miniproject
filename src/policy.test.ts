@@ -17,7 +17,16 @@ import { describe, expect, it, vi } from 'vitest'
 const POLICY_FILE = 'src/policy.test.ts'
 const DOMAIN_ROOT = 'src/domain'
 const DIST_DIR = 'dist'
+// The literal path as the WORKFLOW spells it (TST-050 asserts the YAML contains it) and the
+// absolute path for filesystem reads. Resolving against this file, not the cwd, is what makes
+// the built-output specs cwd-independent — CI's first run found no dist while the build step
+// had just emitted it, because the spec assumed `process.cwd()` was the repository root.
 const DIST_INDEX = 'dist/index.html'
+// `GITHUB_WORKSPACE` is the one path CI guarantees; locally the cwd is the repo root.
+// CI's first run found no `dist` one second after the build emitted it, and this is the only
+// resolution rule that cannot be wrong about the runner's absolute layout.
+const REPO_ROOT = process.env.GITHUB_WORKSPACE ?? process.cwd()
+const DIST_INDEX_PATH = `${REPO_ROOT}/dist/index.html`
 const STORAGE_FILE = 'src/storage.ts'
 
 /**
@@ -25,7 +34,10 @@ const STORAGE_FILE = 'src/storage.ts'
  * `@types/node` (tsconfig `types: ["vite/client"]`), and TASK-009 may not add a dependency
  * to read one environment variable, so the shape is spelled out here instead.
  */
-declare const process: { env: Record<string, string | undefined> }
+declare const process: {
+  env: Record<string, string | undefined>
+  cwd: () => string
+}
 
 /**
  * Every `https?://` occurrence in the emitted bundle that is not a fetchable origin, with
@@ -79,7 +91,7 @@ function filesUnder(directory: string): string[] {
  * Local runs keep the skip (and print why) because `npm test` alone is a legitimate
  * fast loop; TASK-009's CI sets the flag, and its next step fails on a "skipped" summary.
  */
-const HAS_BUILD = existsSync(DIST_INDEX)
+const HAS_BUILD = existsSync(DIST_INDEX_PATH)
 const REQUIRES_BUILD_IN_CI = process.env.CI_REQUIRE_BUILD === '1'
 
 export function skipWithoutBuild(
@@ -94,7 +106,7 @@ export function skipWithoutBuild(
 ): boolean {
   if (hasBuild) return false
 
-  const reason = `${DIST_INDEX} does not exist`
+  const reason = `${DIST_INDEX_PATH} does not exist`
   if (requiresBuild) {
     throw new Error(
       `${spec} cannot run: ${reason}, and CI_REQUIRE_BUILD=1 is set. A built-output spec may not skip in CI (RVW-143) — the build step must precede the suite.`,
@@ -204,13 +216,13 @@ describe('TST-015 the built app is served from the repository subpath', () => {
 
     // Both attributes matter: `src` for the module script, `href` for any stylesheet Vite
     // emits. A root-absolute reference is what breaks on a project Pages URL.
-    expect(source(DIST_INDEX)).not.toMatch(/(?:src|href)="\/assets\//)
+    expect(source(DIST_INDEX_PATH)).not.toMatch(/(?:src|href)="\/assets\//)
   })
 
   it('TST-015 prefixes emitted asset URLs with the /miniproject/ base path', (context) => {
     if (skipWithoutBuild(context, 'TST-015')) return
 
-    const html = source(DIST_INDEX)
+    const html = source(DIST_INDEX_PATH)
     const referenced = [...html.matchAll(/(?:src|href)="([^"]*assets\/[^"]*)"/g)].map(
       (match) => match[1],
     )
@@ -296,7 +308,7 @@ describe('TST-037 the built app carries a CSP placed before any script', () => {
   it('TST-037 emits the exact DEC-010 directive set', (context) => {
     if (skipWithoutDist(context)) return
 
-    const meta = cspMetaTag(source(DIST_INDEX))
+    const meta = cspMetaTag(source(DIST_INDEX_PATH))
 
     expect(meta).not.toBeNull()
     // Sorted, order-insensitive comparison of the whole set: an added, removed or
@@ -307,7 +319,7 @@ describe('TST-037 the built app carries a CSP placed before any script', () => {
   it('TST-037 needs no unsafe-inline in style-src', (context) => {
     if (skipWithoutDist(context)) return
 
-    const meta = cspMetaTag(source(DIST_INDEX))
+    const meta = cspMetaTag(source(DIST_INDEX_PATH))
     const styleSrc = directivesOf(meta?.content ?? '').find((directive) =>
       directive.startsWith('style-src'),
     )
@@ -319,7 +331,7 @@ describe('TST-037 the built app carries a CSP placed before any script', () => {
   it('TST-037 places the policy before the first script', (context) => {
     if (skipWithoutDist(context)) return
 
-    const html = source(DIST_INDEX)
+    const html = source(DIST_INDEX_PATH)
     const meta = cspMetaTag(html)
     const policyAt = meta ? html.indexOf(meta.tag) : -1
     const scriptAt = html.indexOf('<script')
@@ -489,7 +501,10 @@ describe('TST-050 the CI workflow enforces the delivery contract', () => {
 
     // Two independent guards: the env flag the specs read (a skip becomes an assertion
     // failure), and the step that fails on a summary still reporting skips.
-    expect(ci).toMatch(/CI_REQUIRE_BUILD:\s*'1'/)
+    // Either spelling is acceptable: a step-level `env:` entry or an inline assignment in the
+    // run block. Both reach the test process; CI's first run proved the env form alone was not
+    // enough, so the workflow now also assigns it inline next to the command that reads it.
+    expect(ci).toMatch(/CI_REQUIRE_BUILD\s*[:=]\s*'?1'?/)
     expect(ci).toMatch(/grep -q 'skipped'/)
     // The flag is only real if the specs consume it; a CI-side name alone would be a
     // comment that looks like a control.

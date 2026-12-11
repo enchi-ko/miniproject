@@ -70,14 +70,22 @@ jobs:
       # cause was wrong and is withdrawn in review.md. Merging the streams keeps any
       # warning that lands on stderr in the same file the guard reads.
       # `set -o pipefail` keeps vitest's exit status.
+      # Fail with a diagnosis, not a mystery: CI's first run reported "dist does not exist"
+      # one second after this job built it. This step makes that class of failure legible.
+      - name: Assert the build artefact exists
+        run: |
+          test -f dist/index.html || {
+            echo "::error::dist/index.html missing after the build step"
+            ls -la . || true
+            ls -la dist 2>/dev/null || true
+            exit 1
+          }
+
       - name: Test with coverage
         run: |
           set -o pipefail
-          npm run coverage 2>&1 | tee test-output.txt
-        env:
-          # Read by src/policy.test.ts: with this set, a missing build is a failure, not a
-          # skip. CI has just built, so a skip can only mean the build output vanished.
-          CI_REQUIRE_BUILD: '1'
+          CI_REQUIRE_BUILD=1 npm run coverage 2>&1 | tee test-output.txt
+
 
       # Belt and braces for the same failure (RVW-143): the env flag above turns a skip
       # into a thrown assertion, but a summary that reports "3 skipped" for some other
