@@ -115,7 +115,7 @@ specimen (`RVW-178`) — see Axe 3._
 _What worked and what did not in the GSE-One methodology itself this sprint.
 Aligned with compound.md activity §2.1–§2.6 — Axe 2 (Methodology Capitalization) steps._
 
-**Route: `pending orchestration Gate`.** Synthesis only — no `methodology-feedback.md` was written
+**Route: `local export + teaching (no tickets — user decision: the observations are learning material for this project, not reports upstream)`.** Synthesis only — no `methodology-feedback.md` was written
 and no ticket was drafted. The closure Gate (§2.3) is the orchestrator's to run; `config.yaml →
 github.enabled: true` and the upstream (`github.com/nicolasguelfi/gensem`) resolves, so routes 1–3
 are all available to it.
@@ -195,7 +195,7 @@ mechanism that reacts to that ratio (T1) — which is a missing capability, not 
 - **Observations collected:** 17
 - **Themes identified:** 6 (T1 remediation budget, T2 vacuously-passing checks, T3 trace/timestamp/count fidelity, T4 activity-owned obligations, T5 calibration, T6 sub-agent and coach observability)
 - **Severity split:** 6 HIGH / 9 MEDIUM / 2 LOW
-- **Route chosen:** `pending orchestration Gate` — not decided by this run. On the skill's §2.3 menu the available routes are: 1 local export (`methodology-feedback.md`), 2 GitHub tickets (upstream resolves: `github.com/nicolasguelfi/gensem`, `github.enabled: true`), 3 both, 4 Discuss. The 3-ticket cap (`compound.max_proposed_issues_per_sprint: 3`) would select T1, T2 and T3 if route 2 or 3 is chosen.
+- **Route chosen:** `local export + teaching (no tickets — user decision: the observations are learning material for this project, not reports upstream)` — not decided by this run. On the skill's §2.3 menu the available routes are: 1 local export (`methodology-feedback.md`), 2 GitHub tickets (upstream resolves: `github.com/nicolasguelfi/gensem`, `github.enabled: true`), 3 both, 4 Discuss. The 3-ticket cap (`compound.max_proposed_issues_per_sprint: 3`) would select T1, T2 and T3 if route 2 or 3 is chosen.
 - **References:**
   - `methodology-feedback.md`: **not produced** (route pending)
   - `compound-tickets-draft.yaml`: **not produced / not updated** (route pending — the file still holds sprint 1's three entries, all `skipped`)
@@ -256,7 +256,7 @@ change here would be manufacturing a signal.
 
 | Source observation | Target | Issue URL |
 |---|---|---|
-| — (integration not yet run; Axe 2 route `pending orchestration Gate`) | — | — |
+| — (integration not yet run; Axe 2 route `local export + teaching (no tickets — user decision: the observations are learning material for this project, not reports upstream)`) | — | — |
 
 ### Deferred
 
