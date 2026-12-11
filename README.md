@@ -56,3 +56,12 @@ npm run build                 # tsc --noEmit && vite build
   (Vite, TypeScript, Vitest, ESLint) is MIT or Apache-2.0. No dependency is copyleft.
 - **Secrets:** no `.env`, no API keys, no tokens in the repository or its history. The GitHub Actions
   workflows use the platform-issued `GITHUB_TOKEN`/OIDC only.
+
+### Verify these claims
+
+```bash
+git log --all --oneline -- .env      # prints nothing
+ls .env                              # no such file
+git ls-files | grep -i secret        # no match
+npm test                             # 179 passing
+```

@@ -74,7 +74,7 @@ Re-run at commit `d5c3a69` with the commands on the Appendix slide.
 | Lines of tests | **3,820** |
 | Lines of docs | **26,746** |
 | Source files | 30 |
-| Tests | **179 passing, 16 files** |
+| Tests | **179 passing, 19 files** |
 | Line coverage | **97.33 %** (floor 60/60 enforced) |
 | Sprints delivered | 3 · points **9/9** |
 | Releases | v0.1.0 → v0.2.0 → v0.3.0 → **v0.3.1** |
