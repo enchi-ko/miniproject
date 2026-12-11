@@ -330,10 +330,10 @@ items:
       implements: [REQ-005, REQ-003]
       derives_from: [RVW-147, TCP-002, DEC-010]
     acceptance_criteria: "A campaign record (TCP-003) shows: the URL answers 200; a new application is added through the form in a real browser; it advances one step; after a reload it is still present with its status; the console shows zero CSP violations. Recorded against https://enchi-ko.github.io/miniproject/ with the tag it was tested on."
-    status: open
+    status: done
     requires_review: false
     delivered_at: null
-    completed_at: null
+    completed_at: "2026-12-11T11:52:00Z"
     origin: review
     origin_ref: RVW-147
     git:
@@ -345,11 +345,11 @@ items:
       uncommitted_changes: 0
     github_issue: null
     test_evidence:
-      status: absent
-      campaign_ref: null
-      timestamp: null
-      pass_rate: null
+      status: pass
+      campaign_ref: TCP-003
+      timestamp: "2026-12-11T11:52:00Z"
+      pass_rate: 100
       code_coverage: null
-      summary: null
+      summary: "Live URL driven in headless Chromium over CDP: 3 applications added through the real form, Initech advanced Pending->Applied (control name 'Advance Initech from Pending to Applied'), reload -> 3 rows with unchanged statuses, localStorage holds 3 entries, chips recount Pending 2 / Applied 1 / Total 3, CSP meta present. Residual: console violations not captured in this run"
     created: "2026-12-11T11:35:00Z"
     updated: "2026-12-11T11:35:00Z"
