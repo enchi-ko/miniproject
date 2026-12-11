@@ -64,9 +64,16 @@ whose meaning drifted one word. The design was right and the edges were untested
 
 - **Perspective:** code-reviewer (HIGH) → devil-advocate (MEDIUM)
 - **Location:** `.github/workflows/ci.yml:73,86`
-- **Finding:** `npm run coverage | tee test-output.txt` captures stdout; vitest reports on stderr, so the grepped file holds only npm's banner (~52 bytes measured). A skipped TST-013/015/037 would pass that guard green. **However** `CI_REQUIRE_BUILD=1` already turns a missing `dist/` into a thrown assertion, so the guard is belt-and-braces rather than the sole control — which is why this is MEDIUM, not HIGH.
+- **Finding (as reported):** `npm run coverage | tee test-output.txt` captures stdout; vitest reports on stderr, so the grepped file holds only npm's banner (~52 bytes measured). A skipped TST-013/015/037 would pass that guard green. **However** `CI_REQUIRE_BUILD=1` already turns a missing `dist/` into a thrown assertion, so the guard is belt-and-braces rather than the sole control — which is why this is MEDIUM, not HIGH.
+- **⚠ Measurement withdrawn:** re-measured at the fix commit: **1645 B on stdout** (including the summary), 1020 B on stderr. The "52 bytes" figure was wrong; the tee was never blind. The comment in `ci.yml` now states the measured truth.
 - **Still to fix:** add `2>&1`, record the byte count in a campaign, and add a mutation proof (skip with the flag off).
-- **Task:** TASK-009 · **Status:** fixed · `fixed_by_commit: d7228a6`
+- **Task:** TASK-009 · **Status:** **premise withdrawn** · `2>&1` kept as defence · `fixed_by_commit: c8a75c8`
+- **Correction (devil's advocate, second pass):** the "52 bytes" measurement was wrong. Re-measured
+  here: `npm run coverage` writes **1645 B to stdout** (including the test summary) and 1020 B to
+  stderr. The `tee` was never blind, so the original finding was false and its HIGH was already
+  downgraded. The `2>&1` remains as a belt-and-braces capture with a comment that states the measured
+  truth rather than the false cause. **This is the second false claim this sprint inherited from a
+  measurement taken on trust** — the first was RVW-140's "fixed" cap in sprint 2.
 
 ### RVW-192 (MEDIUM) — The load notice is present at first paint and so is not announced
 
@@ -172,3 +179,29 @@ quarantine with retry re-arming `writeBlocked`; split reset keeping the backup; 
 result; the unreadable notice surviving successful saves; the listener setting state and never writing;
 the seeded `App` now refusing to write; `storage.ts` still framework-free and `App` still owning the
 single array. CI matches DES-014 on every structural point, with SHA pins verified by fetch.
+
+---
+
+## Second devil's-advocate pass — on the fixes themselves
+
+A focused pass reviewed the patches rather than the reports. It confirmed six fixes as correct and
+found five problems, all now closed:
+
+| # | Finding | Sev | Resolution |
+|---|---|---|---|
+| **RVW-204** | After an over-cap load the session is read-only with no remedy, while `commit()` still rendered 501 rows and announced "Added …" for nothing | **HIGH** | `commit()` returns `SaveResult`; callers announce "… was not saved"; the notice names the remedy (copy/export, then reset) |
+| **RVW-205** | `handleAdvance` still cleared the intent flag before the save result — RVW-195 only half-fixed | MEDIUM | Intent cleared only inside `commit()`'s success branch |
+| **RVW-191** | The stated root cause was false: vitest reports on stdout (1645 B measured), so the tee was never blind | MEDIUM | Premise withdrawn; `2>&1` kept with a truthful comment |
+| **RVW-208** | The copy button offered bytes it did not hold when a *different* payload occupied the quarantine | MEDIUM | Button gated on `quarantined` |
+| **RVW-206** | TST-046 and the RVW-190 test are flaky at the 5 s default under coverage (two failures in one run, green on re-run) | MEDIUM | Explicit 20 s timeouts |
+
+**Confirmed correct by the pass:** the guard is armed before any write (load runs in the initializer);
+`blockedReason` resets on every `load()` path; an identical payload re-read stays unblocked; the
+`truncated` count cannot double-count (1200 → 700 reproduces; over-reports only for unscanned invalid
+entries, which is conservative); the copy-status line renders and the clipboard-absent path sets
+`failed` without throwing; RVW-198's injected branches both pass.
+
+**The honest summary of this review:** one HIGH survived two adversarial passes because it was a real
+data-loss path; two HIGHs were argued down because their evidence did not support the severity; one was
+withdrawn entirely because its measurement was wrong. The review's useful output was not the count — it
+was that each claim ended up checked against the code rather than against the report that made it.
