@@ -30,7 +30,8 @@ function valid(index: number, status: Status = 'pending') {
  * Component: `storage.load()`
  * Given: `localStorage` holding `"not json{"`, and separately `"null"`, `"{}"` and `"\u0000"`
  * When: `load()` runs
- * Then: it returns `[]` and throws nothing
+ * Then: it returns an empty `applications` list, classifies the payload `unreadable`
+ *       (AC12's class, not AC4's partial-invalid one), and throws nothing
  * Level: unit
  */
 describe('TST-021 an unreadable payload degrades to the empty state', () => {
@@ -46,7 +47,8 @@ describe('TST-021 an unreadable payload degrades to the empty state', () => {
       seedRaw(payload)
 
       expect(() => load()).not.toThrow()
-      expect(load()).toEqual([])
+      expect(load().applications).toEqual([])
+      expect(load().notice).toBe('unreadable')
     })
   }
 })
@@ -70,7 +72,7 @@ describe('TST-022 one entry with an unknown status is dropped; the valid ones su
   it('TST-022 drops a "hired" status but keeps the N valid entries in order', () => {
     seed([valid(0), { ...valid(1), status: 'hired' }, valid(2)])
 
-    const loaded = load()
+    const loaded = load().applications
 
     expect(loaded.map((application) => application.id)).toEqual(['ok-0', 'ok-2'])
     expect(countByStatus(loaded).total).toBe(2)
@@ -79,7 +81,7 @@ describe('TST-022 one entry with an unknown status is dropped; the valid ones su
   it('TST-022 drops a "__proto__" status rather than reading it as a label', () => {
     seed([valid(0), { ...valid(1), status: '__proto__' }, valid(2)])
 
-    const loaded = load()
+    const loaded = load().applications
 
     expect(loaded.map((application) => application.id)).toEqual(['ok-0', 'ok-2'])
     expect(countByStatus(loaded).total).toBe(2)
@@ -92,7 +94,7 @@ describe('TST-022 one entry with an unknown status is dropped; the valid ones su
       '[{"__proto__":{"polluted":true},"id":"a","company":"Acme","role":"Trainer","status":"pending"}]',
     )
 
-    const loaded = load()
+    const loaded = load().applications
 
     expect(({} as { polluted?: unknown }).polluted).toBeUndefined()
     expect(Object.hasOwn(Object.prototype, 'polluted')).toBe(false)
@@ -129,7 +131,10 @@ describe('TST-023 a payload where every entry is invalid yields an empty state',
     ])
 
     expect(() => load()).not.toThrow()
-    expect(load()).toEqual([])
+    expect(load().applications).toEqual([])
+    // AC4: an all-invalid *entry* set is not the unreadable class — the envelope was
+    // readable, so no notice is emitted.
+    expect(load().notice).toBeNull()
   })
 })
 
@@ -158,7 +163,7 @@ describe('TST-024 the field rules are re-applied on read', () => {
       { ...valid(0), id: 'boundary', company: 'a'.repeat(80), role: 'b'.repeat(80) },
     ])
 
-    const loaded = load()
+    const loaded = load().applications
 
     expect(loaded.map((application) => application.id)).toEqual(['trimmed', 'boundary'])
     expect(loaded[0]).toMatchObject({ company: 'Acme', role: 'Trainer' })
@@ -191,7 +196,7 @@ describe('TST-025 id must be a non-empty unique string of 64 characters or fewer
       { ...valid(0), id: 'ok', company: 'Kept' },
     ])
 
-    const loaded = load()
+    const loaded = load().applications
 
     expect(loaded.map((application) => application.id)).toEqual(['dup', 'ok'])
     // Deterministic: the first occurrence wins, not the last.
@@ -229,7 +234,7 @@ describe('TST-026 the cap keeps the first 500 valid entries, in both orderings',
 
     seed([...junkEntries, ...validEntries])
 
-    const loaded = load()
+    const loaded = load().applications
 
     expect(loaded.map((application) => application.id)).toEqual(
       Array.from({ length: 10 }, (_, index) => `ok-${index}`),
@@ -242,7 +247,7 @@ describe('TST-026 the cap keeps the first 500 valid entries, in both orderings',
 
     seed([...validEntries, ...junkEntries])
 
-    expect(load().map((application) => application.id)).toEqual(
+    expect(load().applications.map((application) => application.id)).toEqual(
       Array.from({ length: 10 }, (_, index) => `ok-${index}`),
     )
   })
@@ -250,7 +255,7 @@ describe('TST-026 the cap keeps the first 500 valid entries, in both orderings',
   it('TST-026 (c) keeps exactly the first 500 of 501 valid entries', () => {
     seed(Array.from({ length: 501 }, (_, index) => valid(index)))
 
-    const loaded = load()
+    const loaded = load().applications
     const ids = loaded.map((application) => application.id)
 
     expect(loaded).toHaveLength(500)
@@ -263,7 +268,7 @@ describe('TST-026 the cap keeps the first 500 valid entries, in both orderings',
 
     seed([...junkEntries, valid(0)])
 
-    expect(load().map((application) => application.id)).toEqual(['ok-0'])
+    expect(load().applications.map((application) => application.id)).toEqual(['ok-0'])
   })
 
   it('TST-026 renders nothing when 1000 junk entries fill the raw scan bound', () => {
@@ -274,6 +279,6 @@ describe('TST-026 the cap keeps the first 500 valid entries, in both orderings',
     // The scan stops at 1000 raw entries, so the valid entry behind them is never seen.
     // This pins both the bound (1000, not 500) and its position before validation:
     // capping the raw list at 500 first would make case (a) above render zero.
-    expect(load()).toEqual([])
+    expect(load().applications).toEqual([])
   })
 })
