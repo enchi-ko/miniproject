@@ -370,6 +370,14 @@ workflow_observations:
     timestamp: "2026-12-11T14:05:00Z"
     sprint: 3
     summarized: false
+  - axis: sustainability
+    moment: "/gse:pause (second pause of the session)"
+    observation: "skip - coach not re-invoked: the previous pause (14:05Z) already emitted the two substantive end-of-session advisories and nothing in the intervening work changed the cadence signal (docs, licence and slides only). Recorded so the skip stays distinguishable from silence."
+    evidence: "previous advise at 14:05Z; intervening commits are docs-only (README, LICENSE, slides, deck)"
+    severity: none
+    timestamp: "2026-12-11T16:10:00Z"
+    sprint: 3
+    summarized: false
 
   - axis: sustainability
     moment: "activity_closure:/gse:fix"
