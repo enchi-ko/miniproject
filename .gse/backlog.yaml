@@ -77,41 +77,6 @@ items:
     created: "2026-12-10T14:40:00Z"
     updated: "2026-12-10T14:40:00Z"
 
-  - id: TASK-009
-    title: "Add a CI workflow (npm ci + tests + build + lockfile drift)"
-    description: "GitHub Actions workflow: npm ci, vitest run --coverage with the 60% thresholds, npm run build, and a package-lock drift check. Pairs naturally with TASK-007 (Pages publish), which also needs an action."
-    artefact_type: config
-    sprint: 3
-    priority: should
-    complexity: 1
-    traces:
-      implements: [REQ-003]
-      derives_from: [DEC-008, RVW-053]
-    acceptance_criteria: "A push triggers the workflow; it installs from the lockfile, builds BEFORE testing (so TST-013/TST-015/TST-037 execute instead of calling context.skip() - RVW-143), runs the suite with thresholds, and fails on lockfile drift. The emitted bundle (not only dist/index.html) is scanned for third-party origins (RVW-184). Workflow permissions are scoped per job, so the build job holds neither pages:write nor id-token:write (RVW-155), and deploy is gated to refs/heads/main (RVW-179). Actions are pinned by commit SHA with the version in a comment, and a dependabot github-actions entry rotates them weekly (RVW-172/185). Reproducibility no longer depends on discipline."
-    status: delivered
-    requires_review: true
-    delivered_at: "2026-12-11T14:40:00Z"
-    completed_at: "2026-12-11T14:30:00Z"
-    origin: compound
-    origin_ref: docs/sprints/sprint-01/compound.md
-    git:
-      branch: "gse/sprint-03/chore/ci-workflow"
-      branch_status: deleted
-      worktree: .worktrees/sprint-03-chore-ci-workflow
-      worktree_status: removed
-      last_commit: null
-      uncommitted_changes: 0
-    github_issue: null
-    test_evidence:
-      status: pass
-      campaign_ref: TCP-005
-      timestamp: "2026-12-11T14:00:00Z"
-      pass_rate: 100
-      code_coverage: 96.84
-      summary: "120/120 in 16 files with CI_REQUIRE_BUILD=1, lines 96.84%, build/lint clean. Four mutation proofs (permission scope, bundle origin, step ordering, missing dist). Action pins resolved and fetch-verified. Static assertions cannot prove the runner accepts the YAML; origin scan uses an argued allowlist (six XML/React strings); pages.yml can still deploy a commit CI rejects; lint is not in CI" 
-    created: "2026-12-10T14:40:00Z"
-    updated: "2026-12-10T14:40:00Z"
-
   - id: TASK-010
     title: "CSP decision at sprint-2 DESIGN (contested rationale)"
     description: "CLOSED at sprint-3 PLAN (RVW-166) — satisfied earlier: DEC-010 decided the CSP at sprint-2 DESIGN. Original: The security pass contested design.md's dismissal of CSP: script-src 'self' would still block injected inline handlers, which is the payload class the 80-char inputs allow. Decide at DESIGN, or record why not. Constraints: a meta CSP breaks Vite dev HMR, so it must be injected at build; inline style objects need 'unsafe-inline' for style-src."
@@ -251,41 +216,6 @@ items:
       summary: "Live URL driven in headless Chromium over CDP: 3 applications added through the real form, Initech advanced Pending->Applied (control name 'Advance Initech from Pending to Applied'), reload -> 3 rows with unchanged statuses, localStorage holds 3 entries, chips recount Pending 2 / Applied 1 / Total 3, CSP meta present. Residual: console violations not captured in this run"
     created: "2026-12-11T11:35:00Z"
     updated: "2026-12-11T11:35:00Z"
-
-  - id: TASK-014
-    title: "Storage contract: payload schema version and no truncate-then-overwrite"
-    description: "One contract task over src/storage.ts absorbing the whole carried storage family: RVW-153 (no payload schema version, so a future required field invalidates every stored entry), RVW-183 (a 700-entry store loads as 500 and the next write erases 501-700), RVW-154 (cross-tab last-writer-wins with no storage event listener), RVW-150 (the test seed bypasses the write guard), RVW-169 (an unreadable payload is indistinguishable from empty and is then overwritten) and RVW-170 (bidi Cf characters let a rendered company differ from its announced name)."
-    artefact_type: code
-    sprint: 3
-    priority: must
-    complexity: 2
-    traces:
-      implements: [REQ-005]
-      derives_from: [RVW-153, RVW-183, RVW-154, RVW-150, RVW-169, RVW-170]
-    acceptance_criteria: 'A stored payload carries a schema version and a documented migration path, OR a DEC records that fields are additive-only and a required field is a deliberate store-wiping change mitigated by ?reset. A store holding more entries than the cap is never silently truncated and then overwritten: the retained set is explicit and the discarded set is announced. Two tabs no longer destroy each other (a storage listener re-reads, or the single-tab assumption is recorded as a DEC). A seeded App does not write to the real store. The envelope validates its own fields (own-property integer `v >= 1`, own-property array `applications`; no coercion, no spread-into-defaults) and an invalid envelope is unreadable, not empty. The quarantine key is written once and never overwritten, `?reset` leaves it intact and `?reset=all` clears it, and the unreadable notice clears only on explicit acknowledgement. A blocked session returns reason "unreadable" with fixed copy. Bidi formatting characters are refused by the same predicate the form uses. Each clause traces to its RVW and has a test that fails without it.'
-    status: delivered
-    requires_review: true
-    delivered_at: "2026-12-11T14:40:00Z"
-    completed_at: "2026-12-11T14:30:00Z"
-    origin: assess
-    origin_ref: GAP-01
-    git:
-      branch: "gse/sprint-03/feat/storage-contract"
-      branch_status: deleted
-      worktree: .worktrees/sprint-03-feat-storage-contract
-      worktree_status: removed
-      last_commit: null
-      uncommitted_changes: 0
-    github_issue: null
-    test_evidence:
-      status: pass
-      campaign_ref: TCP-004
-      timestamp: "2026-12-11T13:40:00Z"
-      pass_rate: 100
-      code_coverage: 97.55
-      summary: "166/166 in 19 files, lines 97.55%, build/tsc/lint clean. ATDD: 47 acceptance cases committed first, 46 failed for the right reason. Four mutation checks verified the load-bearing assertions. Residuals: two tabs modelled in one realm (manual pass owed), TST-050/051 belong to TASK-009/TASK-008, Cf rule rejects emoji ZWJ (decision needed)" 
-    created: "2026-12-11T11:40:00Z"
-    updated: "2026-12-11T11:40:00Z"
 
   - id: TASK-015
     title: "Accessibility and copy polish on the advance control and failure banner"

@@ -13,17 +13,17 @@ pause_checkpoint: ""                  # filename of the active checkpoint (e.g.,
 # (active | completed | abandoned). Fallback file-existence check for pre-v0.20 projects.
 
 health:
-  score: 7.5                           # computed 2026-12-11T10:20:00Z at sprint-2 REVIEW closure
+  score: 7.3                           # computed 2026-12-11 at sprint-3 close (first re-derivation since sprint 2)
   dimensions:
-    requirements_coverage: 8.5             # 6 active REQs traced, but the CSP ships with no AC (RVW-148) and REQ-101 is still unverified
-    test_pass_rate: 10.0                   # 108/108 (TCP-002)
-    design_debt: 6.0                       # design.md still describes an unbuilt system (RVW-151/168); no payload schema version (RVW-153)
-    review_findings: 8.9                   # 2 HIGH + 21 MEDIUM open at review; sprint-1 baseline was 1 HIGH + 9 MEDIUM at 9.4
-    complexity_budget: 3.0                 # 1.0 at sprint start (0/3 consumed), read as the delivered-sprint snapshot
-    traceability: 7.0                      # phantom TST-015 edge (RVW-178) + stale edges in both directions (RVW-149)
-    git_hygiene: 10.0                      # main clean, 0 stale branches, 4 worktrees all accounted for
-    ai_integrity: 7.5                      # 8 [AI-INTEGRITY] findings including two falsified claims; counters written this sprint
-  last_computed: "2026-12-11T10:20:00Z"          # ISO 8601 timestamp
+    requirements_coverage: 10.0           # 7 active REQs, each traced to an implementation
+    test_pass_rate: 10.0                   # 179/179 (TCP-004 + TCP-005 + the two fix passes)
+    design_debt: 9.0                     # 2 open LOW design-doc findings (RVW-201, RVW-202)
+    review_findings: 5.6                 # 0 HIGH, 4 MEDIUM, 4 LOW open -> 10 - (3.2 + 1.2)
+    complexity_budget: 0.0               # 3/3 consumed at close: the formula reads remaining/total, so a finished sprint always scores 0. Formula artefact, not debt (see compound M3)
+    traceability: 10.0                    # both delivered tasks fully traced; pool tasks carry derives_from
+    git_hygiene: 10.0                   # 1 branch, 0 stale, 0 uncommitted after compound, main tagged
+    ai_integrity: 6.4                  # 3 [AI-INTEGRITY] findings, 2 withdrawn false claims, acceptances 1
+  last_computed: "2026-12-11T13:45:00Z"          # ISO 8601 timestamp
 # (Sprint complexity budget lives in plan.yaml.budget, per gse-orchestrator.md Sprint Plan
 # Maintenance. Micro mode — no plan.yaml — has no budget by design.
 # A top-level `complexity:` block was previously declared here but had no writer; retired in v0.52.0.)
@@ -494,7 +494,7 @@ workflow_observations:
     severity: none
     timestamp: "2026-12-11T11:20:00Z"
     sprint: 3
-    summarized: false
+    summarized: true
   - axis: sprint_velocity
     moment: "/gse:go between sprints (sprint-3 planning)"
     observation: "advise (high, 3rd and final emission) - sprint 3 is over budget on paper before it opens: ~5 real pool points (storage ~2 + TASK-012 3) against a 3-point ceiling. Recommended: put the budget shape through a Gate at the head of PLAN and record it as a DEC with its excluded alternative; write plan.budget.review_driven at REVIEW closure."
@@ -502,7 +502,7 @@ workflow_observations:
     severity: high
     timestamp: "2026-12-11T11:20:00Z"
     sprint: 3
-    summarized: false
+    summarized: true
     adoption_note: "if declined, becomes a DEC per compound T1, not a fourth advisory"
   - axis: quality_trends
     moment: "/gse:go between sprints (sprint-3 planning)"
@@ -511,7 +511,7 @@ workflow_observations:
     severity: high
     timestamp: "2026-12-11T11:20:00Z"
     sprint: 3
-    summarized: false
+    summarized: true
   - axis: workflow_health
     moment: "/gse:go between sprints (sprint-3 planning)"
     observation: "advise (medium) - OQ-006 is scope-shaping and resolves_in REQS, but TASK-012 already sits first at 3 pts with DRAFT criteria. Recommended order: PLAN budget -> REQS OQ-006 Gate -> storage contract -> TASK-012, with in-app-only as the default that preserves DEC-003/DEC-004."
@@ -519,7 +519,7 @@ workflow_observations:
     severity: medium
     timestamp: "2026-12-11T11:20:00Z"
     sprint: 3
-    summarized: false
+    summarized: true
   - axis: process_deviation
     moment: "/gse:go between sprints"
     observation: "skip - capped (max_advice_per_check=3), not silent: counters.py stale again, 5 transitions, second firing of the backstop. The counter is written when remembered, so engagement_pattern goes blind about a sprint after each repair - the T2 class. Carry to sprint-3 first closure or gate_sequence_end."
@@ -527,7 +527,7 @@ workflow_observations:
     severity: none
     timestamp: "2026-12-11T11:20:00Z"
     sprint: 3
-    summarized: false
+    summarized: true
   - axis: engagement_pattern
     moment: "/gse:go between sprints"
     observation: "skip - consecutive_acceptances 1 against threshold 5; counter was inert for most of the period it would measure, so no streak warning is warranted."
@@ -535,7 +535,7 @@ workflow_observations:
     severity: none
     timestamp: "2026-12-11T11:20:00Z"
     sprint: 3
-    summarized: false
+    summarized: true
   - axis: profile_calibration
     moment: "/gse:go between sprints"
     observation: "skip - no drift. The explicit request to be taught rather than ticketed is aligned with concrete-first + two active learning goals, not a mismatch."
@@ -543,7 +543,7 @@ workflow_observations:
     severity: none
     timestamp: "2026-12-11T11:20:00Z"
     sprint: 3
-    summarized: false
+    summarized: true
   - axis: sustainability
     moment: "/gse:go between sprints"
     observation: "skip - no cadence anomaly; sprint 3 carries no stated deadline, so there is nothing to price against yet."
@@ -551,8 +551,76 @@ workflow_observations:
     severity: none
     timestamp: "2026-12-11T11:20:00Z"
     sprint: 3
-    summarized: false
+    summarized: true
 
+
+  # --- Sprint 3 summaries (written by /gse:compound Step 2.7, 2026-12-11) -----------
+  # One entry per axis that fired during sprint 3; the raw entries above are retained
+  # and marked summarized: true, so the signal is preserved without being re-summarized.
+  - axis: pedagogy
+    sprint: 3
+    summarized: true
+    timestamp: "2026-12-11T13:42:58Z"
+    summary_text: "propose emitted at the sprint-3 opening (trace edges are promises — RVW-178 specimen, carried from sprint 1's not-now). Accepted: LRN-003 written and committed (5589baf). One of three preamble slots used. The axis then never fired again: no activity start produced a pedagogy proposal, so the sprint's two best candidates (mutation proof for guards; sibling-path auditing after a fix) were not offered."
+    key_observations: [LRN-003, RVW-178]
+    severity_trend: improving
+    count_raw_entries: 1
+  - axis: sprint_velocity
+    sprint: 3
+    summarized: true
+    timestamp: "2026-12-11T13:42:58Z"
+    summary_text: "Third and final emission of the budget-shape advice, at sprint-3 planning: ~5 real pool points against a 3-point ceiling; recommended a Gate plus a DEC at the head of PLAN and plan.budget.review_driven written at REVIEW closure. Neither was adopted — PLAN recorded 'Option A over deadlines' with remediation 0 and wrote no DEC, and the sprint then spent 10 fixes plus 3 hotfix commits outside the budget. plan-summary.md now defers the escalation to a DEC at sprint-4 planning (compound M1)."
+    key_observations: [coach advisory 2026-12-11T11:20:00Z, plan-summary.md §Coherence, compound.md M1]
+    severity_trend: degrading
+    count_raw_entries: 1
+  - axis: quality_trends
+    sprint: 3
+    summarized: true
+    timestamp: "2026-12-11T13:42:58Z"
+    summary_text: "Advised one ~2 pt storage-contract task absorbing the RVW-183/153/154/150/169/170 family with build-before-test ahead of it. Adopted in shape (TASK-014 2 pt + TASK-009 1 pt, ATDD, 8 mutation proofs) but RVW-170 was not absorbed: it has no acceptance criterion and its owner is disputed across three artefacts. At close: 18 findings, 2 HIGH, and both HIGHs were created by the remediation itself (RVW-190 restated by the fix; RVW-204 created by it)."
+    key_observations: [TASK-014, TASK-009, RVW-170, RVW-190, RVW-204, compound.md M2]
+    severity_trend: improving
+    count_raw_entries: 1
+  - axis: workflow_health
+    sprint: 3
+    summarized: true
+    timestamp: "2026-12-11T13:42:58Z"
+    summary_text: "Advised the order PLAN budget → REQS OQ-006 Gate → storage contract → TASK-012, with in-app-only as the default that preserves DEC-003/DEC-004. The order held for the first three, and OQ-006 resolved to option B (Notification API while open) at the user's call rather than the advised default; TASK-012 was deferred, which was the right outcome. The axis did not fire again — no workflow_health observation exists for any of the 9 in-sprint closures, so the sequence was not observed so much as unreported."
+    key_observations: [OQ-006, DEC-014, compound.md M4]
+    severity_trend: stable
+    count_raw_entries: 1
+  - axis: process_deviation
+    sprint: 3
+    summarized: true
+    timestamp: "2026-12-11T13:42:58Z"
+    summary_text: "skip — capped by max_advice_per_check=3, not silent: counters.py reported stale with 5 transitions at 11:20Z, the second firing of the deterministic backstop. At sprint close the same backstop reads 9 transitions and the counter has still not been written. The cap therefore dropped the axis whose subject was recurring: a counter written 'when remembered' went unwritten through the whole sprint it was supposed to measure (compound M4)."
+    key_observations: [counters.py health 11:20Z and close, compound.md M4]
+    severity_trend: degrading
+    count_raw_entries: 1
+  - axis: engagement_pattern
+    sprint: 3
+    summarized: true
+    timestamp: "2026-12-11T13:42:58Z"
+    summary_text: "skip — consecutive_acceptances 1 against an intermediate threshold of 5, recorded while the counter had been inert since 2026-12-11T10:01:17Z (before the sprint opened). At close the value is unchanged and the counter is stale with 9 transitions, so no acceptance-streak warning is warranted — and none would be meaningful, because the axis has never had a written counter for the sprint it describes (compound M4, calibration review)."
+    key_observations: [status.yaml counters, counters.py health, compound.md Calibration]
+    severity_trend: degrading
+    count_raw_entries: 1
+  - axis: profile_calibration
+    sprint: 3
+    summarized: true
+    timestamp: "2026-12-11T13:42:58Z"
+    summary_text: "skip — no drift. The explicit preference to be taught rather than ticketed is aligned with concrete-first and two active learning goals. The two counter-based hypotheses sprint 2 left open remain unresolved at sprint 3 close because the counter was not written again; no /gse:hug --update is proposed, and none should be on this evidence."
+    key_observations: [profile.yaml, compound.md Axe 3]
+    severity_trend: stable
+    count_raw_entries: 1
+  - axis: sustainability
+    sprint: 3
+    summarized: true
+    timestamp: "2026-12-11T13:42:58Z"
+    summary_text: "skip — no cadence anomaly at the opening, and sprint 3 carried no stated deadline. A deadline materialised inside the day anyway (delivery, two red CI runs, a hotfix) and was absorbed by withdrawing the unproven guard rather than extending the day: no fourth advisory was needed, and the cost was declared in release.md instead."
+    key_observations: [release.md §Known Issues, TASK-017, compound.md M2]
+    severity_trend: improving
+    count_raw_entries: 1
 last_activity: "/gse:fix"                # corrected 2026-12-11: plan.yaml says fix closed and active=deliver (this said deliver, which has not run)
 last_activity_timestamp: "2026-12-11T14:30:00Z"   # recorded at FIX closure; git's last commit is 13:33:10+0100 = 12:33:10Z — the whole sprint's closure timestamps run ahead of git (DEC-016)
 

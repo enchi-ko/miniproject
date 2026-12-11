@@ -2,6 +2,7 @@
 gse:
   type: release
   sprint: 3
+  status: done
   version: 0.3.0
   tag: v0.3.0
   commit: 754a425
@@ -84,3 +85,15 @@ Goal: *"Make the stored list survive its own next feature, and make the evidence
 Two tasks planned, two delivered, 3/3 points, no remediation reserve (recorded as a decision).
 Deadlines (TASK-012) were deliberately deferred because a required `deadline` field without a schema
 version would have emptied every stored list — that trap is now removed.
+
+## Post-release (v0.3.1)
+
+Three commits landed after the v0.3.0 tag, all of them CI delivery work, and none was recorded until
+COMPOUND's recomputation caught it:
+
+- `1b261d2` — built-output specs resolve `dist/` from `GITHUB_WORKSPACE` rather than `process.cwd()`.
+- `5aed9c0` — the skip decision trusts the runner's own artefact check.
+- `1d48bf5` — the "fail if any test skipped" guard withdrawn; TASK-017 carries the diagnosis.
+
+Tag **v0.3.1** points at `b1605b1` (this note's commit), not at the v0.3.0 merge `754a425`.
+CI is green on v0.3.1; the Pages deploy that followed is green.
