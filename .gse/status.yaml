@@ -561,6 +561,71 @@ workflow_observations:
     key_observations: ["learning_preambles", "RVW-178", "sprint-2 compound Axe 3"]
     severity_trend: stable
     count_raw_entries: 2
+  - axis: pedagogy
+    moment: "/gse:go between sprints (sprint-3 opening)"
+    observation: "propose - trace edges as executable claims (RVW-178 speciment; declined not-now in sprint 1, re-offerable; 3 of 3 slots fresh). Maps onto the finding-to-TASK ownership table PLAN is about to write."
+    evidence: "learning_preambles; LRN-002 covers the count/timestamp half, this is the edge-resolution half"
+    severity: none
+    timestamp: "2026-12-11T11:20:00Z"
+    sprint: 3
+    summarized: false
+  - axis: sprint_velocity
+    moment: "/gse:go between sprints (sprint-3 planning)"
+    observation: "advise (high, 3rd and final emission) - sprint 3 is over budget on paper before it opens: ~5 real pool points (storage ~2 + TASK-012 3) against a 3-point ceiling. Recommended: put the budget shape through a Gate at the head of PLAN and record it as a DEC with its excluded alternative; write plan.budget.review_driven at REVIEW closure."
+    evidence: "both sprints closed 100%; 42 findings at 0 pts; pool 5 real points after RVW-166"
+    severity: high
+    timestamp: "2026-12-11T11:20:00Z"
+    sprint: 3
+    summarized: false
+    adoption_note: "if declined, becomes a DEC per compound T1, not a fourth advisory"
+  - axis: quality_trends
+    moment: "/gse:go between sprints (sprint-3 planning)"
+    observation: "advise (high) - the storage family is a shipped data-loss path in v0.2.0 with no owner: RVW-183 truncation-then-overwrite, RVW-153 no schema version (blocks TASK-012), RVW-154 cross-tab, RVW-150 seed, RVW-169 unreadable payload, plus RVW-170 bidi. Recommended: one ~2 pt storage contract TASK whose AC is RVW-153 + RVW-183, absorbing the rest; build-before-test ahead of it; close TASK-010/011 as satisfied."
+    evidence: "review.md 42 open; sprint-03/reqs.md blocking_note on RVW-153"
+    severity: high
+    timestamp: "2026-12-11T11:20:00Z"
+    sprint: 3
+    summarized: false
+  - axis: workflow_health
+    moment: "/gse:go between sprints (sprint-3 planning)"
+    observation: "advise (medium) - OQ-006 is scope-shaping and resolves_in REQS, but TASK-012 already sits first at 3 pts with DRAFT criteria. Recommended order: PLAN budget -> REQS OQ-006 Gate -> storage contract -> TASK-012, with in-app-only as the default that preserves DEC-003/DEC-004."
+    evidence: "OQ-006 in sprint-03/reqs.md; channel 3 needs a push service"
+    severity: medium
+    timestamp: "2026-12-11T11:20:00Z"
+    sprint: 3
+    summarized: false
+  - axis: process_deviation
+    moment: "/gse:go between sprints"
+    observation: "skip - capped (max_advice_per_check=3), not silent: counters.py stale again, 5 transitions, second firing of the backstop. The counter is written when remembered, so engagement_pattern goes blind about a sprint after each repair - the T2 class. Carry to sprint-3 first closure or gate_sequence_end."
+    evidence: "counters.py health stale:true, last_write 2026-12-11T10:01:17Z"
+    severity: none
+    timestamp: "2026-12-11T11:20:00Z"
+    sprint: 3
+    summarized: false
+  - axis: engagement_pattern
+    moment: "/gse:go between sprints"
+    observation: "skip - consecutive_acceptances 1 against threshold 5; counter was inert for most of the period it would measure, so no streak warning is warranted."
+    evidence: "counters; 0 Discuss selections across ~19 Gates"
+    severity: none
+    timestamp: "2026-12-11T11:20:00Z"
+    sprint: 3
+    summarized: false
+  - axis: profile_calibration
+    moment: "/gse:go between sprints"
+    observation: "skip - no drift. The explicit request to be taught rather than ticketed is aligned with concrete-first + two active learning goals, not a mismatch."
+    evidence: "profile.yaml; integrate Axe 2 route recorded as teaching"
+    severity: none
+    timestamp: "2026-12-11T11:20:00Z"
+    sprint: 3
+    summarized: false
+  - axis: sustainability
+    moment: "/gse:go between sprints"
+    observation: "skip - no cadence anomaly; sprint 3 carries no stated deadline, so there is nothing to price against yet."
+    evidence: "two sprints at 3 pts; freeze advisories already adopted twice"
+    severity: none
+    timestamp: "2026-12-11T11:20:00Z"
+    sprint: 3
+    summarized: false
 
 last_activity: "/gse:deliver"            # e.g., /gse:produce
 last_activity_timestamp: "2026-12-11T11:35:00Z"
@@ -631,7 +696,7 @@ activity_history:
     notes: "Axe 1: 5 review custom_checks routed into config.yaml. Axe 2: no tickets (user decision, teaching instead); stale sprint-1 draft deleted so it cannot re-propose. Axe 3: 3 evidence-backed competencies + LRN-002 as a learning goal. Debt routing deferred to sprint-3 PLAN because TASK creation is a frozen-sprint write"
 
 # Stale sprint detection (complexity/session-based, not calendar-based)
-sessions_without_progress: 0           # incremented each /gse:go or /gse:resume with no TASK status change — reset 2026-12-11 (TASK-004/005 moved planned→review)
+sessions_without_progress: 0           # reset 2026-12-11: TASK-004/005/007 left the backlog (delivered + archived)
 task_status_snapshot: {TASK-004: review, TASK-005: review, TASK-006: deferred, TASK-007: planned, TASK-008: open, TASK-009: open, TASK-010: open, TASK-011: open}  # map TASK-id → status at the end of the last /gse:go or /gse:resume — comparison source for sessions_without_progress
 
 # Review findings counter (used by hooks)
@@ -1110,7 +1175,7 @@ activity_history:
     notes: "3 axes + consolidation + archival. 17 observations -> 6 themes (6 HIGH). Sprint-3 seeded (reqs/design/test-strategy, 6 REQs carried, OQ-006 pending). Traceability: no findings, REQ id guard OK. 3 delivered TASKs archived. Sub-agent flagged 6 contradictions in the sprint's own records - 2 were mine and are corrected here"
 
 # Stale sprint detection (complexity/session-based, not calendar-based)
-sessions_without_progress: 0           # incremented each /gse:go or /gse:resume with no TASK status change — reset 2026-12-11 (TASK-004/005 moved planned→review)
+sessions_without_progress: 0           # reset 2026-12-11: TASK-004/005/007 left the backlog (delivered + archived)
 task_status_snapshot: {TASK-004: review, TASK-005: review, TASK-006: deferred, TASK-007: planned, TASK-008: open, TASK-009: open, TASK-010: open, TASK-011: open}  # map TASK-id → status at the end of the last /gse:go or /gse:resume — comparison source for sessions_without_progress
 
 # Review findings counter (used by hooks)
