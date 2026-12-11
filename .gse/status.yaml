@@ -7,8 +7,8 @@ current_sprint: 2                      # promoted by /gse:plan --strategic (PLN-
 current_phase: LC02                    # corrected at pause: sprint promotion had left LC03 from sprint 1; LC02 from the REQS closure
 
 # Session pause state (set by /gse:pause, cleared by /gse:resume)
-session_paused: true                  # true between /gse:pause and /gse:resume
-pause_checkpoint: "checkpoint-2026-12-10-1557.yaml"                   # filename of the active checkpoint (e.g., checkpoint-2026-04-21-1430.yaml)
+session_paused: false                 # cleared by /gse:resume 2026-12-11 (checkpoint-2026-12-10-1557.yaml loaded)
+pause_checkpoint: ""                  # filename of the active checkpoint (e.g., checkpoint-2026-04-21-1430.yaml)
 # plan_status removed in v0.20.1 — use .gse/plan.yaml `status` field instead
 # (active | completed | abandoned). Fallback file-existence check for pre-v0.20 projects.
 
@@ -321,8 +321,8 @@ activity_history:
     notes: "TASK-005 persistence produced ATDD: red 91af5c3, harness corrections 68a950b/17dcf2b/fb2e81d, green 62e167e (touches no test). Re-verified 105/105, lines 96.8%. Branch gse/sprint-02/feat/persistence NOT yet merged into integration"
 
 # Stale sprint detection (complexity/session-based, not calendar-based)
-sessions_without_progress: 1           # incremented each /gse:go or /gse:resume with no TASK status change
-task_status_snapshot: {TASK-004: planned, TASK-005: planned, TASK-006: deferred, TASK-007: planned, TASK-008: open, TASK-009: open, TASK-010: open, TASK-011: open}  # map TASK-id → status at the end of the last /gse:go or /gse:resume — comparison source for sessions_without_progress
+sessions_without_progress: 0           # incremented each /gse:go or /gse:resume with no TASK status change — reset 2026-12-11 (TASK-004/005 moved planned→review)
+task_status_snapshot: {TASK-004: review, TASK-005: review, TASK-006: deferred, TASK-007: planned, TASK-008: open, TASK-009: open, TASK-010: open, TASK-011: open}  # map TASK-id → status at the end of the last /gse:go or /gse:resume — comparison source for sessions_without_progress
 
 # Review findings counter (used by hooks)
 review_findings_open: 2
