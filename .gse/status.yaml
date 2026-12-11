@@ -1073,6 +1073,10 @@ activity_history:
     completed_at: "2026-12-11T11:50:00Z"
     sprint: 3
     notes: "PLN-003 active: TASK-014 (2) + TASK-009 (1), remediation 0 recorded. Option A over deadlines because a required deadline field without a payload schema version empties stored lists (RVW-153). TASK-010/011 closed (RVW-166); preview skipped (no UI change)"
+  - activity: /gse:reqs
+    completed_at: "2026-12-11T12:25:00Z"
+    sprint: 3
+    notes: "7 REQs approved; 4 HIGH + 6 MEDIUM analyst findings resolved in place. OQ-006 closed as DEC-014 (notification while open). REQ-102 added as the data-integrity NFR"
 # Stale sprint detection (complexity/session-based, not calendar-based)
 sessions_without_progress: 0           # reset 2026-12-11: TASK-004/005/007 left the backlog (delivered + archived)
 task_status_snapshot: {TASK-004: review, TASK-005: review, TASK-006: deferred, TASK-007: planned, TASK-008: open, TASK-009: open, TASK-010: open, TASK-011: open}  # map TASK-id → status at the end of the last /gse:go or /gse:resume — comparison source for sessions_without_progress
