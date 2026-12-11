@@ -19,7 +19,7 @@ items:
       implements: []
       derives_from: [INT-001]
     acceptance_criteria: 'Clicking "Acme" while Pending moves it to Applied and updates the chips to Pending 1, Applied 2. Offer is the last advanceable status (pending OQ-002). Visible label is "Pending to Applied" (a substring of the accessible name); the control is a bordered button in theme.text with pointer cursor, hover and a visible focus ring, while the chips stay inert pills; at Interview->Offer focus moves to the row via li tabIndex=-1; success is announced in the existing role=status region (preview RVW-120/121/124/126).'
-    status: review
+    status: fixing
     requires_review: true
     delivered_at: null
     completed_at: null
@@ -53,7 +53,7 @@ items:
       implements: []
       derives_from: [INT-001, DEC-004]
     acceptance_criteria: 'Add 2 applications, reload the page — both are still present with their statuses. Banner sits between the chips and the list and mounts only when a save fails, using two fixed strings that name the cause, the consequence and that earlier data is intact; empty-state copy is neutral ("No applications to show") so a discarded payload is not asserted as first-run; ?reset uses removeItem only and strips the parameter (preview RVW-122/123/125).'
-    status: review
+    status: fixing
     requires_review: true
     delivered_at: null
     completed_at: null
@@ -121,7 +121,7 @@ items:
       implements: []
       derives_from: [INT-001, DEC-003]
     acceptance_criteria: 'The app is reachable at its GitHub Pages URL; adding an application there, reloading, and seeing it survive works in a normal browser. the served HTML carries the CSP meta and the browser console shows no CSP violation across load, add, advance and reload (DEC-010 enforcement is verified here, not by an automated test — RVW-137).'
-    status: review
+    status: fixing
     requires_review: true
     delivered_at: null
     completed_at: null
