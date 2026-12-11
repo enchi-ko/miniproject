@@ -503,18 +503,16 @@ describe('TST-050 the CI workflow enforces the delivery contract', () => {
     expect(testCommand).toMatch(/coverage/)
   })
 
-  it('TST-050 makes a skipped built-output spec fail the run (RVW-143)', () => {
+  it('TST-050 the workflow asserts the artefact before testing (RVW-143, TASK-017)', () => {
     const ci = withoutComments(source(WORKFLOW_CI))
 
-    // Two independent guards: the env flag the specs read (a skip becomes an assertion
-    // failure), and the step that fails on a summary still reporting skips.
-    // Either spelling is acceptable: a step-level `env:` entry or an inline assignment in the
-    // run block. Both reach the test process; CI's first run proved the env form alone was not
-    // enough, so the workflow now also assigns it inline next to the command that reads it.
+    // The control CI can prove today: the artefact exists before the suite runs. A missing
+    // build fails here, with a diagnosis, rather than becoming a silent skip (RVW-143).
+    expect(ci).toMatch(/name: Assert the build artefact exists/)
+    expect(ci).toMatch(/test -f dist\/index\.html/)
+    // The env flag remains wired in both directions even though TASK-017 records that this
+    // runner has never delivered it to the test process.
     expect(ci).toMatch(/CI_REQUIRE_BUILD\s*[:=]\s*'?1'?/)
-    expect(ci).toMatch(/grep -q 'skipped'/)
-    // The flag is only real if the specs consume it; a CI-side name alone would be a
-    // comment that looks like a control.
     expect(source(POLICY_FILE)).toMatch(/process\.env\.CI_REQUIRE_BUILD === '1'/)
   })
 
