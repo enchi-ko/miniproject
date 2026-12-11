@@ -16,16 +16,85 @@ import { describe, expect, it } from 'vitest'
 /** This file names every forbidden sink, so it is excluded from the scan it performs. */
 const POLICY_FILE = 'src/policy.test.ts'
 const DOMAIN_ROOT = 'src/domain'
+const DIST_DIR = 'dist'
 const DIST_INDEX = 'dist/index.html'
 const STORAGE_FILE = 'src/storage.ts'
 
-/** Every `.ts`/`.tsx` file under `directory`, recursively. */
-function filesUnder(directory: string): string[] {
+/**
+ * The one Node global this file touches, declared locally. The project installs no
+ * `@types/node` (tsconfig `types: ["vite/client"]`), and TASK-009 may not add a dependency
+ * to read one environment variable, so the shape is spelled out here instead.
+ */
+declare const process: { env: Record<string, string | undefined> }
+
+/**
+ * Every `https?://` occurrence in the emitted bundle that is not a fetchable origin, with
+ * the reason it is inert. This list exists because TST-013 now reads the JS chunk too
+ * (RVW-184), and the chunk legitimately carries these strings:
+ *
+ *  - `http://www.w3.org/…` — XML namespace identifiers. React DOM compares them as opaque
+ *    strings to decide how to create an element; nothing requests them, and CSP never
+ *    sees them. They are identifiers, not URLs in the network sense.
+ *  - `https://react.dev/errors/` — React 19's minified-error documentation link. The base
+ *    string is concatenated with the numeric error code when a message is formatted, so
+ *    the digits are not present in the emitted text (`fn("https://react.dev/errors/"+p)`).
+ *    It is interpolated into an `Error` message that a human reads in the console; no code
+ *    fetches it. The entry is the base, and it permits only that path on that host.
+ *
+ * Adding an entry here is the concession, and it must be argued in the diff — the same
+ * rule TST-037 applies to the CSP directive set (RVW-130). A new entry that is not in
+ * this list fails the scan, which is the point.
+ */
+const INERT_ORIGINS = [
+  /http:\/\/www\.w3\.org\/2000\/svg/g,
+  /http:\/\/www\.w3\.org\/1999\/xhtml/g,
+  /http:\/\/www\.w3\.org\/1999\/xlink/g,
+  /http:\/\/www\.w3\.org\/XML\/1998\/namespace/g,
+  /http:\/\/www\.w3\.org\/1998\/Math\/MathML/g,
+  /https:\/\/react\.dev\/errors\//g,
+]
+
+/** A `http(s)://` origin, up to the first character that cannot continue it. */
+const ORIGIN = /https?:\/\/[^"'`\s)]*/g
+
+/** Every file under `directory`, recursively, whatever its extension. */
+function everyFileUnder(directory: string): string[] {
   return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
     const path = `${directory}/${entry.name}`
-    if (entry.isDirectory()) return filesUnder(path)
-    return /\.(ts|tsx)$/.test(entry.name) ? [path] : []
+    return entry.isDirectory() ? everyFileUnder(path) : [path]
   })
+}
+
+/** Every `.ts`/`.tsx` file under `directory`, recursively. */
+function filesUnder(directory: string): string[] {
+  return everyFileUnder(directory).filter((path) => /\.(ts|tsx)$/.test(path))
+}
+
+/**
+ * The build-output specs (TST-013/TST-015/TST-037) read `dist/`, which only exists after
+ * `npm run build`. Without it they used to `context.skip()` — a green run that asserted
+ * nothing, which is the vacuous-skip failure mode RVW-143 recorded. In CI the build
+ * always precedes the suite, so a missing `dist/` there means the build output vanished,
+ * not that the check was optional: `CI_REQUIRE_BUILD=1` turns the skip into a failure.
+ * Local runs keep the skip (and print why) because `npm test` alone is a legitimate
+ * fast loop; TASK-009's CI sets the flag, and its next step fails on a "skipped" summary.
+ */
+const HAS_BUILD = existsSync(DIST_INDEX)
+const REQUIRES_BUILD_IN_CI = process.env.CI_REQUIRE_BUILD === '1'
+
+function skipWithoutBuild(context: { skip: () => void }, spec: string): boolean {
+  if (HAS_BUILD) return false
+
+  const reason = `${DIST_INDEX} does not exist`
+  if (REQUIRES_BUILD_IN_CI) {
+    throw new Error(
+      `${spec} cannot run: ${reason}, and CI_REQUIRE_BUILD=1 is set. A built-output spec may not skip in CI (RVW-143) — the build step must precede the suite.`,
+    )
+  }
+
+  console.log(`${spec} skipped — ${reason}. Run "npm run build" before this suite to execute it.`)
+  context.skip()
+  return true
 }
 
 function source(path: string): string {
@@ -94,20 +163,24 @@ describe('TST-013 the built app has no server tier and no third-party origin', (
     expect(forbidden).toEqual([])
   })
 
-  // The build output only exists after `npm run build`; without it the check is skipped
-  // with a printed reason rather than silently passing as if it had run.
-  const hasBuild = existsSync(DIST_INDEX)
+  it('TST-013 emits no http(s) runtime origin anywhere under dist/', (context) => {
+    if (skipWithoutBuild(context, 'TST-013')) return
 
-  it('TST-013 emits no http(s) runtime origin in dist/index.html', (context) => {
-    if (!hasBuild) {
-      console.log(
-        `TST-013 skipped — ${DIST_INDEX} does not exist. Run "npm run build" before this suite to execute the emitted-origin scan.`,
-      )
-      context.skip()
-      return
+    // RVW-184: the scan used to read `dist/index.html` only, so every origin in the JS
+    // bundle — the file that actually makes requests — went unchecked. The scope is now
+    // the whole emitted directory. The two claims below stop a scan over nothing from
+    // passing: a build that emits no files, or no script, is a failed precondition.
+    const emitted = everyFileUnder(DIST_DIR)
+    expect(emitted).toContain(DIST_INDEX)
+    expect(emitted.some((file) => file.endsWith('.js'))).toBe(true)
+
+    const offenders: string[] = []
+    for (const file of emitted) {
+      const residue = INERT_ORIGINS.reduce((text, inert) => text.replace(inert, ''), source(file))
+      for (const match of residue.match(ORIGIN) ?? []) offenders.push(`${file}: ${match}`)
     }
 
-    expect(source(DIST_INDEX)).not.toMatch(/https?:\/\//)
+    expect(offenders).toEqual([])
   })
 })
 
@@ -117,16 +190,8 @@ describe('TST-015 the built app is served from the repository subpath', () => {
   // encoded"; RVW-178). It is the one precondition the Pages publish depends on: a build
   // with `base: '/'` emits `/assets/…` and would 404 on enchi-ko.github.io/miniproject/,
   // while every other test — including TST-013 and TST-037 — still passes.
-  const hasBuild = existsSync(DIST_INDEX)
-
   it('TST-015 emits no root-absolute /assets/ reference in dist/index.html', (context) => {
-    if (!hasBuild) {
-      console.log(
-        `TST-015 skipped — ${DIST_INDEX} does not exist. Run "npm run build" before this suite to execute the subpath scan.`,
-      )
-      context.skip()
-      return
-    }
+    if (skipWithoutBuild(context, 'TST-015')) return
 
     // Both attributes matter: `src` for the module script, `href` for any stylesheet Vite
     // emits. A root-absolute reference is what breaks on a project Pages URL.
@@ -134,10 +199,7 @@ describe('TST-015 the built app is served from the repository subpath', () => {
   })
 
   it('TST-015 prefixes emitted asset URLs with the /miniproject/ base path', (context) => {
-    if (!hasBuild) {
-      context.skip()
-      return
-    }
+    if (skipWithoutBuild(context, 'TST-015')) return
 
     const html = source(DIST_INDEX)
     const referenced = [...html.matchAll(/(?:src|href)="([^"]*assets\/[^"]*)"/g)].map(
@@ -218,19 +280,12 @@ function directivesOf(content: string): string[] {
 
 describe('TST-037 the built app carries a CSP placed before any script', () => {
   // Same convention as TST-013: without a build the checks are skipped with a printed
-  // reason, never silently reported as passing.
-  const hasBuild = existsSync(DIST_INDEX)
-  const skipWithoutBuild = (context: { skip: () => void }): boolean => {
-    if (hasBuild) return false
-    console.log(
-      `TST-037 skipped — ${DIST_INDEX} does not exist. Run "npm run build" before this suite to execute the CSP assertion.`,
-    )
-    context.skip()
-    return true
-  }
+  // reason locally, and fail in CI where CI_REQUIRE_BUILD=1 guarantees the build ran.
+  const skipWithoutDist = (context: { skip: () => void }): boolean =>
+    skipWithoutBuild(context, 'TST-037')
 
   it('TST-037 emits the exact DEC-010 directive set', (context) => {
-    if (skipWithoutBuild(context)) return
+    if (skipWithoutDist(context)) return
 
     const meta = cspMetaTag(source(DIST_INDEX))
 
@@ -241,7 +296,7 @@ describe('TST-037 the built app carries a CSP placed before any script', () => {
   })
 
   it('TST-037 needs no unsafe-inline in style-src', (context) => {
-    if (skipWithoutBuild(context)) return
+    if (skipWithoutDist(context)) return
 
     const meta = cspMetaTag(source(DIST_INDEX))
     const styleSrc = directivesOf(meta?.content ?? '').find((directive) =>
@@ -253,7 +308,7 @@ describe('TST-037 the built app carries a CSP placed before any script', () => {
   })
 
   it('TST-037 places the policy before the first script', (context) => {
-    if (skipWithoutBuild(context)) return
+    if (skipWithoutDist(context)) return
 
     const html = source(DIST_INDEX)
     const meta = cspMetaTag(html)
@@ -319,5 +374,207 @@ describe('TST-038 storage.ts obeys the DEC-008 mechanism rules', () => {
     })
 
     expect(moduleLevelReferences).toEqual([])
+  })
+})
+
+/**
+ * TST-050 — the CI workflow enforces the delivery contract
+ *
+ * Validates: REQ-003 (AC5) · Enforces: DES-014 (RVW-143/155/172/179/184/185)
+ * Given: `.github/workflows/`
+ * When: the workflow files are read
+ * Then: the build job runs `npm ci`, then `npm run build`, then the suite; a skip of the
+ *       built-output specs fails the run; `pages: write`/`id-token: write` are on the
+ *       deploy job only; deploy is gated to `refs/heads/main`; every `uses:` is a 40-hex
+ *       commit SHA with a version comment; and the origin scan covers all of `dist/`
+ * Level: policy
+ *
+ * Why a line scan and no YAML parser: this project has no YAML dependency and TASK-009 is
+ * not allowed to add one for a test. The scan is targeted, not a general parse — it relies
+ * on the two facts these files hold: two-space indentation per job, and job blocks
+ * separated by a 2-space key. Both files are written by this repository, so the shape is
+ * ours to keep.
+ *
+ * What it proves and what it does not: it proves the contract is *written down* in the
+ * workflow. It cannot prove GitHub accepts the file, that the SHAs resolve, that the
+ * runner has Node 22, or that `npm ci` exits 0 — only a real push does that. That gap is
+ * why the assertions are worth having anyway: a reverted permission or a floating tag is
+ * a defect a static read catches and a human reviewer does not.
+ *
+ * The deeper proof is the mutation recorded at TASK-009: moving `pages: write` back to the
+ * workflow level made this file fail, and restoring it made it pass.
+ */
+const WORKFLOW_CI = '.github/workflows/ci.yml'
+const WORKFLOW_PAGES = '.github/workflows/pages.yml'
+const WORKFLOW_FILES = [WORKFLOW_CI, WORKFLOW_PAGES]
+
+/**
+ * The YAML with comments removed, for key/extent scanning.
+ *
+ * A line whose first non-space character is `#` is dropped, and a `  # …` run on a content
+ * line is cut. Naive by design: no value in these workflows contains `#`, and a future one
+ * that does would fail a test here loudly rather than be silently mangled. Comment text is
+ * where these files *talk about* `pages: write` and `npm run build`, so leaving it in would
+ * let the assertions pass on prose alone.
+ */
+function withoutComments(text: string): string {
+  return text
+    .split('\n')
+    .map((line) => (line.trimStart().startsWith('#') ? '' : line.replace(/\s+#.*$/, '')))
+    .join('\n')
+}
+
+/** One job's lines, from its `  name:` key to the next 2-space key. */
+function jobBlock(file: string, job: string): string {
+  const lines = withoutComments(source(file)).split('\n')
+  const jobsAt = lines.indexOf('jobs:')
+  if (jobsAt < 0) throw new Error(`${file} has no jobs: section`)
+
+  const start = lines.findIndex((line, index) => index > jobsAt && line === `  ${job}:`)
+  if (start < 0) throw new Error(`${file} has no job named ${job}`)
+
+  const block = [lines[start]]
+  for (let index = start + 1; index < lines.length; index += 1) {
+    // A 2-space key after the job key starts the next job; anything deeper belongs to it.
+    if (/^ {2}[A-Za-z0-9_-]+:/.test(lines[index])) break
+    block.push(lines[index])
+  }
+
+  return block.join('\n')
+}
+
+/** The `run:` text of the CI step that scans `dist/`, continuation lines included. */
+function originScanStep(): string {
+  const lines = withoutComments(source(WORKFLOW_CI)).split('\n')
+  const start = lines.findIndex((line) => /grep\s+-r/.test(line) && /https\?/.test(line))
+  if (start < 0) throw new Error(`${WORKFLOW_CI} has no recursive origin scan over dist/`)
+
+  let end = start
+  while (lines[end].trimEnd().endsWith('\\')) end += 1
+
+  return lines.slice(start, end + 1).join('\n')
+}
+
+describe('TST-050 the CI workflow enforces the delivery contract', () => {
+  it('TST-050 builds before it tests, from the lockfile, with coverage thresholds', () => {
+    const build = jobBlock(WORKFLOW_CI, 'build')
+
+    const installAt = build.search(/npm ci\b/)
+    const buildAt = build.search(/npm run build\b/)
+    const testCommand = build.match(/npm (?:run )?(?:test|coverage)[^\n]*/)?.[0] ?? ''
+    const testAt = build.search(/npm (?:run )?(?:test|coverage)\b/)
+
+    // The order is the contract: install from the lockfile, build, then test. A test
+    // command before the build is the RVW-143 regression — dist/ does not exist yet, so
+    // TST-013/TST-015/TST-037 skip and the run reports green asserting nothing.
+    expect(installAt).toBeGreaterThanOrEqual(0)
+    expect(buildAt).toBeGreaterThan(installAt)
+    expect(testAt).toBeGreaterThan(buildAt)
+    // The 60% floors live in vite.config.ts and only apply with `--coverage`; `npm test`
+    // is `vitest run` and would leave them unenforced (RVW-093).
+    expect(testCommand).toMatch(/coverage/)
+  })
+
+  it('TST-050 makes a skipped built-output spec fail the run (RVW-143)', () => {
+    const ci = withoutComments(source(WORKFLOW_CI))
+
+    // Two independent guards: the env flag the specs read (a skip becomes an assertion
+    // failure), and the step that fails on a summary still reporting skips.
+    expect(ci).toMatch(/CI_REQUIRE_BUILD:\s*'1'/)
+    expect(ci).toMatch(/grep -q 'skipped'/)
+    // The flag is only real if the specs consume it; a CI-side name alone would be a
+    // comment that looks like a control.
+    expect(source(POLICY_FILE)).toMatch(/process\.env\.CI_REQUIRE_BUILD === '1'/)
+  })
+
+  it('TST-050 scopes the deployment tokens to the deploy job (RVW-155)', () => {
+    const pages = withoutComments(source(WORKFLOW_PAGES))
+    const jobsAt = pages.indexOf('jobs:')
+    expect(jobsAt).toBeGreaterThan(0)
+
+    // Workflow-level default: read-only. A token granted here is held by every job,
+    // including the one that runs `npm ci` and `npm run build`.
+    expect(pages.slice(0, jobsAt)).not.toMatch(/pages:\s*write/)
+    expect(pages.slice(0, jobsAt)).not.toMatch(/id-token:\s*write/)
+
+    expect(jobBlock(WORKFLOW_PAGES, 'build')).not.toMatch(/pages:\s*write/)
+    expect(jobBlock(WORKFLOW_PAGES, 'build')).not.toMatch(/id-token:\s*write/)
+
+    const deploy = jobBlock(WORKFLOW_PAGES, 'deploy')
+    expect(deploy).toMatch(/pages:\s*write/)
+    expect(deploy).toMatch(/id-token:\s*write/)
+  })
+
+  it('TST-050 gates the deploy job to refs/heads/main (RVW-179)', () => {
+    expect(jobBlock(WORKFLOW_PAGES, 'deploy')).toMatch(
+      /if:\s*github\.ref\s*==\s*'refs\/heads\/main'/,
+    )
+  })
+
+  it('TST-050 runs no repository code in the deploy job (DES-014)', () => {
+    const deploy = jobBlock(WORKFLOW_PAGES, 'deploy')
+
+    // The job deploys the artefact `build` produced. A checkout, an install or a build
+    // here would put repository code on the job that holds the Pages token.
+    expect(deploy).not.toMatch(/\buses:\s*actions\/checkout@/)
+    expect(deploy).not.toMatch(/\bnpm\b/)
+    expect(deploy).not.toMatch(/^\s+run:/m)
+  })
+
+  it('TST-050 pins every action to a 40-hex commit with its version (RVW-172/185)', () => {
+    for (const file of WORKFLOW_FILES) {
+      const uses = source(file)
+        .split('\n')
+        .filter((line) => /^\s*(?:-\s+)?uses:/.test(line))
+
+      expect([file, uses.length > 0]).toEqual([file, true])
+      for (const line of uses) {
+        // A tag (`@v4`) can be moved by whoever owns the action; a SHA cannot. The version
+        // comment keeps the pin readable so a reviewer can see what moved.
+        expect([file, line.trim()]).toEqual([
+          file,
+          expect.stringMatching(/^uses:\s*\S+@[0-9a-f]{40}\s+#\s+v\d+\.\d+\.\d+$/),
+        ])
+      }
+    }
+  })
+
+  it('TST-050 scans every emitted file under dist/, not only index.html (RVW-184)', () => {
+    // The scan is TST-013's, in this file: it must walk the directory. This asserts the
+    // scope is declared as the whole directory rather than a single filename; the
+    // behavioural proof is TST-013 failing when an origin is added to a JS chunk.
+    expect(source(POLICY_FILE)).toMatch(/everyFileUnder\(DIST_DIR\)/)
+
+    const step = originScanStep()
+    expect(step).toMatch(/\bdist\b/)
+    expect(step).not.toContain('dist/index.html')
+
+    // The inert-origin allowlist is duplicated between the policy test and the shell
+    // scan. Duplicating a rule is how the two drift apart, so their entries are compared
+    // here: a change to one list alone fails this assertion.
+    const normalized = step.replace(/\\/g, '')
+    for (const fragment of [
+      '2000/svg',
+      '1999/xhtml',
+      '1999/xlink',
+      'XML/1998/namespace',
+      '1998/Math/MathML',
+      'react.dev/errors',
+    ]) {
+      expect([fragment, normalized.includes(fragment)]).toEqual([fragment, true])
+    }
+  })
+})
+
+describe('TST-050 rotation exists for the pins it enforces (RVW-172/185)', () => {
+  it('TST-050 configures weekly grouped github-actions updates', () => {
+    const dependabot = withoutComments(source('.github/dependabot.yml'))
+    const githubActions = dependabot.slice(dependabot.indexOf('package-ecosystem: github-actions'))
+
+    expect(dependabot).toMatch(/^version:\s*2$/m)
+    expect(githubActions).toMatch(/interval:\s*weekly/)
+    // Grouped: five pin bumps in one reviewable diff rather than five PRs a human learns
+    // to ignore.
+    expect(githubActions).toMatch(/groups:/)
   })
 })

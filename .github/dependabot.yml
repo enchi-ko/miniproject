@@ -1,0 +1,21 @@
+# Rotation for the immutable action pins (TASK-009, DES-014 / RVW-172/185).
+#
+# SHA pinning stops a moving tag from swapping code under an unattended deploy, but a pin
+# nobody moves is a pin that rots — and reintroduces RVW-172 in slow motion. Dependabot
+# opens one grouped weekly pull request that moves the pins and the version comments
+# together, so the change arrives as a reviewable diff rather than as a remembered chore.
+#
+# `github-actions` only: npm dependencies are already lockfile-pinned and audited
+# separately (`npm audit` in the session, `npm ci` in CI). A grouped update keeps five
+# action bumps in one PR, which is what a human will actually review; five separate PRs
+# is how this mechanism quietly stops being read.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      github-actions:
+        patterns:
+          - '*'
