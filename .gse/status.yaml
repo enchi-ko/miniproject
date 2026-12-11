@@ -4,7 +4,7 @@
 
 gse_version: "0.93.7"                        # filled by /gse:hug from VERSION registry at project init
 current_sprint: 2                      # promoted by /gse:plan --strategic (PLN-002) on 2026-12-10
-current_phase: LC02                    # corrected at pause: sprint promotion had left LC03 from sprint 1; LC02 from the REQS closure
+current_phase: LC03                    # sprint 2 delivered as v0.2.0 (plan completed + deliver closed)
 
 # Session pause state (set by /gse:pause, cleared by /gse:resume)
 session_paused: false                 # cleared by /gse:resume 2026-12-11 (checkpoint-2026-12-10-1557.yaml loaded)
@@ -340,6 +340,72 @@ workflow_observations:
     evidence: "learning_preambles: 2 entries, 3 per sprint cap"
     severity: none
     timestamp: "2026-12-11T09:45:00Z"
+    sprint: 2
+    summarized: false
+
+  - axis: sustainability
+    moment: "activity_closure:/gse:fix"
+    observation: "advise (high) - the last acceptance fact is what DELIVER triggers and it had no owner; recommended the URL check as DELIVER's final step, a 15:00 switch-over, and an owner for RVW-147."
+    evidence: "TCP-002 PROVEN vs OWED; RVW-147 open; plan.pending empty"
+    severity: high
+    adopted: "yes - TASK-013 created, TCP-002 amended with post-deploy facts, local-build fallback pre-agreed for 15:00"
+    timestamp: "2026-12-11T12:35:00Z"
+    sprint: 2
+    summarized: false
+  - axis: quality_trends
+    moment: "activity_closure:/gse:fix"
+    observation: "advise (medium) - 45 findings for 3 points against sprint 1's 10, both HIGHs in the storage write path with five siblings open (RVW-183/153/154/150/169). Recommended: open sprint 3 with storage.ts as one ~2 pt contract task and build-before-test ahead of it."
+    evidence: "review.md 45 findings; 20 carried"
+    severity: medium
+    timestamp: "2026-12-11T12:35:00Z"
+    sprint: 2
+    summarized: false
+  - axis: sprint_velocity
+    moment: "activity_closure:/gse:fix"
+    observation: "skip - deliberately not repeated: budget-shape advice emitted twice at high severity with no adoption. A third emission inside the sprint is saturation; it stands as the first item at sprint-3 planning."
+    evidence: "two prior emissions, sprint 1 review + TASK-007 closures"
+    severity: none
+    timestamp: "2026-12-11T12:35:00Z"
+    sprint: 2
+    summarized: false
+  - axis: profile_calibration
+    moment: "activity_closure:/gse:fix"
+    observation: "skip - third observation is counter-evidence, not drift: merge-first reordering declined on guardrail grounds, 20 findings carried visibly, mutation evidence demanded before trusting new assertions."
+    evidence: "Gate responses; counters_last_write populated"
+    severity: none
+    timestamp: "2026-12-11T12:35:00Z"
+    sprint: 2
+    summarized: false
+  - axis: engagement_pattern
+    moment: "activity_closure:/gse:fix"
+    observation: "skip - below threshold and finally readable: consecutive_acceptances 1 against 5, pushback_dismissed 0, counter substrate writing."
+    evidence: "counters_last_write 2026-12-11T10:01:17Z"
+    severity: none
+    timestamp: "2026-12-11T12:35:00Z"
+    sprint: 2
+    summarized: false
+  - axis: workflow_health
+    moment: "activity_closure:/gse:fix"
+    observation: "skip - sequence held: 9 of 10 expected plus the one documented dynamic insertion. The 3-of-45 FIX outcome is visible in review statuses and review_findings_open 20, not laundered."
+    evidence: "plan.yaml workflow.completed; review_findings_open 20"
+    severity: none
+    timestamp: "2026-12-11T12:35:00Z"
+    sprint: 2
+    summarized: false
+  - axis: process_deviation
+    moment: "activity_closure:/gse:fix"
+    observation: "skip - one class recurring a second time, below first-class threshold, actionable half emitted under quality_trends: review-driven work leaves with no point value and no owning item. Counter-signal: FIX executed the revert-watch-fail-restore discipline. A third sprint of this shape becomes a DEC."
+    evidence: "sprint-1 12 items at 0 pts; sprint-2 20 findings, pool TASK-008..012 own none"
+    severity: none
+    timestamp: "2026-12-11T12:35:00Z"
+    sprint: 2
+    summarized: false
+  - axis: pedagogy
+    moment: "activity_closure:/gse:fix"
+    observation: "skip - axis fires at activity start. 1 of 3 slots remains; the traceability topic now has a sharper specimen in RVW-178. Carry to sprint 3."
+    evidence: "learning_preambles: 2 entries"
+    severity: none
+    timestamp: "2026-12-11T12:35:00Z"
     sprint: 2
     summarized: false
 
