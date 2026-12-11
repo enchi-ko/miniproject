@@ -1093,6 +1093,14 @@ activity_history:
     completed_at: "2026-12-11T14:00:00Z"
     sprint: 3
     notes: "TASK-009 CI produced: build-before-test with CI_REQUIRE_BUILD=1 (skip becomes failure), per-job permissions, main-only deploy, SHA pins verified by fetch, dependabot, TST-050 + widened origin scan. Re-verified 120/120, lines 96.84%. Four mutations. Contradictions: DES-014 said npm test (thresholds unenforced) -> amended; AC5/DES-014 trace split resolved; origin allowlist recorded as a concession. Budget 3/3"
+  - activity: /gse:review
+    completed_at: "2026-12-11T14:20:00Z"
+    sprint: 3
+    notes: "1 HIGH + 9 MEDIUM + 3 LOW. The HIGH reopened DEC-013 from the advance path. Two perspectives returned empty and were retried"
+  - activity: /gse:fix
+    completed_at: "2026-12-11T14:30:00Z"
+    sprint: 3
+    notes: "7 findings fixed across TASK-014 (190/193/194/195/196) and TASK-009 (191/198). Mutation-proven. 169 + 122 tests green. 4 findings + 4 LOW carried visibly"
 # Stale sprint detection (complexity/session-based, not calendar-based)
 sessions_without_progress: 0           # reset 2026-12-11: TASK-004/005/007 left the backlog (delivered + archived)
 task_status_snapshot: {TASK-004: review, TASK-005: review, TASK-006: deferred, TASK-007: planned, TASK-008: open, TASK-009: open, TASK-010: open, TASK-011: open}  # map TASK-id → status at the end of the last /gse:go or /gse:resume — comparison source for sessions_without_progress

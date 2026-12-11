@@ -45,8 +45,14 @@ workflow:
     - activity: tests
       completed_at: "2026-12-11T13:10:00Z"
       notes: "12 TSTs (040-051): envelope/version, quarantine, notice lifecycle, cross-tab, CI contract, page-load perf. Two carried decisions resolved rather than inherited: no Playwright (jsdom+CDP campaigns suffice, budget 3/3), and REQ-004 AC6's register wording reconciled (RVW-145); hover test gets TST-052 at PRODUCE (RVW-159). Auto-triggers checked and did not fire (12<20 TSTs, no quality_gap, web not security-sensitive, budget<15)"
-  active: review
-  pending: [deliver]
+    - activity: review
+      completed_at: "2026-12-11T14:20:00Z"
+      notes: "6 perspectives + devil's advocate: 1 HIGH, 9 MEDIUM, 3 LOW. Two sub-agents returned empty and were re-dispatched (recorded, not treated as silence). DA argued three HIGHs down to MEDIUM and confirmed one sharper; severities in review.md reflect its verdicts, not the raw reports"
+    - activity: fix
+      completed_at: "2026-12-11T14:30:00Z"
+      notes: "7 of 10 findings fixed: RVW-190 (over-cap write guard, mutation-proven), 191/198 (tee 2>&1 + the guard's throw branch made testable), 193 (copy feedback), 194 (quarantined means this payload), 195a (intent cleared only on success), 196 (truncation counted). Remaining: 192 (mount announcement), 195b (intent on abandon), 197 (TST-047 proxy), 199 (two-tab measurement), 200-203 (LOW)"
+  active: deliver
+  pending: []
   skipped:
     - preview
   # preview is skipped: sprint 3 changes no visible UI (storage contract + CI)
