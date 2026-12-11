@@ -32,7 +32,7 @@ health:
 # Incremented: Gate decision accepted without modification, single-word confirmation of artefact
 # Reset to 0: user selects Discuss, asks why, modifies proposal, rejects option, or checkpoint triggers
 # Writes go through tools/counters.py (incr/reset) — never hand-edit (see counters_last_write below)
-consecutive_acceptances: 0             # primary counter — triggers pushback at threshold (beginner=3, intermediate=5, expert=8)
+consecutive_acceptances: 1             # primary counter — triggers pushback at threshold (beginner=3, intermediate=5, expert=8)
 pushback_dismissed: 0                  # times user chose "Everything looks good" — if >=2, suppress for rest of sprint
 
 # P16 root-cause discipline — see spec P16 "Root-Cause Discipline before patching" for rules
@@ -44,12 +44,12 @@ fix_attempts_on_current_symptom: 0     # triggers devil-advocate escalation at t
 # Deterministic integrity-counter ledger (P15/P16) — stamped by tools/counters.py on every
 # incr/reset of the three counters above. `counters.py health` compares it against
 # activity_history to flag >= 5 transitions without any counter write (backstop, run at go/resume).
-counters_last_write: ""                # ISO 8601 — last integrity-counter write by counters.py
+counters_last_write: "2026-12-11T10:01:17.190100Z"                # ISO 8601 — last integrity-counter write by counters.py
 
 # P6 scope reconciliation — recorded at start of creator activities (produce, task)
 # Used at closure to compute `git diff --name-status <sha>..HEAD` and detect scope drift
 # Cleared at activity closure; empty when not in a creator activity
-activity_start_sha: ""                 # HEAD SHA at the start of the current creator activity
+activity_start_sha: ""                 # HEAD SHA at the start of the current creator activity (cleared at TASK-007 closure, scope reconciled)
 
 # P14 coach agent — pedagogy-axis history (spec P14 + agents/coach.md)
 # Each entry records a preamble offered by the coach and the user's response.
@@ -275,9 +275,76 @@ workflow_observations:
     timestamp: "2026-12-10T15:33:37Z"
     sprint: 2
     summarized: false
+  - axis: sustainability
+    moment: "activity_closure:/gse:produce (TASK-007)"
+    observation: "advise (high) - sprint closed 3/3 with zero reserve while REVIEW (3 tasks) and DELIVER remain, on a day with a 15:30 freeze and 16:30 demo, and TASK-007's last acceptance fact can only be proven after the merge. Recommended: treat the merge as the trigger for the Pages run rather than the reward for finishing; triage REVIEW today, repair tomorrow; if the run is not green by 15:30, demo the local production build and say that it is the local build."
+    evidence: "plan.yaml budget 3/3 remaining 0, active=review, pending=[deliver]; TCP-002 PROVEN vs OWED; sprint-1 review produced 1 HIGH + 9 MEDIUM + 12 fix-now items in a comparable window"
+    severity: high
+    timestamp: "2026-12-11T09:45:00Z"
+    sprint: 2
+    summarized: false
+    adopted: "partly - deploy is now on the DELIVER critical path with an immediate URL check, and the local-build fallback is pre-agreed; REVIEW/DELIVER order is NOT reordered, because an unreviewed merge is a Hard guardrail"
+  - axis: sprint_velocity
+    moment: "activity_closure:/gse:produce (TASK-007)"
+    observation: "advise (high) - two sprints closed at exactly 100% budget while the review-driven work they generated was carried at zero points; sprint 3 is already shaped at a full 3/3 before it opens, with TASK-012's DRAFT criteria and an unsettled channel (OQ-006) that can raise its cost. Recommended: hold one point as reserve or size TASK-012 to 2 pending OQ-006, and give maintenance items a real point value instead of 0."
+    evidence: "sprint 1: 3/3 + ~12 fix-now items at 0 pts; sprint 2: 3/3 on TASK-004/005/007; pool TASK-008..011 = 4 pts never budgeted; TASK-012 at complexity 3 with draft ACs"
+    severity: high
+    timestamp: "2026-12-11T09:45:00Z"
+    sprint: 2
+    summarized: false
+  - axis: process_deviation
+    moment: "activity_closure:/gse:produce (TASK-007)"
+    observation: "advise (high) - the P15/P16 integrity counters had never been written (9 transitions, counters_last_write empty, across two sprints), recorded at sprint-1 review and unmoved since; consecutive_acceptances/pushback_dismissed were therefore inert and engagement_pattern could not tell 'accepted without reading' from 'no pushback'. Recommended: make it executable or record a DEC that says the project does not use them."
+    evidence: "counters.py health: stale true, 9 transitions, last_write null (pre-fix)"
+    severity: high
+    timestamp: "2026-12-11T09:45:00Z"
+    sprint: 2
+    summarized: false
+    resolved_at: "2026-12-11T10:01:17Z"
+    resolution: "made executable - counters.py incr consecutive_acceptances on the Inform-tier acceptance Gate; backstop re-run returns stale:false, transitions_since_last_write:0, last_write 2026-12-11T10:01:17Z. First actual counter write in the project's history"
+  - axis: workflow_health
+    moment: "activity_closure:/gse:produce (TASK-007)"
+    observation: "skip - clean sequence; the one irregularity (TASK-007 at review with one acceptance fact owed) is documented in TCP-002 and carried into DELIVER by plan.yaml, a deliberate honesty-preserving carry rather than drift. Ledger note: this invocation produced output where the 14:58Z and 15:33Z invocations returned empty - the two are now distinguishable."
+    evidence: "workflow: expected 10, completed 8 in declared order, skipped [], no re-run, no out-of-order transition"
+    severity: none
+    timestamp: "2026-12-11T09:45:00Z"
+    sprint: 2
+    summarized: false
+  - axis: quality_trends
+    moment: "activity_closure:/gse:produce (TASK-007)"
+    observation: "skip - insufficient history for a trend (sprint-2 review not yet run; threshold >= 3 sprints). Intra-sprint signal is monotone: pass 100% at all three closures, suite 61->76->105->108, lines 95.3->96.8->96.8. Re-evaluate at sprint-2 review closure."
+    evidence: "sprint-1 baseline only (1 HIGH + 9 MEDIUM, coverage 96.29%)"
+    severity: none
+    timestamp: "2026-12-11T09:45:00Z"
+    sprint: 2
+    summarized: false
+  - axis: engagement_pattern
+    moment: "activity_closure:/gse:produce (TASK-007)"
+    observation: "skip - unreadable signal: the counter this axis reads was inert (see process_deviation). ~19 Gates with 0 Discuss selections is suggestive of an acceptance streak but cannot be distinguished from an unwritten counter. No acceptance-streak warning emitted on this evidence."
+    evidence: "consecutive_acceptances 0, pushback_dismissed 0, counters_last_write '' (pre-fix); now consecutive_acceptances 1"
+    severity: none
+    timestamp: "2026-12-11T09:45:00Z"
+    sprint: 2
+    summarized: false
+  - axis: profile_calibration
+    moment: "activity_closure:/gse:produce (TASK-007)"
+    observation: "skip - second observation of the same signal, threshold 3, still inferred rather than measured. Explicitly do NOT propose /gse:hug --update this sprint; re-surface at sprint 3 once the counters write, or the recommendation rests on a counter known to be empty."
+    evidence: "signal: expert-density output accepted throughout, 0 Discuss selections across ~19 Gates (observation #1 at sprint-1 review)"
+    severity: none
+    timestamp: "2026-12-11T09:45:00Z"
+    sprint: 2
+    summarized: false
+  - axis: pedagogy
+    moment: "activity_closure:/gse:produce (TASK-007)"
+    observation: "skip - this axis fires at activity start, not at closure. Sprint-2 preamble budget: 1 of 3 slots left (LRN-001 accepted; 'traceability as an executable claim' declined not-now, sprint-1 scoped so re-offerable). Carry the traceability topic to sprint 3's first activity start; do not spend the last slot as a closure aside."
+    evidence: "learning_preambles: 2 entries, 3 per sprint cap"
+    severity: none
+    timestamp: "2026-12-11T09:45:00Z"
+    sprint: 2
+    summarized: false
 
 last_activity: "/gse:produce"            # e.g., /gse:produce
-last_activity_timestamp: "2026-12-10T15:57:30Z"
+last_activity_timestamp: "2026-12-11T09:42:00Z"
 
 # Per-activity completion history (appended by orchestrator at each transition).
 # Authoritative source for `workflow.completed[*].completed_at` in `.gse/plan.yaml`.
@@ -319,6 +386,10 @@ activity_history:
     completed_at: "2026-12-10T15:57:30Z"
     sprint: 2
     notes: "TASK-005 persistence produced ATDD: red 91af5c3, harness corrections 68a950b/17dcf2b/fb2e81d, green 62e167e (touches no test). Re-verified 105/105, lines 96.8%. Branch gse/sprint-02/feat/persistence NOT yet merged into integration"
+  - activity: /gse:produce
+    completed_at: "2026-12-11T09:42:00Z"
+    sprint: 2
+    notes: "TASK-007 publish + CSP produced (test-after, artefact_type config): build-only head-prepend CSP plugin, TST-037 x3, pages.yml, Pages enabled with build_type=workflow. Orchestrator re-verified 108/108, lines 96.8%, tsc/eslint clean. Scope reconciliation aligned (3 files, all trailers in planned ids). Budget 3/3. Residual: live URL reachability owed at DELIVER because GitHub registers workflows from the default branch only"
 
 # Stale sprint detection (complexity/session-based, not calendar-based)
 sessions_without_progress: 0           # incremented each /gse:go or /gse:resume with no TASK status change — reset 2026-12-11 (TASK-004/005 moved planned→review)

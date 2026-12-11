@@ -24,8 +24,8 @@ tasks:
 
 budget:
   total: 3
-  consumed: 2
-  remaining: 1
+  consumed: 3
+  remaining: 0
 
 workflow:
   expected: [collect, assess, plan, reqs, design, preview, tests, produce, review, deliver]
@@ -51,13 +51,18 @@ workflow:
     - activity: tests
       completed_at: "2026-12-10T15:24:56Z"
       notes: "Strategy approved with 21 TSTs (TST-019..TST-039). TST-SPEC pass auto-fired at 20: 1 HIGH (TST-037 unnamed directive set; DEC-010 amended) + 7 MEDIUM + 2 LOW applied. E2E deferred with the enforcement residual assigned to TASK-007"
-  active: produce
-  pending: [review, deliver]
+    - activity: produce
+      completed_at: "2026-12-11T09:42:00Z"
+      notes: "TASK-007 produced: build-only CSP plugin (head-prepend), TST-037 (3 assertions, negative-evidence confirmed), pages.yml + Pages enabled (build_type workflow). Re-verified 108/108, lines 96.8%, tsc/eslint clean. Deploy itself cannot run before the main merge - GitHub registers workflows from the default branch only - so reachability stays owed at DELIVER (TCP-002). Budget closed 3/3"
+  active: review
+  pending: [deliver]
   skipped: []
 
 coherence:
-  last_evaluated: "2026-12-10T14:53:49Z"
-  scope_changes: []
+  last_evaluated: "2026-12-11T09:42:00Z"
+  scope_changes:
+    - trigger: user
+      description: "TASK-012 (deadlines + due-date reminder, 3 pts) captured into the pool during TASK-007 production and scheduled as the first item of sprint 3 (DEC-012, OQ-006). Not a sprint-2 change: zero points remain, so it cannot enter this sprint"
   alerts: []
 
 risks:
@@ -78,4 +83,4 @@ risks:
     mitigation: "TESTS decides whether to add Playwright or extend scripts/smoke-dev.mjs; do not let PRODUCE claim E2E coverage it lacks."
 
 created: "2026-12-10T14:53:49Z"
-updated: "2026-12-10T15:24:56Z"
+updated: "2026-12-11T09:42:00Z"

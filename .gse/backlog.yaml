@@ -121,7 +121,7 @@ items:
       implements: []
       derives_from: [INT-001, DEC-003]
     acceptance_criteria: 'The app is reachable at its GitHub Pages URL; adding an application there, reloading, and seeing it survive works in a normal browser. the served HTML carries the CSP meta and the browser console shows no CSP violation across load, add, advance and reload (DEC-010 enforcement is verified here, not by an automated test — RVW-137).'
-    status: in-progress
+    status: review
     requires_review: true
     delivered_at: null
     completed_at: null
@@ -132,18 +132,18 @@ items:
       branch_status: active
       worktree: .worktrees/sprint-02-chore-pages-publish
       worktree_status: active
-      last_commit: null
+      last_commit: "f652565"
       uncommitted_changes: 0
     github_issue: null
     test_evidence:
-      status: absent
-      campaign_ref: null
-      timestamp: null
-      pass_rate: null
-      code_coverage: null
-      summary: null
+      status: pass
+      campaign_ref: TCP-002
+      timestamp: "2026-12-11T09:39:53Z"
+      pass_rate: 100
+      code_coverage: 96.8
+      summary: "108/108 (16 files), lines 96.8% with 60% thresholds enforced. TST-037 executes (3 assertions): exact DEC-010 directive set, no unsafe-inline, policy precedes the first script (offsets 64 < 429); negative evidence confirms the assertions bite. Orchestrator re-verified independently: build, suite, typecheck, lint all clean. PROVEN pre-merge: emitted CSP + ordering, and load/add/advance/reload with 0 CSP violations in headless Chromium against the production build; enforcement probed (inline script and cross-origin fetch both blocked). OWED at DELIVER: reachability at https://enchi-ko.github.io/miniproject/ after the first deploy-pages run on main - the acceptance criterion is not satisfied until that URL answers"
     created: "2026-12-10T14:10:00Z"
-    updated: "2026-12-10T14:53:49Z"
+    updated: "2026-12-11T09:41:00Z"
   - id: TASK-008
     title: "Measure REQ-101 in Chrome and record the campaign"
     description: "Run the 500-application render in Chrome stable on the development machine, median of 5 runs, record a TCP- campaign, then flip REQ-101 to verified or open a performance fix. TST-014 only asserts the jsdom proxy today."
@@ -316,5 +316,5 @@ items:
       pass_rate: null
       code_coverage: null
       summary: null
-    created: "2026-12-11T10:40:00Z"
-    updated: "2026-12-11T10:40:00Z"
+    created: "2026-12-11T09:31:00Z"
+    updated: "2026-12-11T09:31:00Z"
