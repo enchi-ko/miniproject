@@ -327,3 +327,28 @@ Each DEC-NNN entry follows this canonical structure — the single DEC format; a
   - impacts: [TASK-012]
 - **Status:** accepted
 - **Decided by:** user
+
+### DEC-013 — `save()` gains a third failure reason (`cap`) and refuses writes above the entry limit
+
+- **Sprint:** 2
+- **Type:** data-model
+- **Tier:** Gate
+- **Date:** 2026-12-11
+- **Activity:** /gse:fix (RVW-140)
+- **Decision:** `SaveFailureReason` becomes `'quota' | 'unavailable' | 'cap'`. `save()` returns `{ok:false, reason:'cap'}` and writes nothing when the list exceeds `ENTRY_LIMIT` (500). The existing DES-008 banner renders a third fixed string for it.
+- **Context:** DEC-011's cap was implemented on the read path only. `load()` retains the **first** 500 valid entries while `addApplication` appends to the **end**, so entry 501 was persisted whole under `{ok:true}` and discarded on the next reload — silent data loss with a success report. The same guard also closes RVW-183's truncate-then-overwrite path (a 700-entry store loads as 500 and the next write would have erased 501–700 permanently).
+- **Options considered:** (1) clamp on write (`slice(0, 500)`) and return the retained array; (2) refuse the write and report `cap`; (3) refuse the *add* in the domain with a field-level error.
+- **Chosen:** Option 2.
+- **Rationale:** (1) still loses the newest entry, just earlier — the user sees a row disappear with no explanation, and `slice(-500)` would diverge from the read contract and lose the *oldest* instead. (3) is the best long-term UX but needs a form-level error surface that does not exist yet, and would have rewritten the add flow under a 15:30 freeze. (2) reuses the mechanism REQ-005 AC9 already mandates, keeps `state`/`storage`/`load()` in agreement, and makes the loss audible.
+- **Consequence horizon:**
+  - **Now:** at 500 applications the 501st add shows the banner and is not persisted. Honest, and no silent loss.
+  - **3 months:** if the limit becomes a real nuisance, option 3 (refuse at add, with a field error) is the natural upgrade — it needs the form surface, not a contract change.
+  - **1 year:** if a server or IndexedDB arrives, the same three reasons map onto its error classes unchanged.
+- **Excluded alternative (anti-framing):** raising `ENTRY_LIMIT` to "make the problem go away". Excluded because the limit is reconciled with REQ-101's 500-entry performance fixture; raising it would invalidate the only scenario that performance requirement is written against.
+- **Reversibility:** Low cost — one enum value and one guard.
+- **Review trigger:** The first real user who hits 500 (unlikely), or the day REQ-101 is measured and the fixture moves.
+- **Traces:**
+  - derives_from: [RVW-140, RVW-183, DEC-011]
+  - impacts: [REQ-005, DES-008]
+- **Status:** accepted
+- **Decided by:** user (fix scope approved at the REVIEW Gate)

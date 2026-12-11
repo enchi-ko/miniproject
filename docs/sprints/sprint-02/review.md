@@ -59,7 +59,7 @@ silently adjusted.
 - **Why it matters:** this contradicts `design.md`'s stated write-back semantics (`save() writes the retained array`) and routes around REQ-005 AC9 ("a failed save is never silent") precisely where that rule should do the most work. It is silent data loss, not a boundary nit.
 - **Verified by orchestrator:** read `save()`, `addApplication()` and the `ENTRY_LIMIT` break in `load()`; confirmed append-at-end and write-without-clamp.
 - **Suggestion:** enforce the cap on the write path — refuse with a visible message (`addApplication` returning a cap error, mirroring the field-error pattern) is preferable to silently trimming, because trimming leaves the user believing a row exists. Add a round-trip test `save(501) → load() → 500` and an integration test that the refusal is visible.
-- **Task:** TASK-005 · **Status:** open
+- **Task:** TASK-005 · **Status:** fixed · `fixed_by_commit: 4bd54fa`
 
 ### RVW-141 (HIGH) — A repeated save failure is never re-announced, and TST-035 asserts conditions that hold either way
 
@@ -69,7 +69,7 @@ silently adjusted.
 - **Why it matters:** quota failures are sticky, so every save after the first is silent for AT users. The preview decision this rests on (RVW-124) explicitly promised "never silent **per event**".
 - **Verified by orchestrator:** read the `finally` block of TST-035 and the banner rendering; the assertion cannot fail for a non-re-announcing implementation.
 - **Suggestion:** make the claim true — key the banner on a monotonic failure counter (or clear-then-set) so a repeat genuinely remounts — and assert the new node. If the behaviour is deliberately "one warning per session", then correct the test title, the comment and RVW-124 instead; do not leave a wrong comment standing in a codebase where comments are the specification.
-- **Task:** TASK-005 · **Status:** open
+- **Task:** TASK-005 · **Status:** fixed · `fixed_by_commit: 4bd54fa`
 
 ---
 
@@ -226,7 +226,7 @@ silently adjusted.
 - **Why the six reviewers missed it:** they audited the trace edges for *missing* entries (TST-037/038) and never checked whether an *existing* entry pointed at a real test. This is the failure class the project's own learning preamble names "the most expensive defect class".
 - **Verified by orchestrator:** `grep` for TST-015 across the branch's `src/` returns nothing; sprint-1 review confirms it was never encoded.
 - **Suggestion:** encode the three build assertions as a test (0.2 pt, already costed), or reclassify TST-015 as a campaign step and remove it from `tested_by`. Do not leave a trace edge pointing at a procedure.
-- **Task:** TASK-007 · **Status:** open
+- **Task:** TASK-007 · **Status:** fixed · `fixed_by_commit: 4bd54fa`
 
 ### RVW-179 (MEDIUM) [AI-INTEGRITY] — The workflow comment advertises a verification path the sprint disproved, and the trigger it defends is unguarded
 

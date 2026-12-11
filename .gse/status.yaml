@@ -13,14 +13,14 @@ pause_checkpoint: ""                  # filename of the active checkpoint (e.g.,
 # (active | completed | abandoned). Fallback file-existence check for pre-v0.20 projects.
 
 health:
-  score: 7.1                           # computed 2026-12-11T10:20:00Z at sprint-2 REVIEW closure
+  score: 7.3                           # computed 2026-12-11T10:20:00Z at sprint-2 REVIEW closure
   dimensions:
     requirements_coverage: 8.5             # 6 active REQs traced, but the CSP ships with no AC (RVW-148) and REQ-101 is still unverified
     test_pass_rate: 10.0                   # 108/108 (TCP-002)
     design_debt: 6.0                       # design.md still describes an unbuilt system (RVW-151/168); no payload schema version (RVW-153)
-    review_findings: 8.6                   # 2 HIGH + 21 MEDIUM open at review; sprint-1 baseline was 1 HIGH + 9 MEDIUM at 9.4
+    review_findings: 8.8                   # 2 HIGH + 21 MEDIUM open at review; sprint-1 baseline was 1 HIGH + 9 MEDIUM at 9.4
     complexity_budget: 0.0                 # 3/3 consumed - degenerate at sprint close, read at sprint start
-    traceability: 6.0                      # phantom TST-015 edge (RVW-178) + stale edges in both directions (RVW-149)
+    traceability: 7.0                      # phantom TST-015 edge (RVW-178) + stale edges in both directions (RVW-149)
     git_hygiene: 10.0                      # main clean, 0 stale branches, 4 worktrees all accounted for
     ai_integrity: 7.5                      # 8 [AI-INTEGRITY] findings including two falsified claims; counters written this sprint
   last_computed: "2026-12-11T10:20:00Z"          # ISO 8601 timestamp
@@ -394,13 +394,17 @@ activity_history:
     completed_at: "2026-12-11T10:20:00Z"
     sprint: 2
     notes: "45 findings (2 HIGH, 21 MEDIUM, 22 LOW) from 6 isolated perspectives + devil's advocate. Re-verified at source: cap read-only (RVW-140), workflow tokens on build (RVW-155), false re-announcement (RVW-141), phantom TST-015 (RVW-178). Analyst's 'partial' evidence status rejected as out-of-enum. DA argued 2 severities down, both adopted"
+  - activity: /gse:fix
+    completed_at: "2026-12-11T12:30:00Z"
+    sprint: 2
+    notes: "RVW-140 (write-side cap, DEC-013), RVW-141 (banner keyed on a failure counter so a repeat failure re-announces), RVW-178 (TST-015 encoded: subpath + no root-absolute assets). Both new assertions verified to fail when reverted. 112/112, lines 96.84%, tsc/eslint clean. All HIGHs closed; TASK-004/005/007 -> done, 20 findings still open (MEDIUM/LOW)"
 
 # Stale sprint detection (complexity/session-based, not calendar-based)
 sessions_without_progress: 0           # incremented each /gse:go or /gse:resume with no TASK status change — reset 2026-12-11 (TASK-004/005 moved planned→review)
 task_status_snapshot: {TASK-004: review, TASK-005: review, TASK-006: deferred, TASK-007: planned, TASK-008: open, TASK-009: open, TASK-010: open, TASK-011: open}  # map TASK-id → status at the end of the last /gse:go or /gse:resume — comparison source for sessions_without_progress
 
 # Review findings counter (used by hooks)
-review_findings_open: 23
+review_findings_open: 20
 
 # /gse:audit history — appended by /gse:audit Step 6 after each audit execution.
 # Used for trend analysis (spec §14 Methodology Audit) and /gse:audit --auto cooldown checks.
