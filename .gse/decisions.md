@@ -377,3 +377,29 @@ Each DEC-NNN entry follows this canonical structure — the single DEC format; a
   - impacts: [TASK-012, REQ-006]
 - **Status:** accepted
 - **Decided by:** user
+
+### DEC-015 — Storage contract v2: envelope, quarantine, split reset, fourth reason
+
+- **Sprint:** 3
+- **Type:** data-model
+- **Tier:** Gate
+- **Date:** 2026-12-11
+- **Activity:** /gse:design (DES-010..DES-013), hardened by the Step 5.5 security pass
+- **Decision:** the stored value becomes `{ v: 2, applications: [...] }` in the existing key. A bare array reads as `v: 1` and migrates on write. The envelope's `v` must be an own-property integer `>= 1` and `applications` an own-property array; anything else is **unreadable**, never coerced and never merged into defaults. An unreadable payload is copied to `jobtrack.v1.applications.unreadable` **only if that key is empty** (first copy wins). `?reset` clears the primary key only; `?reset=all` clears both. `save()` gains a fourth reason, `'unreadable'`, for a session blocked by an unreadable-and-unquarantinable payload. The `role="status"` load notice clears on explicit acknowledgement (or successful restore), not on an incidental save.
+- **Context:** DEC-011's contract had no version, so any required field invalidated every stored entry; RVW-183 showed the read-side cap silently dropping entries and the next write erasing them. The security pass then found that the first draft preserved the bytes but offered only a deleting remedy.
+- **Options considered:** (A) key bump to `jobtrack.v2.applications`; (B) envelope in the same key with a payload version; (C) quarantine into memory only for the session.
+- **Chosen:** B, with the hardening above.
+- **Rationale:** one version home (a key bump strands data in an unread key and creates two homes to keep consistent); a key is a namespace, a payload version is a schema — conflating them is what produced the drift in the first place.
+- **Excluded alternative:** A (key bump). Excluded because a stale tab on the old build would never see the new key, and a user with both keys would have no single source of truth.
+- **Consequence horizon:**
+  - **Now:** one migration branch, six envelope fixtures, one extra key to reason about.
+  - **3 months:** adding an optional field is a no-op for readers; a required field is a deliberate `v: 3` step.
+  - **1 year:** the recovery affordance means an unreadable payload is recoverable by a human rather than a support ticket.
+- **Trust model (stated, not implied):** the quarantine key protects against *our own* overwrite only — any sibling-origin script can read or delete it. No confidentiality or integrity boundary exists on the shared origin, matching DEC-004's recorded stance.
+- **Reversibility:** Medium — migration is one-way in practice, but the quarantine keeps the pre-migration value until `?reset=all`.
+- **Review trigger:** the first payload that lands in quarantine in real use — that is when the restore affordance gets its usability test.
+- **Traces:**
+  - derives_from: [RVW-153, RVW-183, RVW-169, DES-010, DES-011, DES-012]
+  - impacts: [TASK-014, REQ-005, REQ-102]
+- **Status:** accepted
+- **Decided by:** user (design Gate)

@@ -8,7 +8,7 @@ gse:
     implements: [REQ-001, REQ-002, REQ-003, REQ-004, REQ-005, REQ-101]
     tested_by: [TST-011, TST-012, TST-013, TST-037, TST-038]
     decided_by: [DEC-003, DEC-004, DEC-005, DEC-006, DEC-007, DEC-008, DEC-010, DEC-011, DEC-013]
-  status: seeded
+  status: draft
   carried_from: 2
   created: "2026-12-11"
   updated: "2026-12-11"
@@ -196,3 +196,152 @@ the deadlines notification channel — resolves at **REQS**, not DESIGN, and is 
 ## Inform-tier Decisions
 
 _None carried — Inform-tier decisions are per sprint, like `DES-` entries._
+
+## Design Decisions (sprint 3)
+
+Sprint 3 changes no component boundary. It changes one **contract** — the stored payload — and one
+**pipeline**. The requirement's acceptance criteria (REQ-005 AC11–AC14) already fix the behaviour; the
+decisions below fix the shape, so TASK-014 cannot invent it mid-build.
+
+### DES-010 — The payload gains an envelope; the key does not move
+
+- **Decision:** the stored value becomes `{ "v": 2, "applications": [ … ] }`, written to the **same**
+  key, `jobtrack.v1.applications`. A bare array (sprint 2's shape) is read as `v: 1` and migrated on
+  read; the next write persists it as `v: 2`. `CURRENT_VERSION = 2`.
+- **Rationale:** REQ-005 AC11 puts the version **in the payload** and explicitly forbids bumping the
+  key — two version homes drift, and a key bump would strand every existing user's data in an
+  unread key. One home, one rule.
+- **Downgrade (the case the first draft missed):** a payload whose `v` exceeds `CURRENT_VERSION` is
+  **unreadable**, not "best effort". It renders the empty state, emits the AC12 message, and is
+  **never** overwritten. This is the one case where a newer user opening an old tab must not lose data.
+- **Forward compatibility:** an unknown **extra key inside a known version** is ignored, not fatal —
+  that is what makes an optional field additive later.
+- **The envelope is a trust input, so it gets its own rule (security pass, MEDIUM):** `v` and
+  `applications` are read as **own properties**; `v` must satisfy `typeof v === 'number' &&
+  Number.isInteger(v) && v >= 1` — no coercion, so `"2"`, `2.5`, `-1`, `1e9`, `null` and a
+  prototype-injected `v` all classify as **unreadable** rather than reaching a branch; `applications`
+  must be an own-property array. The envelope is **never** `Object.assign`-ed or spread into defaults
+  (the DEC-008/RVW-001 pollution shape). Each of those six inputs is a TST-014 fixture.
+- **Consequence horizon:** now — one migration branch and a test fixture per case; 3 months — adding
+  an optional field is a no-op for readers; 1 year — a `v: 3` is a deliberate, testable step rather
+  than an accidental wipe.
+- **Reversibility:** Medium — the migration is one-way in practice, but the quarantine key keeps the
+  pre-migration value recoverable until `?reset`.
+
+### DES-011 — An unreadable payload is quarantined before the first write
+
+- **Decision:** when `load()` classifies the payload as unreadable (unparseable, invalid envelope,
+  newer version, or wholly rejected), the raw string is copied to **`jobtrack.v1.applications.unreadable`**
+  **only if that key is empty — first copy wins**. It is never overwritten by a later unreadable
+  payload: the earliest recoverable bytes are the ones a human is most likely to want. If the copy
+  cannot be made (quota, blocked store), no write may proceed for the rest of the session (`save()`
+  returns `reason: 'unreadable'`, DES-012).
+- **Reset is split (security pass, HIGH):** `?reset` clears the **primary key only**; the quarantine
+  survives. `?reset=all` clears both and is the only path that destroys the backup — deliberate,
+  documented, and never triggered by the ordinary reset link.
+- **Recoverability is part of the design, not a hope:** the notice copy (DES-012) names the quarantine
+  key and offers a one-click copy-to-clipboard of its value, so "a human might still recover" is an
+  action, not a sentence. There is no automatic restore: a wrong restore is worse than a read.
+- **Retry:** the next `load()` re-attempts a failed quarantine copy; if it succeeds, writes unblock.
+- **Trust model, stated rather than implied:** on the shared Pages origin any sibling project's script
+  can read or delete the quarantine key. This key protects against *our own* overwrite, not against a
+  hostile origin — no confidentiality or integrity boundary exists, the same stance DEC-004 already
+  records for the primary key. Recorded in DEC-015 so the claim is not overstated.
+- **Rationale:** AC12 forbids destroying what a human might still recover. Today `load()` returns `[]`
+  and the next `add` calls `setItem` over the original — the exact destruction AC12 names.
+- **Cost:** one extra `setItem` on the rare unreadable path; a second key to clean only on `?reset=all`.
+- **Reversibility:** Low — additive.
+
+### DES-012 — `load()` returns a result, not a bare array; the notice has its own surface
+
+- **Interface change:** `load(): { applications: Application[]; notice: 'unreadable' | 'over-cap' | null; discarded?: number }`.
+  Callers that only need the list keep reading `.applications`.
+- **Notice surface:** a distinct fixed-string region above the chips, `role="status"` (polite),
+  mounted only when `notice !== null`. It is **not** the save-failure banner: a load problem and a
+  write problem are different events with different remedies, and merging them would tell the user
+  "could not save" when nothing was saved yet.
+- **Lifecycle (security pass, HIGH):** an `unreadable` notice is **not** cleared by an incidental
+  successful save — that would let the benign act of adding an unrelated application erase the last
+  copy of her data. It clears only on an explicit "dismiss" that names the consequence, or after a
+  successful restore. The `over-cap` notice clears on the next successful save (nothing is at risk).
+- **`over-cap` copy** states the retained count and that the rest were not loaded (AC13's read half).
+- **`unreadable` copy** names the quarantine key and offers the copy affordance (DES-011), and states
+  that new applications will not be saved until she dismisses or restores.
+- **Fourth write reason (security pass, MEDIUM):** `save()` gains `reason: 'unreadable'`, returned when
+  a write is blocked because the payload could not be read and could not be quarantined. Without it,
+  TASK-014 would invent a reason string and a message under build pressure — the failure DEC-013
+  existed to prevent. Recorded in DEC-015.
+- **Reversibility:** Low — a return shape and one region.
+
+### DES-013 — Cross-tab synchronisation lives in `App`, keyed on the `storage` event
+
+- **Decision:** `App` subscribes to `window.addEventListener('storage', …)`; when the event's key is
+  the app key and `newValue` differs from the last value this tab wrote, it re-runs `load()` and
+  replaces the owned array. No component touches the event; `storage.ts` stays pure.
+- **Never write from the listener:** it sets state only. Calling `commit()`/`save()` there would turn a
+  foreign write into a local write and create an event-driven write loop across tabs.
+- **Lost update is surfaced, not merged (security pass, MEDIUM):** two tabs holding the same array can
+  still lose one tab's addition (A adds row 2, stale B adds row 3, A re-reads). The design does not
+  pretend a merge solves it — when a foreign write arrives while this tab has unpersisted intent, the
+  tab shows "changed in another tab — reload to see it" and replaces the array only on acknowledgement.
+  Silent loss is what REQ-102 forbids; an explicit reload prompt is not silent.
+- **Tolerate removal:** `event.newValue === null` (another tab ran `?reset`) is a real event, not "no
+  change" — the tab re-reads and shows the empty state with the reset named.
+- **Every `load()` is classified identically:** the initial load and the event-driven re-read both
+  replace `loadNotice`, update `discarded`, and arm the DES-011 quarantine guard before any `save()`.
+  "Set once" would leave a mid-session unreadable payload silent — the failure AC12 forbids.
+- **Known limit recorded:** a tab that is mid-edit keeps its form text.
+- **Reversibility:** Low.
+
+### DES-014 — The CI workflow is hardened per job, and it builds before it tests
+
+- **Decision:** job-scoped permissions (`build`: `contents: read`; `deploy`: `pages: write` +
+  `id-token: write`); `checkout` with `persist-credentials: false`; deploy gated on
+  `github.ref == 'refs/heads/main'`; actions pinned by **commit SHA** with the version in a trailing
+  comment; the build job runs `npm ci` → **`npm run build`** → `npm test` (so TST-013/015/037 execute
+  instead of skipping) → a lockfile-drift check → an origin scan over **every emitted file**, not only
+  `dist/index.html`.
+- **Rotation (security pass, LOW):** SHA pins without a rotation mechanism recreate RVW-172 in a
+  different form. TASK-009 therefore includes a `.github/dependabot.yml` entry for `github-actions`
+  (weekly, grouped), so the immutable pins are moved by a bot with a diff, not by someone remembering.
+- **Two facts to keep true, stated so a later edit cannot reintroduce the risk:** the `deploy` job
+  executes **no repository code** (no `checkout`, no `npm ci`, no build) — it uploads and deploys the
+  artefact the `build` job produced; and `vite build` is the only writer of `dist/`, while the
+  built-output tests only read it. The `github-pages` environment gates nothing by default and is not
+  a control.
+- **Rationale:** RVW-143 (vacuous skips), RVW-155 (deployment token on the build job), RVW-172/185
+  (stale, mutable pins), RVW-179 (dispatch can publish any ref), RVW-184 (scan too narrow).
+- **Reversibility:** Low — workflow text.
+
+### Interface additions (in place, under `## Interface Contracts`)
+
+```
+load()   -> { applications, notice: 'unreadable' | 'over-cap' | null, discarded?: number }
+save(list) -> { ok: true } | { ok: false, reason: 'quota' | 'unavailable' | 'cap' }
+applyReset()  -> removes the app key AND the quarantine key, strips the parameter
+```
+
+### Shared State additions (in place, under `## Shared State`)
+
+| Name | Scope | Mechanism | Rationale | Traces |
+|------|-------|-----------|-----------|--------|
+| `loadNotice` | App, list region | React state owned by `App`, set once from `load()`'s result | a load problem must be visible without pretending it was a save failure | REQ-005 AC12/AC13 |
+| `quarantined payload` | storage.ts only | second `localStorage` key | preserves what the app could not read | REQ-005 AC12 |
+
+## Security Notes (design pass, sprint 3)
+
+Findings from the Step 5.5 threat pass and their disposition:
+
+| Finding | Sev | Disposition |
+|---|---|---|
+| Preserved payload unreachable: `?reset` deleted the only backup, and an incidental save cleared the notice | **HIGH** | Fixed — reset split (`?reset` / `?reset=all`), notice clears only on explicit acknowledgement, copy affordance in DES-011/012 |
+| Occupied quarantine key overwritten by a second unreadable payload | MEDIUM | Fixed — first copy wins, stated and pinned in TST-014 |
+| The version field as an unvalidated attacker-writable branch selector | MEDIUM | Fixed — envelope rule in DES-010, six fixtures named |
+| Event-driven re-read not classified, quarantine guard skipped mid-session | MEDIUM | Fixed — identical classification on every load (DES-013) |
+| Cross-tab lost update not addressed against REQ-102's zero-silent-loss target | MEDIUM | Fixed — surfaced reload prompt, never merged silently (DES-013) |
+| "Do not overwrite" state had no interface or message | MEDIUM | Fixed — fourth reason `'unreadable'` + fixed copy (DES-012, DEC-015) |
+| SHA pins with no rotation path | LOW | TASK-009 gains dependabot `github-actions` rotation |
+
+**Confirmed sound by the pass:** entry-level validation is unchanged by the envelope; DEC-013's
+write-side cap survives the format change; `?reset` keeps `removeItem`-only; no new sink or runtime
+origin; the `storage` listener does not loop as designed; CI job scoping closes RVW-155/179/184.
