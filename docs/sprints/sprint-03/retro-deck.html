@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sprint 3 — the invisible sprint</title>
+<style>
+  :root{--bg:#101018;--ink:#f2f1ee;--muted:#9a98a8;--lime:#c8f24e;--amber:#ffb347;--pink:#ff7a8a}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:#000;color:var(--ink);
+    font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif}
+  body.screen{display:flex;align-items:center;justify-content:center;min-height:100vh}
+  .slide{position:relative;display:none;width:min(96vw,1500px);aspect-ratio:16/9;padding:5.2% 6%;
+    background:radial-gradient(120% 90% at 100% 0%,#1d1d2b 0,transparent 55%),
+      radial-gradient(90% 80% at 0% 100%,#191926 0,transparent 50%),var(--bg);
+    border-radius:10px;overflow:hidden;container-type:size;font-size:1.55cqw}
+  .slide.on{display:flex;flex-direction:column}
+  .slide::after{content:attr(data-n) " / " attr(data-total);position:absolute;right:3.2%;bottom:3.4%;
+    font-size:.62em;letter-spacing:.16em;color:#4a4858}
+  .slide::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;
+    background:linear-gradient(90deg,var(--lime),var(--amber) 45%,transparent 88%);opacity:.9}
+  nav{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);font:600 11px/1 ui-sans-serif;
+    letter-spacing:.14em;color:#5b596b;text-transform:uppercase;pointer-events:none}
+  .kicker{font-size:.72em;font-weight:700;letter-spacing:.22em;text-transform:uppercase;
+    color:var(--lime);margin:0 0 .9em}
+  h1{font-size:4.2em;line-height:.95;margin:.1em 0 .35em;font-weight:800;letter-spacing:-.03em}
+  h2{font-size:2.25em;line-height:1.08;margin:0 0 .55em;font-weight:800;letter-spacing:-.02em}
+  h2 em{font-style:normal;color:var(--amber)}
+  .lead{font-size:1.15em;line-height:1.45;color:#d9d7d2;margin:0 0 .7em;max-width:36em}
+  .punch{margin-top:auto;font-size:1.3em;line-height:1.3;font-weight:600;color:var(--lime);max-width:34em}
+  .punch small{display:block;margin-top:.45em;font-size:.62em;font-weight:500;color:var(--muted)}
+  .grid{display:grid;gap:1em;margin:auto 0}
+  .g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}
+  .g4{grid-template-columns:repeat(4,1fr)}
+  .card{background:linear-gradient(180deg,#1c1c29,#171722);border:1px solid #2a2a3a;
+    border-radius:12px;padding:1em 1.1em}
+  .card h3{margin:0 0 .4em;font-size:.95em;letter-spacing:.05em;text-transform:uppercase;color:var(--amber)}
+  .card p{margin:0;font-size:.98em;line-height:1.4;color:#d5d3ce}
+  .big{font-size:2.7em;font-weight:800;letter-spacing:-.03em;line-height:1;display:block;margin-bottom:.15em;color:var(--lime)}
+  .big.a{color:var(--amber)}.big.p{color:var(--pink)}
+  .unit{font-size:.92em;color:#cfcdc8;line-height:1.3}
+  ul.plain{margin:auto 0;padding-left:1.1em;font-size:1.08em;line-height:1.55}
+  ul.plain li{margin:.26em 0}
+  ul.plain b{color:var(--amber)}
+  .strike{text-decoration:line-through;text-decoration-color:var(--pink);text-decoration-thickness:.08em;color:#b3b1bd}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9em;background:#232331;
+    border:1px solid #333344;border-radius:5px;padding:.05em .3em;color:#e7e5de}
+  .bad{color:var(--pink);font-weight:700}
+  .good{color:var(--lime);font-weight:700}
+  .foot{position:absolute;left:6%;bottom:3.6%;font-size:.66em;letter-spacing:.1em;
+    text-transform:uppercase;color:#55536a;max-width:64%}
+  .who{font-size:.8em;letter-spacing:.18em;text-transform:uppercase;color:#6c6a80;margin-top:1.2em}
+  @media print{
+    @page{size:1300px 731px;margin:0}
+    body.screen{display:block;background:#fff}
+    nav{display:none}
+    .slide{display:flex !important;flex-direction:column;width:1300px;height:731px;
+      border-radius:0;page-break-after:always;break-after:page;margin:0}
+    .slide:last-child{page-break-after:auto}
+  }
+</style>
+</head>
+<body class="screen">
+
+<!-- 1 -->
+<section class="slide on" data-n="1" data-total="12">
+  <p class="kicker">Sprint 3 · retrospective · 2026-12-11</p>
+  <h1>The Invisible Sprint</h1>
+  <p class="lead" style="font-size:1.35em;max-width:28em">
+    No new feature. Two tasks. 179 tests.<br>
+    And one data-loss bug that survived two adversarial reviews.
+  </p>
+  <p class="punch">Everything here is a claim you can check in git.
+    <small>That sentence is the entire lesson of the sprint.</small>
+  </p>
+</section>
+
+<!-- 2 -->
+<section class="slide" data-n="2" data-total="12">
+  <p class="kicker">The goal, and the trap it avoided</p>
+  <h2>Make the list survive <em>its own next feature</em></h2>
+  <div class="grid g2">
+    <div class="card"><h3>The trap</h3><p>Your deadlines feature adds a <code>deadline</code> field. The
+      stored payload had no version, and the reader drops any entry missing a field — so a required
+      field would have <b class="bad">emptied every saved list</b> on first load.</p></div>
+    <div class="card"><h3>The move</h3><p>Build the contract first. Ship deadlines <b class="good">one
+      sprint later</b> with the trap removed. Boring, correct, and invisible in a demo.</p></div>
+  </div>
+  <p class="punch">Sprint 3 shipped nothing you can see. That is what success looked like.
+    <small>TASK-012 deferred on purpose, not by accident — and it is now unblocked.</small>
+  </p>
+</section>
+
+<!-- 3 -->
+<section class="slide" data-n="3" data-total="12">
+  <p class="kicker">What actually got built</p>
+  <ul class="plain">
+    <li><b>Versioned payload</b> <code>{v:2, applications:[…]}</code> — old arrays migrate; a payload
+      <i>newer</i> than the code is unreadable and <b>never overwritten</b>.</li>
+    <li><b>Quarantine</b> — an unreadable list is copied once, never replaced; <code>?reset</code> keeps
+      the backup, only <code>?reset=all</code> clears it, and the notice offers a copy button.</li>
+    <li><b>Read-side loss is announced and blocks writes</b> — including from a status advance.</li>
+    <li><b>Cross-tab writes are surfaced</b> ("changed in another tab") — never silently merged.</li>
+    <li><b>CI</b> — build before test, job-scoped tokens, main-only deploy, SHA-pinned actions.</li>
+  </ul>
+  <p class="punch">Four of those five exist because something went wrong in a way nobody predicted.</p>
+</section>
+
+<!-- 4 -->
+<section class="slide" data-n="4" data-total="12">
+  <p class="kicker">The receipts</p>
+  <div class="grid g3">
+    <div class="card"><span class="big">179</span><span class="unit">tests, all passing, 19 files</span></div>
+    <div class="card"><span class="big">97.33%</span><span class="unit">line coverage, 60% floor enforced</span></div>
+    <div class="card"><span class="big a">3/3</span><span class="unit">budget points · <b class="p">0 reserve</b></span></div>
+    <div class="card"><span class="big a">10</span><span class="unit">findings fixed, each proven by reverting it</span></div>
+    <div class="card"><span class="big p">3</span><span class="unit">CI runs: red, red, green</span></div>
+    <div class="card"><span class="big">7.3</span><span class="unit">health, first true re-derivation since sprint 2</span></div>
+  </div>
+  <p class="punch">Six numbers, one of which is embarrassing on purpose.</p>
+</section>
+
+<!-- 5 -->
+<section class="slide" data-n="5" data-total="12">
+  <p class="kicker">The review arithmetic</p>
+  <h2>Fourteen findings. Then five more. <em>Then the argument started.</em></h2>
+  <div class="grid g3">
+    <div class="card"><h3>First pass</h3><p>6 perspectives + devil's advocate<br>
+      <b>1 HIGH · 9 MEDIUM · 4 LOW</b><br>The DA argued three HIGHs down and one up.</p></div>
+    <div class="card"><h3>Second pass</h3><p>On the <i>fixes</i>, not the reports<br>
+      <b>1 new HIGH · 4 MEDIUM</b><br>Including a bug introduced by the first fix.</p></div>
+    <div class="card"><h3>Outcome</h3><p><b>10 fixed</b>, 7–8 carried, <b>0 HIGH open</b><br>
+      Every fix has a commit and a mutation proof.</p></div>
+  </div>
+  <p class="punch">The second pass was more valuable than the first. That is the finding.</p>
+</section>
+
+<!-- 6 -->
+<section class="slide" data-n="6" data-total="12">
+  <p class="kicker">The HIGH that survived everything</p>
+  <h2>You could erase 200 applications <em>by clicking a status</em></h2>
+  <ul class="plain">
+    <li>A 700-entry store loads as 500 — the cap keeps the <b>first</b> 500.</li>
+    <li>Clicking a status calls <code>save(500)</code>. Under the cap. <b class="good">Succeeds.</b></li>
+    <li>Entries 501–700 are gone. <b class="bad">Permanently.</b> No banner.</li>
+    <li>The test covered the <i>add</i> path, where the cap fires — not the advance path.</li>
+  </ul>
+  <p class="punch">Sprint 2 fixed the same bug on one write route and left the other open.
+    <small>Both adversarial passes confirmed it. The fix now blocks the session and names the way out.</small>
+  </p>
+</section>
+
+<!-- 7 -->
+<section class="slide" data-n="7" data-total="12">
+  <p class="kicker">CI's first three runs — the honest slide</p>
+  <h2>Red. Red. <em>Green, with a confession.</em></h2>
+  <div class="grid g2">
+    <div class="card"><h3>Run 1</h3><p>The built-output tests skipped: <code>dist/</code> "did not exist"
+      one second after the build emitted it. Real finding, wrong cause assumed.</p></div>
+    <div class="card"><h3>Run 2</h3><p>Fixed the path. Still red: the shell saw the file, the test
+      process did not — <b>same absolute path</b>. Env vars never arrived either.</p></div>
+    <div class="card"><h3>Run 3</h3><p>Guard withdrawn. Build assertion kept. CI states what it can
+      prove, and <b>TASK-017</b> owns what it cannot.</p></div>
+    <div class="card"><h3>Why that counts as success</h3><p>A green check that might be inert is worse
+      than a red one. <b>The release notes say the goal is unmet.</b></p></div>
+  </div>
+</section>
+
+<!-- 8 -->
+<section class="slide" data-n="8" data-total="12">
+  <p class="kicker">Funny mistakes, part 1 · numbers that lied</p>
+  <h2>“52 bytes” <em>was 1,645</em></h2>
+  <ul class="plain">
+    <li>A reviewer measured the CI log at <b>52 bytes</b> and called the guard dead. Re-measured:
+      <b>1,645 bytes</b>, summary included. The guard was <span class="good">never dead</span>.</li>
+    <li>The review then said “<b>12 findings fixed</b>”. The compound recounted: <b>10</b> — one was
+      counted twice <i>and had been withdrawn, not fixed</i>.</li>
+    <li>“<b>8 carried</b>” became <b>7</b>, because one finding's status says <code>fixed</code>
+      while its sibling half is still open.</li>
+    <li>Sprint 2 closed saying the cap was “<b>fixed</b>”. The write path was still open. Same class.</li>
+  </ul>
+  <p class="punch">Three confident numbers. Three wrong. All caught by re-running one command.</p>
+</section>
+
+<!-- 9 -->
+<section class="slide" data-n="9" data-total="12">
+  <p class="kicker">Funny mistakes, part 2 · process comedy</p>
+  <ul class="plain">
+    <li><b>“Preview not needed — no visible UI.”</b> The sprint then added a status notice, a copy
+      button and a reload prompt. The review found <b>two bugs on exactly that UI</b>.</li>
+    <li><b>Two of seven sub-agents returned empty.</b> Recorded as a gap, re-dispatched, and both
+      reported immediately — because silence and “nothing found” are identical in a green report.</li>
+    <li><b>The YAML ate three writes.</b> <code>status.yaml</code> had duplicate keys; YAML keeps the
+      last and discards the first, so edits "succeeded" into dead space. It also ate a commit message.</li>
+    <li><b>Backticks in a commit message executed as shell.</b> <code>`quarantined`</code> became
+      a command-not-found error inside the commit body.</li>
+  </ul>
+  <p class="punch">A project about record integrity, whose records kept lying.</p>
+</section>
+
+<!-- 10 -->
+<section class="slide" data-n="10" data-total="12">
+  <p class="kicker">Tooling follies (the guardrail that reverted my work)</p>
+  <h2>“Blocked” <em>and silently undone</em></h2>
+  <ul class="plain">
+    <li><code>cd worktree && git commit</code> was refused as “direct commit to main” — and the
+      working-tree edits were <b>reverted</b> in the process.</li>
+    <li>That is why an <code>activity_history</code> reset was reported twice as done and wasn't.</li>
+    <li>Workaround: commit with the shell's <code>workdir</code> set, one command per step.</li>
+    <li>Same class as the sprint's own bugs: <b>a failure that doesn't say what it did.</b></li>
+  </ul>
+  <p class="punch">The tools earned a finding too. It is in the handoff, not swept up.</p>
+</section>
+
+<!-- 11 -->
+<section class="slide" data-n="11" data-total="12">
+  <p class="kicker">What we actually learned</p>
+  <h2>Every sprint's worst defect was <em>a claim that outran its evidence</em></h2>
+  <div class="grid g3">
+    <div class="card"><h3>Sprint 2</h3><p>“Cap fixed.” It wasn't — one write route was guarded, the
+      other wasn't.</p></div>
+    <div class="card"><h3>Sprint 3</h3><p>“Guard dead, 52 bytes.” It was 1,645 and alive.</p></div>
+    <div class="card"><h3>Sprint 3</h3><p>“Preview unnecessary, no UI change.” Two UX findings about
+      that UI.</p></div>
+  </div>
+  <p class="punch">The countermeasure costs one command: re-run it, don't quote the report.
+    <small>Now codified as 8 review checks, LRN-002 and LRN-003, and a compound that recomputes before it reports.</small>
+  </p>
+</section>
+
+<!-- 12 -->
+<section class="slide" data-n="12" data-total="12">
+  <p class="kicker">Where we stand</p>
+  <div class="grid g4">
+    <div class="card"><span class="big">v0.3.1</span><span class="unit">tagged · live · CI green</span></div>
+    <div class="card"><span class="big">3</span><span class="unit">sprints delivered</span></div>
+    <div class="card"><span class="big a">5</span><span class="unit">tasks left in the pool · 7 pts</span></div>
+    <div class="card"><span class="big p">1</span><span class="unit">data-loss bug fixed that you never saw</span></div>
+  </div>
+  <p class="punch" style="font-size:1.45em">
+    Next sprint opens on the feature you asked for —<br>
+    with the trap that would have deleted your data now gone.
+    <small>And one decision waiting: a feature at 3 points, or debt with a reserve. It has been deferred three times.</small>
+  </p>
+  <p class="who">JobTrack · 179 tests · 97.33% · health 7.3 · no servers harmed</p>
+</section>
+
+<nav>← → or space · f for fullscreen</nav>
+<script>
+  const slides=[...document.querySelectorAll('.slide')];let i=0;
+  const show=n=>{i=Math.max(0,Math.min(slides.length-1,n));
+    slides.forEach((s,k)=>s.classList.toggle('on',k===i));
+    history.replaceState(null,'','#'+(i+1));};
+  addEventListener('keydown',e=>{
+    if(['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();show(i+1);}
+    else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(e.key)){e.preventDefault();show(i-1);}
+    else if(e.key==='Home')show(0);else if(e.key==='End')show(slides.length-1);
+    else if(e.key==='f')document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();});
+  addEventListener('click',()=>show(i+1));
+  show(Number(location.hash.slice(1))-1||0);
+</script>
+</body>
+</html>
