@@ -5,7 +5,7 @@ version: 1
 id: PLN-003
 sprint: 3
 mode: full
-status: draft                             # activated on user approval
+status: active                            # activated 2026-12-11 on user approval (option A)
 goal: "Make the stored list survive its own next feature, and make the evidence chain executable."
 
 tasks:
