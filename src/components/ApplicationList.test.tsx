@@ -99,9 +99,12 @@ describe('TST-009 the list and chips render from one list', () => {
     expect(textOf(rows[4])).toContain('Trainer')
     expect(textOf(rows[4])).toContain('Pending')
 
-    // All four status labels are exercised by rows, not only by the chips.
+    // All four status labels are exercised by rows, not only by the chips. From sprint 2 the
+    // current status is the first half of each control's visible label ("Pending to Applied"),
+    // and Offer is plain text (DES-006), so the labels are asserted inside the row text.
+    expect(within(list).getAllByRole('button')).toHaveLength(4)
     for (const label of STATUS_LABELS_IN_SEED) {
-      expect(within(list).getAllByText(label).length).toBeGreaterThan(0)
+      expect(rows.some((row) => textOf(row).includes(label))).toBe(true)
     }
   })
 
@@ -125,24 +128,40 @@ describe('TST-009 the list and chips render from one list', () => {
     ])
   })
 
-  it('TST-009 renders the status as plain text, not as a control', () => {
+  /**
+   * Amended for sprint 2 (REQ-004 AC3 / DES-006) — sprint 1 asserted the status was never a
+   * control, precisely so it did not look clickable while nothing happened on click (RVW-013).
+   * The card now reverses that: the status *is* the control, except at Offer, where absence is
+   * honest and a control that does nothing is not. The sprint-1 guarantee is preserved where it
+   * still applies (the terminal row) instead of being silently dropped.
+   */
+  it('TST-009 renders Offer as plain text and the earlier statuses as advance controls (DES-006)', () => {
     render(<App initialApplications={SEED} />)
 
     const list = screen.getByRole('region', { name: 'Applications' })
+    const rows = within(list).getAllByRole('listitem')
 
-    // RVW-013 / RVW-027: nothing inert may look or behave clickable. Asserted by role,
-    // focusability and exposed text rather than by tag name or an onclick attribute —
-    // jsdom never reflects a React handler into an attribute, so that check was vacuous.
-    expect(within(list).queryAllByRole('button')).toHaveLength(0)
-    expect(within(list).queryAllByRole('link')).toHaveLength(0)
-    expect(
-      list.querySelectorAll('[tabindex], button, a, [role="button"], [role="link"]'),
-    ).toHaveLength(0)
+    // Offer (newest-first row 0) is terminal: no control, no disabled control.
+    expect(within(rows[0]).queryAllByRole('button')).toHaveLength(0)
+    expect(rows[0].querySelector('button, [role="button"], [aria-disabled]')).toBeNull()
+    expect(textOf(rows[0])).toContain('Offer')
 
-    // Every row exposes its status text to a reader.
-    for (const label of STATUS_LABELS_IN_SEED) {
-      expect(within(list).getAllByText(label).length).toBeGreaterThan(0)
+    // Every row before Offer exposes exactly one advance button.
+    expect(within(list).getAllByRole('button')).toHaveLength(4)
+    for (const row of rows.slice(1)) {
+      expect(within(row).getAllByRole('button')).toHaveLength(1)
     }
+
+    // Rows are focus targets after the terminal transition (RVW-126), never tab stops, and
+    // no link is introduced alongside the button.
+    for (const row of rows) {
+      expect(row.getAttribute('tabindex')).toBe('-1')
+    }
+    const tabbable = [...list.querySelectorAll<HTMLElement>('[tabindex]')].filter(
+      (element) => element.tabIndex >= 0,
+    )
+    expect(tabbable).toHaveLength(0)
+    expect(list.querySelectorAll('a, [role="link"]')).toHaveLength(0)
   })
 
   it('TST-009 reads the five chips as Pending 2 / Applied 1 / Interview 1 / Offer 1 / Total applications 5', () => {
@@ -250,7 +269,11 @@ describe('TST-009 the list and chips render from one list', () => {
 
     const list = screen.getByRole('region', { name: 'Applications' })
     expect(within(list).queryAllByRole('listitem')).toHaveLength(0)
-    expect(within(list).getByText('No applications yet — add your first one above.')).toBeTruthy()
+    // Sprint 2 (TASK-005, preview RVW-125): the copy is neutral — "No applications to
+    // show" — because the previous wording asserted a first run, which is confidently
+    // wrong after a discarded payload. TST-034 pins the same full string; this assertion
+    // follows the approved preview amendment rather than the superseded sprint-1 copy.
+    expect(within(list).getByText('No applications to show — add one above.')).toBeTruthy()
   })
 })
 
@@ -290,7 +313,9 @@ describe('RVW-073 long unbroken values wrap inside their column', () => {
   it('RVW-073 sets overflow-wrap: anywhere on the company and role cells', () => {
     const longValue = 'a'.repeat(120)
     const list: Application[] = [
-      { id: 'long-1', company: longValue, role: longValue, status: 'pending' },
+      // Offer is terminal, so the status renders as a plain-text span (DES-006) and the row
+      // keeps its three cells; the company/role overflow rule is the same for every row.
+      { id: 'long-1', company: longValue, role: longValue, status: 'offer' },
     ]
 
     render(<App initialApplications={list} />)
