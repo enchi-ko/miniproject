@@ -3,11 +3,11 @@ gse:
   type: requirement
   sprint: 3
   branch: gse/sprint-03/integration
-  elicitation_summary: ""
+  elicitation_summary: "Sprint 3 elicits no new feature: the scope is the storage contract TASK-014 must satisfy. Elicitation was therefore a confirmation of three behaviours the findings already named, not an open conversation: a stored payload is versioned; an unreadable payload is announced rather than discarded; a store larger than the cap is never silently truncated and then overwritten. OQ-006 (deadlines channel) was resolved at this activity as DEC-014: Notification API while the app is open, with the in-app indicator as fallback."
   traces:
     derives_from: [PLN-002]
     decided_by: [DEC-003, DEC-004, DEC-005, DEC-006, DEC-008, DEC-010, DEC-011, DEC-012]
-  status: seeded
+  status: draft
   carried_from: 2
   created: "2026-12-11"
   updated: "2026-12-11"
@@ -98,6 +98,7 @@ gse:
   1. Given a clean checkout on Node 20+ / npm 9+, when `npm install` and `npm run dev` are run, then the page is served locally without a build error.
   2. Given the same checkout, when `npm run build` is run, then it completes successfully and the emitted `dist/index.html` references its assets under the configured base path `/miniproject/` (the GitHub Pages subpath for repo `enchi-ko/miniproject`) — it contains no root-absolute `/assets/...` reference.
   3. Given the built output, then it contains no server runtime requirement: no `express`, `sqlite` or `better-sqlite3` in the dependency tree, and no request at runtime to an origin other than the one serving the static files.
+  4. Given a completed `npm run build`, then `dist/index.html` carries a `Content-Security-Policy` meta whose directive set is exactly DEC-010's, placed **before** the first `<script>` — presence alone is not compliance, because a policy after the governed content enforces nothing. *(policy — TST-037)*
 - **Traces:** implemented_by (TASK-001, TASK-007) | tested_by (TST-013, TST-015, TST-037, TST-038) | supersedes (—) | superseded_by (—)
 - **Carried gap (RVW-148, not closed here):** the **CSP shipped in sprint 2 as a security control with no acceptance criterion of its own**; `TST-037` and `TST-038` are traced to AC3, which they do not describe. Sprint 3 REQS should add an AC ("the published build carries a meta CSP whose directive set is exactly DEC-010's, placed before the first script") rather than leave the control unowned.
 
@@ -145,6 +146,10 @@ gse:
   8. Given no stored payload at all, when the page loads, then the empty state and five zero chips are shown and no error appears. *(integration)*
   9. Given a save that cannot complete — quota exceeded, or the store unavailable/throwing — then the app **reports the failure on screen** (visible message, not a console log), the row stays visible for this session, and the message states the change will not survive a reload. A failed save is never silent. *(unit on `save()` → `{ok:false, reason:'quota'|'unavailable'}`; integration on the rendered message. `DEC-013` added a third reason, `'cap'`, when a write above the 500-entry limit became a refusal rather than a silent trim — RVW-140.)*
   10. Given the URL **without** a reset parameter, then nothing is cleared; given the explicit `?reset` parameter, then **only** the app's own key is removed (`removeItem`, never `clear()` — which would wipe every sibling project's data on the shared Pages origin), the parameter is stripped from the URL after load, and a subsequent reload does **not** re-clear. *(unit on the reader — the only destructive path, narrow by construction because it routes around DEC-005; RVW-118)*
+  11. Given a stored payload written by this version, when a later version adds an optional field, then the older payload still loads with all its entries — the payload carries a schema version and the reader branches on it instead of treating an unknown shape as invalid. *(unit on `load()`; the version field itself is the subject of TASK-014)*
+  12. Given a stored payload that **cannot** be read (unparseable, wrong version, or rejected wholesale), when the app loads, then the empty state is shown **and** a fixed message states that saved applications could not be read — the absence of data is never presented as "you have no applications". The unreadable payload is not destroyed by the next write. *(integration — this is the distinction TASK-014 exists to make)*
+  13. Given a store holding **more** entries than `ENTRY_LIMIT`, when the app loads and then writes once, then the entries beyond the limit are **not** silently erased by that write — either they are retained, or their loss is announced. *(unit + integration; closes RVW-183)*
+  14. Given two open tabs, when one writes, then the other does not silently overwrite it with a stale array — either a `storage` listener re-reads and re-renders, or the single-tab limitation is stated in the UI copy. *(unit on the seam + a DEC recording the chosen behaviour; RVW-154)*
 - **Traces:** implemented_by (TASK-005, TASK-007) | tested_by (TST-021, TST-022, TST-023, TST-024, TST-025, TST-026, TST-027, TST-028, TST-033, TST-034, TST-035, TST-038, TST-039) | supersedes (—) | superseded_by (—)
 - **Carried gaps (open, not closed here):** `RVW-153` — the payload carries no schema version, so a required field added by `TASK-012` would fail `normalizeEntry` for every stored entry and degrade the whole list to the empty state; this **blocks `TASK-012`**. `RVW-156` — `?reset` accepts any value and strips the URL after deleting, so a refused `replaceState` leaves the parameter to re-wipe on reload. `RVW-154` — cross-tab writes destroy each other silently. `RVW-180` — on the first save failure the polite region still announces success.
 

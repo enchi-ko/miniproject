@@ -191,8 +191,8 @@ items:
     complexity: 3
     traces:
       implements: []
-      derives_from: [INT-001, OQ-006, DEC-012]
-    acceptance_criteria: 'DRAFT — pending REQS. Sketch only: a deadline can be set per application and survives a reload; the list visibly marks an application that is due soon or overdue; the reminder names the position ("Your application for <role> at <company> is due tomorrow"); the notification channel (in-app banner / browser notification while open / background) is settled at DESIGN and drives the final point count. Sizing at capture: data model + form field 1 pt, list marking + copy 1 pt, reminder channel 1 pt, plus the storage-schema migration against the DEC-011 validated read path and its tests.'
+      derives_from: [INT-001, OQ-006, DEC-012, DEC-014]
+    acceptance_criteria: 'DRAFT — pending REQS. Sketch only: a deadline can be set per application and survives a reload; the list visibly marks an application that is due soon or overdue; the reminder names the position ("Your application for <role> at <company> is due tomorrow"); the channel is settled (DEC-014): the in-app due/overdue indicator stays as the fallback, and a desktop notification fires via the Notification API **only while the app is open** - permission requested at a user gesture, denial degrades silently to the indicator, no service worker and no push service. Its inability to fire with the tab closed is stated, not implied. Sizing at capture: data model + form field 1 pt, list marking + copy 1 pt, reminder channel 1 pt, plus the storage-schema migration against the DEC-011 validated read path and its tests.'
     status: open
     requires_review: true
     delivered_at: null

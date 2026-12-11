@@ -106,8 +106,14 @@ Single user, no accounts and no sharing: one career changer managing her own app
 - **OQ-006** — Deadlines with a due-date reminder were explicitly out of scope in **Boundaries** above. The user asked for them on 2026-12-11, in these words: *"Your job application is due tomorrow for - the position"*. Does the boundary re-open, and at what notification depth?
   - resolves_in: REQS
   - impact: scope-shaping
-  - status: pending
+  - status: resolved
   - raised_at: "2026-12-11"
+  - resolved_at: "2026-12-11"
+  - resolved_in: REQS
+  - answer: "Option B — browser notification while the app is open, with the in-app reminder kept as the fallback. She gets the list indicator plus a Desktop notification when the tab is open; permission is requested at a user gesture. No service worker, no push service, so DEC-003/DEC-004 survive. Option A alone was the first answer and was revised because a reminder that only appears inside the page is easy to miss; option C (fires while closed) remains out of scope."
+  - answered_by: user
+  - confidence: Verified (user decision, recorded as DEC-014; revised 2026-12-11 from A to B)
+  - traces: [DEC-014, TASK-012]
   - raised_by: user
   - question: "In-app reminder only (no permission, works today, deterministic), browser notification while the tab is open (permission prompt, fires only while open), or a reminder that fires while the app is closed (needs a service worker plus a push service — the static GitHub Pages host cannot provide that alone, which is why DEC-003/DEC-004 chose a serverless build)?"
   - constraint: "The card's 6-point envelope is fully allocated (sprint 1 = 3, sprint 2 = 3). This is the first candidate for sprint 3, not for sprint 2 — captured as TASK-012 (3 pts, provisional pending REQS)."

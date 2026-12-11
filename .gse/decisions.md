@@ -352,3 +352,28 @@ Each DEC-NNN entry follows this canonical structure — the single DEC format; a
   - impacts: [REQ-005, DES-008]
 - **Status:** accepted
 - **Decided by:** user (fix scope approved at the REVIEW Gate)
+
+### DEC-014 — Deadlines notify via the Notification API while the app is open, with the in-app reminder as fallback
+
+- **Sprint:** 3 (resolves an OQ raised in sprint 2)
+- **Type:** scope
+- **Tier:** Gate
+- **Date:** 2026-12-11 (revised the same day, A -> B)
+- **Activity:** /gse:reqs (OQ-006 Gate)
+- **Decision:** TASK-012 keeps the **in-app** due/overdue indicator and adds an optional **desktop notification via the Notification API, fired only while the app is open**. Permission is requested at a user gesture; a denial degrades silently to the in-app indicator. No service worker, no push service, no account. TASK-012 resized **2 -> 3 points** (2.5 rounded up, because the permission flow and its copy are user-visible state).
+- **Context:** "Your job application is due tomorrow" reads like a push notification, but the app is static-hosted with browser storage only (DEC-003/DEC-004). The channels differ by an order of magnitude in cost and by an architectural boundary. The first answer at this Gate was A (in-app only); it was revised to B on the user's call.
+- **Options considered:** (A) in-app reminder only; (B) Notification API while the tab is open; (C) service worker + push service, firing while the app is closed.
+- **Chosen:** Option B, with A's in-app indicator retained as the fallback rather than replaced.
+- **Rationale:** B is the strongest option that still needs no server. It is additive (the data model does not move), it degrades to A when permission is denied, and it avoids C's boundary change. The honest limitation — it cannot fire when the tab is closed — is recorded in the acceptance criteria rather than implied away.
+- **Consequence horizon:**
+  - **Now:** one permission prompt at a user gesture, plus a fixed fallback path. TASK-012 at 3 points, which is the whole sprint-4 envelope unless a reserve is agreed.
+  - **3 months:** if she wants reminders without opening the app, that is C — a boundary DEC re-opening DEC-003, not a requirement tweak.
+  - **1 year:** no server bill and no push subscription key to leak. The limitation (tab open) stays honest.
+- **Excluded alternative (anti-framing):** shipping C by quietly adding a service worker plus a third-party push service. Excluded because it contradicts DEC-003/DEC-004 and disguises a scope change as a notification feature.
+- **Reversibility:** High — nothing is built; downgrading to A is deleting one component.
+- **Review trigger:** the first time a user asks for a reminder that arrives with the app closed.
+- **Traces:**
+  - derives_from: [OQ-006, DEC-003, DEC-004]
+  - impacts: [TASK-012, REQ-006]
+- **Status:** accepted
+- **Decided by:** user
