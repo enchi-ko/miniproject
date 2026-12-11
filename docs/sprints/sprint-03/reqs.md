@@ -36,11 +36,19 @@ gse:
 > changed**, and no `**Changed:**` was rewritten: adding a shared CSP criterion (`RVW-148`) is a REQS
 > act, not a carry-over, and is left to sprint 3.
 >
-> **Sprint 3 scope note (carried forward):** `OQ-006` (deadlines and their notification channel) is
-> pending and resolves at REQS; `TASK-012` (3 pts, DRAFT acceptance criteria) is the item it governs.
-> `RVW-153` (no payload schema version) must be settled before any required field is added, or
-> `TASK-012` wipes every stored list on first load. `REQ-101`'s browser measurement is still owned by
-> `TASK-008`.
+> **Sprint 3 scope note (written at REQS, replacing the carried forward-looking one):** this sprint
+> adds **no new requirement of its own** — `REQ-006` (deadlines) belongs to the sprint that contains
+> `TASK-012`, which is **sprint 4**. `OQ-006` was resolved at this activity as `DEC-014` (Notification
+> API while the app is open, in-app indicator as fallback), so the question is closed and `TASK-012` is
+> now sized at 3 points against a known channel.
+>
+> The sprint's requirement delta is: `REQ-003` AC4 (the CSP criterion it shipped without, `RVW-148`)
+> and AC5 (the CI contract `TASK-009` implements); `REQ-005` AC11–AC14, `TASK-014`'s acceptance
+> surface; `REQ-102`, the data-integrity NFR those criteria serve; and the trace-edge repairs
+> (`RVW-149`). `REQ-101`'s browser measurement remains owned by `TASK-008` in the pool.
+>
+> The paragraph above about "no **Changed:** was rewritten" is superseded: three were rewritten at
+> this activity (`REQ-002`, `REQ-003`, `REQ-005`), each naming what changed.
 
 ## Functional Requirements
 
@@ -70,7 +78,7 @@ gse:
 - **Feature:** application-list
 - **Status:** approved
 - **Since:** sprint 1
-- **Changed:** —
+- **Changed:** sprint 3 — AC1's verification note discharged by TST-029 (was: "not yet asserted anywhere", RVW-149)
 - **Type:** functional
 - **Actor:** job seeker
 - **Capability:** see all recorded applications, each with its company, role and current status, plus a count per status and a grand total — counts are shown for all four statuses defined by DEC-005 (Pending, Applied, Interview, Offer), including chips whose count is zero, plus a Total chip
@@ -88,7 +96,7 @@ gse:
 - **Feature:** delivery
 - **Status:** approved
 - **Since:** sprint 1
-- **Changed:** —
+- **Changed:** sprint 3 — AC4 added: the built output must carry DEC-010's directive set **before** the first script (closes RVW-148)
 - **Type:** functional
 - **Actor:** developer (the project owner)
 - **Capability:** run the app locally in development and produce a production build that can be served from a GitHub Pages subpath
@@ -99,8 +107,9 @@ gse:
   2. Given the same checkout, when `npm run build` is run, then it completes successfully and the emitted `dist/index.html` references its assets under the configured base path `/miniproject/` (the GitHub Pages subpath for repo `enchi-ko/miniproject`) — it contains no root-absolute `/assets/...` reference.
   3. Given the built output, then it contains no server runtime requirement: no `express`, `sqlite` or `better-sqlite3` in the dependency tree, and no request at runtime to an origin other than the one serving the static files.
   4. Given a completed `npm run build`, then `dist/index.html` carries a `Content-Security-Policy` meta whose directive set is exactly DEC-010's, placed **before** the first `<script>` — presence alone is not compliance, because a policy after the governed content enforces nothing. *(policy — TST-037)*
-- **Traces:** implemented_by (TASK-001, TASK-007) | tested_by (TST-013, TST-015, TST-037, TST-038) | supersedes (—) | superseded_by (—)
-- **Carried gap (RVW-148, not closed here):** the **CSP shipped in sprint 2 as a security control with no acceptance criterion of its own**; `TST-037` and `TST-038` are traced to AC3, which they do not describe. Sprint 3 REQS should add an AC ("the published build carries a meta CSP whose directive set is exactly DEC-010's, placed before the first script") rather than leave the control unowned.
+  5. Given a push to any branch, when CI runs, then it installs from the lockfile, **builds before testing** (so the built-output assertions execute instead of skipping), runs the suite with its thresholds, and fails on lockfile drift **and** on any third-party origin found in the emitted bundle — not only in `dist/index.html`. *(workflow run — TASK-009; the non-behavioural clauses that were sitting in the backlog as acceptance criteria — SHA pinning, per-job permission scoping, main-only deploy — belong in design/DEC, not here)*
+- **Traces:** implemented_by (TASK-001, TASK-007, TASK-009) | tested_by (TST-013, TST-015, TST-037) | supersedes (—) | superseded_by (—)
+- **Closed at sprint-3 REQS (RVW-148):** the CSP shipped in sprint 2 as a security control with no acceptance criterion. AC4 now states it, and `TST-037` is its check. `TST-038` was wrongly traced here — it is a static scan of `storage.ts` for prototype-pollution and module-scope patterns and belongs to REQ-005 where `DEC-008` is implemented; the edge is moved, not deleted.
 
 ### REQ-004 — Advance an application's status
 
@@ -129,7 +138,7 @@ gse:
 - **Feature:** persistence
 - **Status:** approved
 - **Since:** sprint 2
-- **Changed:** —
+- **Changed:** sprint 3 — AC11–14 added: payload version, unreadable payload is announced not discarded, no silent truncation-then-overwrite, cross-tab behaviour (TASK-014's acceptance surface)
 - **Type:** functional
 - **Actor:** job seeker
 - **Capability:** close or reload the page and find the same applications with the same statuses, stored in this browser
@@ -137,21 +146,21 @@ gse:
 - **Priority:** Must
 - **Acceptance Criteria:** *(verification level in italics)*
   1. Given 2 applications added and 1 advanced, when the page is reloaded, then both are present with their exact statuses. *(integration — jsdom unmount then fresh render over the real `localStorage`, **rendering `App` with no seed prop**; a labelled proxy for a browser reload. The authoritative check is the real-browser reload at the Pages URL — now owned by `TASK-013` and recorded in `TCP-003`, which exercised add → advance → reload against the deployed page.)*
-  2. Given a stored payload that is **not valid JSON**, when the page loads, then the empty state and five zero chips are shown, no error appears and no exception escapes. *(unit on `load()` — whole payload discarded, per contract)*
+  2. Given a stored payload that is **not valid JSON**, when the page loads, then **no exception escapes `load()`** and the payload is treated as unreadable — the user-visible behaviour of that case is AC12's, not this criterion's (the two were contradictory in the first draft of this file: this AC said "no message" while AC12 required one). *(unit on `load()`)*
   3. Given N valid entries **plus one whose `status` is outside the four allowed values**, when the page loads, then the invalid entry is not rendered, the other N are, and the four counts plus Total account for exactly N rows. *(unit on `load()` + integration)*
-  4. Given a payload in which **every** entry is invalid, when the page loads, then the empty state is shown and nothing crashes. *(unit)*
+  4. Given a payload in which **every** entry is invalid, when the page loads, then the empty state is shown, nothing crashes and **no "could not be read" message is emitted** — a payload full of invalid entries is the partial-invalid class (AC3, AC5–AC7), not the unreadable class (AC12). *(unit)*
   5. Given a payload whose `company` or `role` is empty, whitespace-only, or longer than the bound in REQ-001 AC5, when the page loads, then that entry is dropped rather than rendered. *(unit — same unit as REQ-001 AC5)*
   6. Given a payload containing an **empty `id` or a duplicate `id`**, when the page loads, then the offending entry is dropped and no two rendered rows share an `id`. *(unit — rows are keyed by `id`, and REQ-004 selects its target by identifier)*
   7. Given a payload holding **more than 500 entries**, when the page loads, then the first 500 **valid** entries are kept and the rest dropped, and the counts account for exactly what is rendered. Two cases are mandatory because the guard order decides the outcome (RVW-110): 500 junk entries followed by 10 valid → **10 rendered**; 10 valid followed by 500 junk → **10 rendered**. *(unit — reconciled with REQ-101's 500-entry fixture)*
   8. Given no stored payload at all, when the page loads, then the empty state and five zero chips are shown and no error appears. *(integration)*
   9. Given a save that cannot complete — quota exceeded, or the store unavailable/throwing — then the app **reports the failure on screen** (visible message, not a console log), the row stays visible for this session, and the message states the change will not survive a reload. A failed save is never silent. *(unit on `save()` → `{ok:false, reason:'quota'|'unavailable'}`; integration on the rendered message. `DEC-013` added a third reason, `'cap'`, when a write above the 500-entry limit became a refusal rather than a silent trim — RVW-140.)*
   10. Given the URL **without** a reset parameter, then nothing is cleared; given the explicit `?reset` parameter, then **only** the app's own key is removed (`removeItem`, never `clear()` — which would wipe every sibling project's data on the shared Pages origin), the parameter is stripped from the URL after load, and a subsequent reload does **not** re-clear. *(unit on the reader — the only destructive path, narrow by construction because it routes around DEC-005; RVW-118)*
-  11. Given a stored payload written by this version, when a later version adds an optional field, then the older payload still loads with all its entries — the payload carries a schema version and the reader branches on it instead of treating an unknown shape as invalid. *(unit on `load()`; the version field itself is the subject of TASK-014)*
-  12. Given a stored payload that **cannot** be read (unparseable, wrong version, or rejected wholesale), when the app loads, then the empty state is shown **and** a fixed message states that saved applications could not be read — the absence of data is never presented as "you have no applications". The unreadable payload is not destroyed by the next write. *(integration — this is the distinction TASK-014 exists to make)*
-  13. Given a store holding **more** entries than `ENTRY_LIMIT`, when the app loads and then writes once, then the entries beyond the limit are **not** silently erased by that write — either they are retained, or their loss is announced. *(unit + integration; closes RVW-183)*
-  14. Given two open tabs, when one writes, then the other does not silently overwrite it with a stale array — either a `storage` listener re-reads and re-renders, or the single-tab limitation is stated in the UI copy. *(unit on the seam + a DEC recording the chosen behaviour; RVW-154)*
+  11. Given a stored payload tagged with the **current** schema version, when it loads, then all its entries are rendered. Given a payload tagged with an **older** version, then it is migrated and still renders all its entries. Given a payload tagged with a **newer** version than the running code — the downgrade case — then it is treated as unreadable: AC12 applies, and the stored value is **not** overwritten. A payload carrying an unknown extra key inside a known version is a separate case and must still render. The version lives **in the payload** (one home); the key name `jobtrack.v1.applications` is not bumped alongside it, and any test asserting otherwise is wrong. *(unit on `load()`, four cases; TASK-014 implements it — the first draft of this AC was satisfiable with no version field at all, because "a later version adds an optional field" changes nothing that `normalizeEntry` rejects.)*
+  12. Given a stored payload that **cannot** be read (unparseable, a newer version, or rejected wholesale), when the app loads, then the empty state is shown **and** a fixed message states that saved applications could not be read — the absence of data is never presented as "you have no applications". Before the first write of that session, the unreadable raw value is copied to a quarantine key (`<key>.unreadable`) so that the following `save()` cannot erase what a human might still recover; `?reset` clears both keys. *(integration; this is the distinction TASK-014 exists to make — the current code returns `[]` and then overwrites on the next add, which is the behaviour this AC forbids)*
+  13. Given a store holding **more** entries than `ENTRY_LIMIT`, when the app loads, then the counts of retained and discarded entries are announced (the read-side loss is never silent, closing RVW-183's remaining half); and when any write is attempted in that state, then the stored payload is **unchanged** and the failure is reported with reason `'cap'` (DEC-013). The "or the loss is announced instead of refused" branch, which the first draft allowed, is removed: DEC-013 chose refusal over trimming. *(unit on `load()` + integration on the banner)*
+  14. Given two open tabs, when one writes, then the other re-reads and re-renders rather than continuing to show a stale array — the seam listens for the `storage` event. The alternative ("state the single-tab limitation in the UI copy") is **not** an acceptable substitute: it leaves the loss in place. A multi-tab manual check records the result. *(integration + a manual two-tab pass; RVW-154)*
 - **Traces:** implemented_by (TASK-005, TASK-007) | tested_by (TST-021, TST-022, TST-023, TST-024, TST-025, TST-026, TST-027, TST-028, TST-033, TST-034, TST-035, TST-038, TST-039) | supersedes (—) | superseded_by (—)
-- **Carried gaps (open, not closed here):** `RVW-153` — the payload carries no schema version, so a required field added by `TASK-012` would fail `normalizeEntry` for every stored entry and degrade the whole list to the empty state; this **blocks `TASK-012`**. `RVW-156` — `?reset` accepts any value and strips the URL after deleting, so a refused `replaceState` leaves the parameter to re-wipe on reload. `RVW-154` — cross-tab writes destroy each other silently. `RVW-180` — on the first save failure the polite region still announces success.
+- **Owned by TASK-014 through AC11–AC14:** `RVW-153` (no schema version — **blocks TASK-012**), `RVW-183` (truncate-then-overwrite), `RVW-154` (cross-tab), `RVW-169` (unreadable payload indistinguishable from empty). Still unowned by any AC here: `RVW-156` (`?reset` accepts any value; a refused `replaceState` re-wipes on reload), `RVW-180` (the polite region announces success after a failed save), `RVW-170` (bidi `Cf` characters). Those three are TASK-015's and TASK-014's tail respectively and are carried visibly rather than absorbed.
 
 ## Non-Functional Requirements
 
@@ -163,12 +172,25 @@ gse:
 - **Changed:** —
 - **Type:** non-functional
 - **Category:** performance
-- **Metric:** time to display the list and its counts after a change — sprint 1 measures the in-memory path only (add, render, recompute); the page-load path needs persistence and is measured from sprint 2, traced to TASK-005
-- **Target:** under 200 ms with 500 applications already in the list
-- **Measurement:** Chrome (stable) on the development machine, median of 5 runs. The 500-application fixture is passed directly to the list/count rendering path (no UI path exists to pre-load 500 entries); the measured value is recorded as test evidence, never estimated.
+- **Metric:** two distinct numbers, because they stopped being the same when persistence shipped — (1) **in-memory path**: add, render and recompute the counts; (2) **page-load path**: parse, validate, dedupe and cap 500 stored entries, then first paint of rows plus chips. Measuring only (1) after TASK-005 would exclude the cost that reload now pays.
+- **Target:** under 200 ms for (1) and under 200 ms for (2), both with 500 applications
+- **Measurement:** Chrome (stable) on the development machine, median of 5 runs each. Case (2) **cannot** be measured by injecting an array past `load()` — the fixture is written into `localStorage` and the page is loaded, because that is the path being measured. The measured values are recorded as test evidence, never estimated.
 - **Priority:** Should
 - **Verification status:** **still unverified as of sprint 2 close (2026-12-11).** The jsdom proxy measured 500 rows at 341.5 ms median — over the 200 ms target — but jsdom is 5–10× slower than a browser at DOM construction and has no layout/paint, so that is not evidence either way. The Chrome measurement is owned by `TASK-008` (pool). Do not treat REQ-101 as satisfied until that number exists.
 - **Traces:** implemented_by (TASK-003, TASK-005) | tested_by (TST-014) | supersedes (—) | superseded_by (—)
+
+### REQ-102 — No stored application is ever lost silently
+- **Feature:** persistence
+- **Status:** approved
+- **Since:** sprint 3
+- **Changed:** —
+- **Type:** non-functional
+- **Category:** reliability
+- **Metric:** stored applications lost without an on-screen announcement — across a schema-version change, a store above the entry limit, an unreadable payload, and two open tabs
+- **Target:** zero silent losses in every one of those four scenarios
+- **Measurement:** the acceptance tests of REQ-005 AC11–AC14, plus one manual two-tab pass recorded as evidence. A loss counts as silent when the user cannot see that it happened.
+- **Priority:** Must
+- **Traces:** implemented_by (TASK-014) | tested_by (— filled at TESTS) | supersedes (—) | superseded_by (—)
 
 ## Retired Requirements
 
@@ -182,37 +204,47 @@ place (keeping all its bullets, `**Status:** retired`, and `superseded_by` on th
 |---------|--------------------|----------|----------------------------|----------------------------------------|----------|---------------|
 | REQ-001 | application-intake | sprint 1 | DES-004 (sprint 1)         | TST-001..005, 008, 010, 016..018       | approved | —             |
 | REQ-002 | application-list   | sprint 1 | DES-003 (sprint 1)         | TST-006, 007, 009, 029                 | approved | —             |
-| REQ-003 | delivery           | sprint 1 | DES-005 (sprint 1), DES-009 (sprint 2) | TST-013, 015, 037, 038     | approved | —             |
+| REQ-003 | delivery           | sprint 1 | DES-005 (sprint 1), DES-009 (sprint 2) | TST-013, 015, 037          | approved | —             |
 | REQ-004 | status-lifecycle   | sprint 2 | DES-006                    | TST-019/020/029/030/031/032/036        | approved | —             |
 | REQ-005 | persistence        | sprint 2 | DES-007, DES-008           | TST-021..028, 033..035, 038, 039        | approved | —             |
 | REQ-101 | application-list   | sprint 1 | DES-003 (sprint 1)         | TST-014                                | approved | —             |
+| REQ-102 | persistence        | sprint 3 | DES-007 (sprint 2), DEC-013 | REQ-005 AC11–AC14                     | approved | —             |
 
 _Design column cites the `DES-` decisions that shaped each REQ. `DES-` ids are per sprint and are not
 carried forward; the carried overview they produced is in this sprint's `design.md`._
 
 ## Quality Coverage Matrix
 
-_Not carried. The ISO 25010-inspired checklist and the Requirements Quality Pass are per-run outputs
-of `/gse:reqs` and stay in `docs/sprints/sprint-02/reqs.md`; sprint 3 regenerates them for its own
-requirements (expected: the `OQ-006` / `TASK-012` deadlines requirement)._
+_Regenerated for sprint 3's delta. Sprint 3 adds no user-facing feature; the delta is the storage
+contract (REQ-005 AC11–14) and the CI contract (REQ-003 AC5)._
+
+| Quality Dimension | Covered? | Requirements | Gaps / Deferred |
+|-------------------|----------|--------------|-----------------|
+| Reliability / data integrity | **Covered** | REQ-102, REQ-005 AC11–14 | The four loss scenarios each have a criterion; the two-tab case is manual |
+| Maintainability | Covered | REQ-003 AC5 | Build-before-test is the mechanism; coverage floor unchanged |
+| Security | **Covered** | REQ-003 AC4 | CSP directive set + placement now has an AC (was unowned, RVW-148) |
+| Performance | Partial | REQ-101 | Two measurement paths now distinguished; still unverified in a browser (TASK-008, pool) |
+| Compatibility | Covered | REQ-005 AC10, REQ-003 AC2 | Desktop browsers; `?reset` still accepts any value (RVW-156, carried) |
+| Usability / Accessibility | **Not touched this sprint** | — | REQ-004 AC6 stays as sprint 2 left it; A11y polish is TASK-015 (pool) |
+| Functionality | Covered | REQ-001..REQ-004, REQ-101 | No new feature this sprint — TASK-012/REQ-006 wait for sprint 4 |
 
 ## Open Questions
 
-_Only `status: pending` questions are carried. **One pending:** `OQ-006`. The five earlier questions
-are resolved — OQ-001/OQ-002 at REQS (`DEC-005`), OQ-003/OQ-004 at PLAN (`DEC-003`/`DEC-004`),
-OQ-005 at DESIGN (`DES-004`, folded into REQ-001 AC7). Their full resolution records stay in
-`docs/intent.md` and `docs/sprints/sprint-01/reqs.md`._
+_**None pending.** Six questions raised so far, six resolved. OQ-001/OQ-002 at REQS (`DEC-005`),
+OQ-003/OQ-004 at PLAN (`DEC-003`/`DEC-004`), OQ-005 at DESIGN (`DES-004`), and **OQ-006 resolved at
+sprint-3 REQS (`DEC-014`)**. The full records stay in `docs/intent.md`; the resolution is repeated
+below because this file was carrying it as pending after it had been decided.
 
 - **OQ-006** — Deadlines with a due-date reminder: which notification depth? In-app reminder only (no permission, works today, deterministic), browser notification while the tab is open (permission prompt, fires only while open), or a reminder that fires while the app is closed (needs a service worker plus a push service, which the static GitHub Pages host cannot provide alone).
   - resolves_in: REQS
   - impact: scope-shaping
-  - status: pending
+  - status: resolved
   - raised_at: "2026-12-11 (user request; TASK-012, DEC-012)"
-  - resolved_at: ""
-  - resolved_in: ""
-  - answer: ""
-  - answered_by: ""
-  - confidence: ""
-  - traces: [DEC-012, TASK-012]
+  - resolved_at: "2026-12-11"
+  - resolved_in: REQS
+  - answer: "Option B — the Notification API fires while the app is open, with the in-app indicator kept as fallback. Permission is requested at a user gesture; a denial degrades silently. No service worker, no push service, so DEC-003/DEC-004 survive. Revised same day from option A at the user's call."
+  - answered_by: user
+  - confidence: Verified (user decision; DEC-014 rewritten rather than duplicated)
+  - traces: [DEC-012, DEC-014, TASK-012, REQ-006]
   - constraint: "Deadlines were an explicit out-of-scope boundary in INT-001; the 6-point envelope is fully allocated (sprint 1 = 3, sprint 2 = 3), so this is the first candidate for sprint 3. The answer changes the data model (a `deadline` field on `Application`), the validated read path (DEC-011 payload contract and the 500-entry cap), and whether 'no backend' survives as a boundary."
   - blocking_note: "`RVW-153` must be settled before a required `deadline` field lands, or every stored entry fails validation on first load (sprint-2 review, MEDIUM)."
