@@ -112,6 +112,123 @@ describe('TST-013 the built app has no server tier and no third-party origin', (
 })
 
 /**
+ * TST-037 — the built app carries a CSP placed before any script
+ *
+ * Validates: REQ-003 (AC3) · enforces DES-009 / DEC-010 (RVW-112)
+ * Enforces: a production-only meta CSP injected at build, ordered **before** Vite's
+ *           module script
+ * Given: a completed `npm run build`
+ * When: `dist/index.html` is read
+ * Then: the policy is present, its directive set is exactly DEC-010's, `style-src`
+ *       carries no `'unsafe-inline'`, and the tag precedes the first `<script>`
+ * Level: policy
+ *
+ * The ordering assertion is the point, not a nicety: a browser applies a meta policy
+ * from the place it is parsed, so a tag emitted after Vite's module script would be a
+ * policy that silently governs nothing — exactly the trap RVW-112 named, and why the
+ * implementation uses a `head-prepend` tag descriptor instead of a string replace.
+ * The directive set is written out here rather than imported from `vite.config.ts`;
+ * a test that reads its expectation from the code under test cannot fail a widening
+ * of that code (RVW-130 — the concession, if ever needed, must be an explicit edit here
+ * plus a DEC-010 amendment, not a silent consequence of the plugin).
+ */
+const EXPECTED_CSP_DIRECTIVES = [
+  "default-src 'self'",
+  "script-src 'self'",
+  "object-src 'none'",
+  "base-uri 'none'",
+  "form-action 'none'",
+  "img-src 'self' data:",
+  "style-src 'self'",
+]
+
+/** The `<meta>` tag carrying the policy, and its `content` attribute, or `null`. */
+function cspMetaTag(html: string): { tag: string; content: string } | null {
+  const tags = html.match(/<meta\b[^>]*>/gi) ?? []
+  const tag = tags.find((candidate) => /http-equiv="Content-Security-Policy"/i.test(candidate))
+  const content = tag?.match(/\bcontent="([^"]*)"/i)
+
+  return tag && content ? { tag, content: content[1] } : null
+}
+
+/**
+ * Vite writes the attribute value HTML-encoded — `'self'` lands as `&#39;self&#39;` — and
+ * the browser decodes character references inside an attribute value before it parses
+ * the policy. The comparison has to model that decode, or it would be testing the
+ * serialisation of the attribute rather than the policy a browser receives.
+ */
+function decodeAttributeValue(value: string): string {
+  return value
+    .replace(/&#(?:39|x27);/gi, "'")
+    .replace(/&quot;/gi, '"')
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&amp;/gi, '&')
+}
+
+/** The policy as a comparable directive list: whitespace collapsed, `;`-separated. */
+function directivesOf(content: string): string[] {
+  return decodeAttributeValue(content)
+    .replace(/\s+/g, ' ')
+    .split(';')
+    .map((directive) => directive.trim())
+    .filter((directive) => directive !== '')
+    .sort()
+}
+
+describe('TST-037 the built app carries a CSP placed before any script', () => {
+  // Same convention as TST-013: without a build the checks are skipped with a printed
+  // reason, never silently reported as passing.
+  const hasBuild = existsSync(DIST_INDEX)
+  const skipWithoutBuild = (context: { skip: () => void }): boolean => {
+    if (hasBuild) return false
+    console.log(
+      `TST-037 skipped — ${DIST_INDEX} does not exist. Run "npm run build" before this suite to execute the CSP assertion.`,
+    )
+    context.skip()
+    return true
+  }
+
+  it('TST-037 emits the exact DEC-010 directive set', (context) => {
+    if (skipWithoutBuild(context)) return
+
+    const meta = cspMetaTag(source(DIST_INDEX))
+
+    expect(meta).not.toBeNull()
+    // Sorted, order-insensitive comparison of the whole set: an added, removed or
+    // widened directive all fail here, which is what "exactly" has to mean.
+    expect(directivesOf(meta!.content)).toEqual([...EXPECTED_CSP_DIRECTIVES].sort())
+  })
+
+  it('TST-037 needs no unsafe-inline in style-src', (context) => {
+    if (skipWithoutBuild(context)) return
+
+    const meta = cspMetaTag(source(DIST_INDEX))
+    const styleSrc = directivesOf(meta?.content ?? '').find((directive) =>
+      directive.startsWith('style-src'),
+    )
+
+    expect(styleSrc).toBe("style-src 'self'")
+    expect(styleSrc).not.toContain("'unsafe-inline'")
+  })
+
+  it('TST-037 places the policy before the first script', (context) => {
+    if (skipWithoutBuild(context)) return
+
+    const html = source(DIST_INDEX)
+    const meta = cspMetaTag(html)
+    const policyAt = meta ? html.indexOf(meta.tag) : -1
+    const scriptAt = html.indexOf('<script')
+
+    expect(policyAt).toBeGreaterThanOrEqual(0)
+    expect(scriptAt).toBeGreaterThanOrEqual(0)
+    // Both offsets are positive here, so `indexOf(csp) < indexOf('<script')` is a real
+    // ordering claim rather than two -1s comparing equal.
+    expect(policyAt).toBeLessThan(scriptAt)
+  })
+})
+
+/**
  * TST-038 — `storage.ts` obeys the DEC-008 mechanism rules
  *
  * Validates: REQ-003 (AC3) · enforces DEC-008, DEC-011
