@@ -5,7 +5,7 @@ version: 1
 id: PLN-002
 sprint: 2
 mode: full
-status: active                            # activated 2026-12-10 on user approval
+status: completed                         # delivered 2026-12-11 as v0.2.0
 goal: "Day 6 — advance a status, survive a reload, publish the app to GitHub Pages."
 
 tasks:
@@ -60,7 +60,10 @@ workflow:
     - activity: fix
       completed_at: "2026-12-11T12:30:00Z"
       notes: "3 findings fixed: RVW-140 write-side cap (DEC-013), RVW-141 re-announcement, RVW-178 TST-015 encoded. 112/112, lines 96.84%. All HIGH closed; 20 MEDIUM/LOW remain open and are carried, not hidden"
-  active: deliver
+    - activity: deliver
+      completed_at: "2026-12-11T11:35:00Z"
+      notes: "v0.2.0 tagged and pushed; integration squash-merged and main merged --no-ff; branches and worktrees cleaned with backup tags. Pages deploy green on the first run; URL 200, CSP served, bundle executes under policy with zero violations. Interactive reload at the live URL owned by TASK-013 (RVW-147)"
+  active: null
   pending: []
   skipped: []
 
@@ -91,4 +94,4 @@ risks:
     mitigation: "TESTS decides whether to add Playwright or extend scripts/smoke-dev.mjs; do not let PRODUCE claim E2E coverage it lacks."
 
 created: "2026-12-10T14:53:49Z"
-updated: "2026-12-11T09:42:00Z"
+updated: "2026-12-11T11:35:00Z"

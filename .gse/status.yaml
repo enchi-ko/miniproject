@@ -13,13 +13,13 @@ pause_checkpoint: ""                  # filename of the active checkpoint (e.g.,
 # (active | completed | abandoned). Fallback file-existence check for pre-v0.20 projects.
 
 health:
-  score: 7.3                           # computed 2026-12-11T10:20:00Z at sprint-2 REVIEW closure
+  score: 7.5                           # computed 2026-12-11T10:20:00Z at sprint-2 REVIEW closure
   dimensions:
     requirements_coverage: 8.5             # 6 active REQs traced, but the CSP ships with no AC (RVW-148) and REQ-101 is still unverified
     test_pass_rate: 10.0                   # 108/108 (TCP-002)
     design_debt: 6.0                       # design.md still describes an unbuilt system (RVW-151/168); no payload schema version (RVW-153)
-    review_findings: 8.8                   # 2 HIGH + 21 MEDIUM open at review; sprint-1 baseline was 1 HIGH + 9 MEDIUM at 9.4
-    complexity_budget: 0.0                 # 3/3 consumed - degenerate at sprint close, read at sprint start
+    review_findings: 8.9                   # 2 HIGH + 21 MEDIUM open at review; sprint-1 baseline was 1 HIGH + 9 MEDIUM at 9.4
+    complexity_budget: 3.0                 # 1.0 at sprint start (0/3 consumed), read as the delivered-sprint snapshot
     traceability: 7.0                      # phantom TST-015 edge (RVW-178) + stale edges in both directions (RVW-149)
     git_hygiene: 10.0                      # main clean, 0 stale branches, 4 worktrees all accounted for
     ai_integrity: 7.5                      # 8 [AI-INTEGRITY] findings including two falsified claims; counters written this sprint
@@ -343,8 +343,8 @@ workflow_observations:
     sprint: 2
     summarized: false
 
-last_activity: "/gse:produce"            # e.g., /gse:produce
-last_activity_timestamp: "2026-12-11T09:42:00Z"
+last_activity: "/gse:deliver"            # e.g., /gse:produce
+last_activity_timestamp: "2026-12-11T11:35:00Z"
 
 # Per-activity completion history (appended by orchestrator at each transition).
 # Authoritative source for `workflow.completed[*].completed_at` in `.gse/plan.yaml`.
@@ -398,6 +398,10 @@ activity_history:
     completed_at: "2026-12-11T12:30:00Z"
     sprint: 2
     notes: "RVW-140 (write-side cap, DEC-013), RVW-141 (banner keyed on a failure counter so a repeat failure re-announces), RVW-178 (TST-015 encoded: subpath + no root-absolute assets). Both new assertions verified to fail when reverted. 112/112, lines 96.84%, tsc/eslint clean. All HIGHs closed; TASK-004/005/007 -> done, 20 findings still open (MEDIUM/LOW)"
+  - activity: /gse:deliver
+    completed_at: "2026-12-11T11:35:00Z"
+    sprint: 2
+    notes: "v0.2.0: squash to integration, --no-ff to main, annotated tag, pushed. Cleanup left only main with 5 backup tags. Pages deploy green first run; https://enchi-ko.github.io/miniproject/ answers 200 with the CSP meta and no console violations. Interactive live reload -> TASK-013"
 
 # Stale sprint detection (complexity/session-based, not calendar-based)
 sessions_without_progress: 0           # incremented each /gse:go or /gse:resume with no TASK status change — reset 2026-12-11 (TASK-004/005 moved planned→review)

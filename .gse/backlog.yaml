@@ -19,15 +19,15 @@ items:
       implements: []
       derives_from: [INT-001]
     acceptance_criteria: 'Clicking "Acme" while Pending moves it to Applied and updates the chips to Pending 1, Applied 2. Offer is the last advanceable status (pending OQ-002). Visible label is "Pending to Applied" (a substring of the accessible name); the control is a bordered button in theme.text with pointer cursor, hover and a visible focus ring, while the chips stay inert pills; at Interview->Offer focus moves to the row via li tabIndex=-1; success is announced in the existing role=status region (preview RVW-120/121/124/126).'
-    status: done
+    status: delivered
     requires_review: true
-    delivered_at: null
+    delivered_at: "2026-12-11T11:35:00Z"
     completed_at: "2026-12-11T12:30:00Z"
     origin: user
     origin_ref: INT-001
     git:
       branch: gse/sprint-02/feat/advance-status
-      branch_status: merged
+      branch_status: deleted
       worktree: .worktrees/sprint-02-feat-advance-status
       worktree_status: active
       last_commit: "de978b7"
@@ -53,15 +53,15 @@ items:
       implements: []
       derives_from: [INT-001, DEC-004]
     acceptance_criteria: 'Add 2 applications, reload the page — both are still present with their statuses. Banner sits between the chips and the list and mounts only when a save fails, using two fixed strings that name the cause, the consequence and that earlier data is intact; empty-state copy is neutral ("No applications to show") so a discarded payload is not asserted as first-run; ?reset uses removeItem only and strips the parameter (preview RVW-122/123/125).'
-    status: done
+    status: delivered
     requires_review: true
-    delivered_at: null
+    delivered_at: "2026-12-11T11:35:00Z"
     completed_at: "2026-12-11T12:30:00Z"
     origin: user
     origin_ref: INT-001
     git:
       branch: gse/sprint-02/feat/persistence
-      branch_status: merged
+      branch_status: deleted
       worktree: .worktrees/sprint-02-feat-persistence
       worktree_status: active
       last_commit: "62e167e"
@@ -121,15 +121,15 @@ items:
       implements: []
       derives_from: [INT-001, DEC-003]
     acceptance_criteria: 'The app is reachable at its GitHub Pages URL; adding an application there, reloading, and seeing it survive works in a normal browser. the served HTML carries the CSP meta and the browser console shows no CSP violation across load, add, advance and reload (DEC-010 enforcement is verified here, not by an automated test — RVW-137).'
-    status: done
+    status: delivered
     requires_review: true
-    delivered_at: null
+    delivered_at: "2026-12-11T11:35:00Z"
     completed_at: "2026-12-11T12:30:00Z"
     origin: user
     origin_ref: DEC-003
     git:
       branch: gse/sprint-02/chore/pages-publish
-      branch_status: active
+      branch_status: deleted
       worktree: .worktrees/sprint-02-chore-pages-publish
       worktree_status: active
       last_commit: "f652565"
@@ -318,3 +318,38 @@ items:
       summary: null
     created: "2026-12-11T09:31:00Z"
     updated: "2026-12-11T09:31:00Z"
+
+  - id: TASK-013
+    title: "Verify the live Pages URL end to end (add, advance, reload)"
+    description: "Owner for the acceptance fact TASK-007 could not prove before the merge: the deployed page must accept an application, advance it, and still show it after a reload, with no CSP violation in the console. Raised by RVW-147 (a check assigned to an activity has no owner) and the coach's closure advice. The deploy itself is green and the URL answers; this is the interactive half."
+    artefact_type: test
+    sprint: null
+    priority: must
+    complexity: 1
+    traces:
+      implements: [REQ-005, REQ-003]
+      derives_from: [RVW-147, TCP-002, DEC-010]
+    acceptance_criteria: "A campaign record (TCP-003) shows: the URL answers 200; a new application is added through the form in a real browser; it advances one step; after a reload it is still present with its status; the console shows zero CSP violations. Recorded against https://enchi-ko.github.io/miniproject/ with the tag it was tested on."
+    status: open
+    requires_review: false
+    delivered_at: null
+    completed_at: null
+    origin: review
+    origin_ref: RVW-147
+    git:
+      branch: null
+      branch_status: null
+      worktree: null
+      worktree_status: null
+      last_commit: null
+      uncommitted_changes: 0
+    github_issue: null
+    test_evidence:
+      status: absent
+      campaign_ref: null
+      timestamp: null
+      pass_rate: null
+      code_coverage: null
+      summary: null
+    created: "2026-12-11T11:35:00Z"
+    updated: "2026-12-11T11:35:00Z"
