@@ -354,6 +354,22 @@ workflow_observations:
     timestamp: "2026-12-11T09:45:00Z"
     sprint: 2
     summarized: true
+  - axis: sustainability
+    moment: "/gse:pause end-of-session"
+    observation: "advise (medium) - one continuous session absorbed two sprint deliveries, a recomputing COMPOUND, INTEGRATE and a 12-slide deck; the compression stayed invisible because both budgets closed 3/3 and nothing priced the day. Recommended: the next session is planning-only (M1 remediation Gate first), leaving PRODUCE to a fresh session."
+    evidence: "sprint-2 deliver 12:35Z and sprint-3 deliver 14:40Z same session; last hour: 3 CI runs (2 red), 2 hotfixes, tag v0.3.1"
+    severity: medium
+    timestamp: "2026-12-11T14:05:00Z"
+    sprint: 3
+    summarized: false
+  - axis: engagement_pattern
+    moment: "/gse:pause end-of-session"
+    observation: "advise (medium) - below threshold and mis-measured: this user pushes back by rewriting defaults downstream (OQ-006 A->B, merge-first declined, compound ordered to recompute, second adversarial pass demanded) rather than selecting Discuss at Gates. Recommended: do not read sprint-3 value as a measurement; weigh an override/amendment rate beside Gate responses when M4c reaches sprint-4 planning."
+    evidence: "consecutive_acceptances 1, last written 10:01:17Z before sprint 3, 9 transitions unwritten; 0 Discuss selections across ~19 Gates"
+    severity: medium
+    timestamp: "2026-12-11T14:05:00Z"
+    sprint: 3
+    summarized: false
 
   - axis: sustainability
     moment: "activity_closure:/gse:fix"
