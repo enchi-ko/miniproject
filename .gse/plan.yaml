@@ -58,10 +58,10 @@ workflow:
       completed_at: "2026-12-11T10:20:00Z"
       notes: "6 isolated perspectives + devil's advocate: 45 findings (2 HIGH, 21 MEDIUM, 22 LOW). Both HIGHs orchestrator-verified at source. RVW-178 (phantom TST-015 edge) is the sharpest: REQ-003 AC2, the precondition for the Pages publish, is asserted by nothing. Review inserted fix at the head of pending"
     - activity: fix
-      completed_at: "2026-12-11T12:30:00Z"
+      completed_at: "2026-12-11T10:18:00Z"
       notes: "3 findings fixed: RVW-140 write-side cap (DEC-013), RVW-141 re-announcement, RVW-178 TST-015 encoded. 112/112, lines 96.84%. All HIGH closed; 20 MEDIUM/LOW remain open and are carried, not hidden"
     - activity: deliver
-      completed_at: "2026-12-11T11:35:00Z"
+      completed_at: "2026-12-11T10:20:00Z"
       notes: "v0.2.0 tagged and pushed; integration squash-merged and main merged --no-ff; branches and worktrees cleaned with backup tags. Pages deploy green on the first run; URL 200, CSP served, bundle executes under policy with zero violations. Interactive reload at the live URL owned by TASK-013 (RVW-147)"
   active: null
   pending: []

@@ -266,7 +266,7 @@ workflow_observations:
     severity: none
     timestamp: "2026-12-10T14:58:07Z"
     sprint: 2
-    summarized: false
+    summarized: true
   - axis: sustainability
     moment: "/gse:go after recovery check"
     observation: "skip - coach not invoked at this resume: the session was paused and resumed within the same working session minutes apart, and both the pause-time end-of-session check and the sprint-promotion check returned no output. A third invocation minutes later would duplicate, not inform. Recorded so the skip is traceable rather than silent."
@@ -274,7 +274,7 @@ workflow_observations:
     severity: none
     timestamp: "2026-12-10T15:33:37Z"
     sprint: 2
-    summarized: false
+    summarized: true
   - axis: sustainability
     moment: "activity_closure:/gse:produce (TASK-007)"
     observation: "advise (high) - sprint closed 3/3 with zero reserve while REVIEW (3 tasks) and DELIVER remain, on a day with a 15:30 freeze and 16:30 demo, and TASK-007's last acceptance fact can only be proven after the merge. Recommended: treat the merge as the trigger for the Pages run rather than the reward for finishing; triage REVIEW today, repair tomorrow; if the run is not green by 15:30, demo the local production build and say that it is the local build."
@@ -282,7 +282,7 @@ workflow_observations:
     severity: high
     timestamp: "2026-12-11T09:45:00Z"
     sprint: 2
-    summarized: false
+    summarized: true
     adopted: "partly - deploy is now on the DELIVER critical path with an immediate URL check, and the local-build fallback is pre-agreed; REVIEW/DELIVER order is NOT reordered, because an unreviewed merge is a Hard guardrail"
   - axis: sprint_velocity
     moment: "activity_closure:/gse:produce (TASK-007)"
@@ -291,7 +291,7 @@ workflow_observations:
     severity: high
     timestamp: "2026-12-11T09:45:00Z"
     sprint: 2
-    summarized: false
+    summarized: true
   - axis: process_deviation
     moment: "activity_closure:/gse:produce (TASK-007)"
     observation: "advise (high) - the P15/P16 integrity counters had never been written (9 transitions, counters_last_write empty, across two sprints), recorded at sprint-1 review and unmoved since; consecutive_acceptances/pushback_dismissed were therefore inert and engagement_pattern could not tell 'accepted without reading' from 'no pushback'. Recommended: make it executable or record a DEC that says the project does not use them."
@@ -299,7 +299,7 @@ workflow_observations:
     severity: high
     timestamp: "2026-12-11T09:45:00Z"
     sprint: 2
-    summarized: false
+    summarized: true
     resolved_at: "2026-12-11T10:01:17Z"
     resolution: "made executable - counters.py incr consecutive_acceptances on the Inform-tier acceptance Gate; backstop re-run returns stale:false, transitions_since_last_write:0, last_write 2026-12-11T10:01:17Z. First actual counter write in the project's history"
   - axis: workflow_health
@@ -309,7 +309,7 @@ workflow_observations:
     severity: none
     timestamp: "2026-12-11T09:45:00Z"
     sprint: 2
-    summarized: false
+    summarized: true
   - axis: quality_trends
     moment: "activity_closure:/gse:produce (TASK-007)"
     observation: "skip - insufficient history for a trend (sprint-2 review not yet run; threshold >= 3 sprints). Intra-sprint signal is monotone: pass 100% at all three closures, suite 61->76->105->108, lines 95.3->96.8->96.8. Re-evaluate at sprint-2 review closure."
@@ -317,7 +317,7 @@ workflow_observations:
     severity: none
     timestamp: "2026-12-11T09:45:00Z"
     sprint: 2
-    summarized: false
+    summarized: true
   - axis: engagement_pattern
     moment: "activity_closure:/gse:produce (TASK-007)"
     observation: "skip - unreadable signal: the counter this axis reads was inert (see process_deviation). ~19 Gates with 0 Discuss selections is suggestive of an acceptance streak but cannot be distinguished from an unwritten counter. No acceptance-streak warning emitted on this evidence."
@@ -325,7 +325,7 @@ workflow_observations:
     severity: none
     timestamp: "2026-12-11T09:45:00Z"
     sprint: 2
-    summarized: false
+    summarized: true
   - axis: profile_calibration
     moment: "activity_closure:/gse:produce (TASK-007)"
     observation: "skip - second observation of the same signal, threshold 3, still inferred rather than measured. Explicitly do NOT propose /gse:hug --update this sprint; re-surface at sprint 3 once the counters write, or the recommendation rests on a counter known to be empty."
@@ -333,7 +333,7 @@ workflow_observations:
     severity: none
     timestamp: "2026-12-11T09:45:00Z"
     sprint: 2
-    summarized: false
+    summarized: true
   - axis: pedagogy
     moment: "activity_closure:/gse:produce (TASK-007)"
     observation: "skip - this axis fires at activity start, not at closure. Sprint-2 preamble budget: 1 of 3 slots left (LRN-001 accepted; 'traceability as an executable claim' declined not-now, sprint-1 scoped so re-offerable). Carry the traceability topic to sprint 3's first activity start; do not spend the last slot as a closure aside."
@@ -341,7 +341,7 @@ workflow_observations:
     severity: none
     timestamp: "2026-12-11T09:45:00Z"
     sprint: 2
-    summarized: false
+    summarized: true
 
   - axis: sustainability
     moment: "activity_closure:/gse:fix"
@@ -351,7 +351,7 @@ workflow_observations:
     adopted: "yes - TASK-013 created, TCP-002 amended with post-deploy facts, local-build fallback pre-agreed for 15:00"
     timestamp: "2026-12-11T12:35:00Z"
     sprint: 2
-    summarized: false
+    summarized: true
   - axis: quality_trends
     moment: "activity_closure:/gse:fix"
     observation: "advise (medium) - 45 findings for 3 points against sprint 1's 10, both HIGHs in the storage write path with five siblings open (RVW-183/153/154/150/169). Recommended: open sprint 3 with storage.ts as one ~2 pt contract task and build-before-test ahead of it."
@@ -359,7 +359,7 @@ workflow_observations:
     severity: medium
     timestamp: "2026-12-11T12:35:00Z"
     sprint: 2
-    summarized: false
+    summarized: true
   - axis: sprint_velocity
     moment: "activity_closure:/gse:fix"
     observation: "skip - deliberately not repeated: budget-shape advice emitted twice at high severity with no adoption. A third emission inside the sprint is saturation; it stands as the first item at sprint-3 planning."
@@ -367,7 +367,7 @@ workflow_observations:
     severity: none
     timestamp: "2026-12-11T12:35:00Z"
     sprint: 2
-    summarized: false
+    summarized: true
   - axis: profile_calibration
     moment: "activity_closure:/gse:fix"
     observation: "skip - third observation is counter-evidence, not drift: merge-first reordering declined on guardrail grounds, 20 findings carried visibly, mutation evidence demanded before trusting new assertions."
@@ -375,7 +375,7 @@ workflow_observations:
     severity: none
     timestamp: "2026-12-11T12:35:00Z"
     sprint: 2
-    summarized: false
+    summarized: true
   - axis: engagement_pattern
     moment: "activity_closure:/gse:fix"
     observation: "skip - below threshold and finally readable: consecutive_acceptances 1 against 5, pushback_dismissed 0, counter substrate writing."
@@ -383,7 +383,7 @@ workflow_observations:
     severity: none
     timestamp: "2026-12-11T12:35:00Z"
     sprint: 2
-    summarized: false
+    summarized: true
   - axis: workflow_health
     moment: "activity_closure:/gse:fix"
     observation: "skip - sequence held: 9 of 10 expected plus the one documented dynamic insertion. The 3-of-45 FIX outcome is visible in review statuses and review_findings_open 20, not laundered."
@@ -391,7 +391,7 @@ workflow_observations:
     severity: none
     timestamp: "2026-12-11T12:35:00Z"
     sprint: 2
-    summarized: false
+    summarized: true
   - axis: process_deviation
     moment: "activity_closure:/gse:fix"
     observation: "skip - one class recurring a second time, below first-class threshold, actionable half emitted under quality_trends: review-driven work leaves with no point value and no owning item. Counter-signal: FIX executed the revert-watch-fail-restore discipline. A third sprint of this shape becomes a DEC."
@@ -399,7 +399,7 @@ workflow_observations:
     severity: none
     timestamp: "2026-12-11T12:35:00Z"
     sprint: 2
-    summarized: false
+    summarized: true
   - axis: pedagogy
     moment: "activity_closure:/gse:fix"
     observation: "skip - axis fires at activity start. 1 of 3 slots remains; the traceability topic now has a sharper specimen in RVW-178. Carry to sprint 3."
@@ -407,7 +407,74 @@ workflow_observations:
     severity: none
     timestamp: "2026-12-11T12:35:00Z"
     sprint: 2
-    summarized: false
+    summarized: true
+  # --- Sprint 2 summaries (written by /gse:compound Step 2.7, 2026-12-11) -----------
+  # One entry per axis that fired during sprint 2; the raw entries above are retained
+  # and marked summarized: true, so the signal is preserved without being re-summarized.
+  - axis: sprint_velocity
+    sprint: 2
+    summarized: true
+    timestamp: "2026-12-11T13:10:00Z"
+    summary_text: "3/3 budget closed before REVIEW, both sprints at exactly 100% of a 3-point ceiling while the review-driven work they generated carried zero points. Budget-shape advice emitted twice at high severity (sprint-1 review, TASK-007 closure) and adopted neither time; the third emission at FIX was deliberately withheld as saturation."
+    key_observations: ["coach advisories 09:45Z and 12:35Z", "plan-summary.md Coherence budget_pressure", "T1 of sprint-2 compound"]
+    severity_trend: degrading
+    count_raw_entries: 2
+  - axis: sustainability
+    sprint: 2
+    summarized: true
+    timestamp: "2026-12-11T13:10:00Z"
+    summary_text: "Two high-severity advisories about an unowned post-delivery fact: the last acceptance fact of TASK-007 had no owner and no re-check trigger. Partly adopted at 09:45Z (deploy on the DELIVER critical path, local-build fallback pre-agreed), fully adopted at 12:35Z with TASK-013 + TCP-002 amendment + TCP-003 closure. First complete advise -> artefact -> evidence chain of the project."
+    key_observations: ["RVW-147", "TASK-013", "TCP-003", "T4 of sprint-2 compound"]
+    severity_trend: improving
+    count_raw_entries: 3
+  - axis: quality_trends
+    sprint: 2
+    summarized: true
+    timestamp: "2026-12-11T13:10:00Z"
+    summary_text: "Finding density 4.5x sprint 1 on the same budget: 45 findings for 3 points (10 in sprint 1), both HIGHs in the storage write path with five open siblings. Intra-sprint suite growth monotone (61 -> 76 -> 105 -> 108, lines 95.3 -> 96.8 -> 96.84) but RVW-143/184 show the count cannot distinguish ran from skipped."
+    key_observations: ["review.md 45 findings", "RVW-183/153/154/150/169", "RVW-143", "RVW-184"]
+    severity_trend: degrading
+    count_raw_entries: 2
+  - axis: process_deviation
+    sprint: 2
+    summarized: true
+    timestamp: "2026-12-11T13:10:00Z"
+    summary_text: "Integrity counters went from never-written to writing (first write in project history 10:01:17Z) and the coach's advisory closed it. One class recurs: review-driven work leaves with no point value and no owning item - counter-signal was FIX executing revert-watch-fail-restore discipline. No Type: methodology-deviation DEC was written in sprint 2, down from three in sprint 1."
+    key_observations: ["counters_last_write 2026-12-11T10:01:17Z", "RVW-181", "RVW-182"]
+    severity_trend: improving
+    count_raw_entries: 2
+  - axis: workflow_health
+    sprint: 2
+    summarized: true
+    timestamp: "2026-12-11T13:10:00Z"
+    summary_text: "Sequence held: 10 expected activities, all completed in declared order plus the one protocol-mandated dynamic insertion (fix). Two irregularities recorded rather than smoothed: TASK-007 closed at review with one owed acceptance fact (documented in TCP-002 and carried into DELIVER), and the recorded fix/deliver timestamps are inverted against the commit order."
+    key_observations: ["plan.yaml workflow.completed", "TCP-002 PROVEN/OWED", "O15 of sprint-2 compound"]
+    severity_trend: stable
+    count_raw_entries: 3
+  - axis: engagement_pattern
+    sprint: 2
+    summarized: true
+    timestamp: "2026-12-11T13:10:00Z"
+    summary_text: "Readable for the first time: consecutive_acceptances 1 against a threshold of 5, pushback_dismissed 0, ~19 Gates with 0 Discuss selections. Below threshold, so no acceptance-streak warning emitted - but the counter only became writable 10:01Z, so the value is honest for the second half of the sprint only."
+    key_observations: ["status.yaml counters", "counters_last_write"]
+    severity_trend: stable
+    count_raw_entries: 2
+  - axis: profile_calibration
+    sprint: 2
+    summarized: true
+    timestamp: "2026-12-11T13:10:00Z"
+    summary_text: "Third observation is counter-evidence, not drift: merge-first reordering declined on guardrail grounds, carried findings left visible with statuses intact (42 in review.md, recorded as 20 in state - see compound O16), mutation evidence demanded before new assertions were trusted. Claimed level holds; no /gse:hug --update proposed and none should be."
+    key_observations: ["Gate responses at FIX", "sprint-2 compound Axe 3 competency table"]
+    severity_trend: improving
+    count_raw_entries: 2
+  - axis: pedagogy
+    sprint: 2
+    summarized: true
+    timestamp: "2026-12-11T13:10:00Z"
+    summary_text: "Axis never fired at an activity start: 1 of 3 preamble slots remained unused for the whole sprint. The traceability topic (declined not-now in sprint 1) now has a sharper specimen in RVW-178 and carries to sprint 3 as the strongest candidate, with PROVEN-vs-OWED second."
+    key_observations: ["learning_preambles", "RVW-178", "sprint-2 compound Axe 3"]
+    severity_trend: stable
+    count_raw_entries: 2
 
 last_activity: "/gse:deliver"            # e.g., /gse:produce
 last_activity_timestamp: "2026-12-11T11:35:00Z"
@@ -461,20 +528,24 @@ activity_history:
     sprint: 2
     notes: "45 findings (2 HIGH, 21 MEDIUM, 22 LOW) from 6 isolated perspectives + devil's advocate. Re-verified at source: cap read-only (RVW-140), workflow tokens on build (RVW-155), false re-announcement (RVW-141), phantom TST-015 (RVW-178). Analyst's 'partial' evidence status rejected as out-of-enum. DA argued 2 severities down, both adopted"
   - activity: /gse:fix
-    completed_at: "2026-12-11T12:30:00Z"
+    completed_at: "2026-12-11T10:18:00Z"
     sprint: 2
     notes: "RVW-140 (write-side cap, DEC-013), RVW-141 (banner keyed on a failure counter so a repeat failure re-announces), RVW-178 (TST-015 encoded: subpath + no root-absolute assets). Both new assertions verified to fail when reverted. 112/112, lines 96.84%, tsc/eslint clean. All HIGHs closed; TASK-004/005/007 -> done, 20 findings still open (MEDIUM/LOW)"
   - activity: /gse:deliver
-    completed_at: "2026-12-11T11:35:00Z"
+    completed_at: "2026-12-11T10:20:00Z"
     sprint: 2
     notes: "v0.2.0: squash to integration, --no-ff to main, annotated tag, pushed. Cleanup left only main with 5 backup tags. Pages deploy green first run; https://enchi-ko.github.io/miniproject/ answers 200 with the CSP meta and no console violations. Interactive live reload -> TASK-013"
+  - activity: /gse:compound
+    completed_at: "2026-12-11T10:45:00Z"
+    sprint: 2
+    notes: "3 axes + consolidation + archival. 17 observations -> 6 themes (6 HIGH). Sprint-3 seeded (reqs/design/test-strategy, 6 REQs carried, OQ-006 pending). Traceability: no findings, REQ id guard OK. 3 delivered TASKs archived. Sub-agent flagged 6 contradictions in the sprint's own records - 2 were mine and are corrected here"
 
 # Stale sprint detection (complexity/session-based, not calendar-based)
 sessions_without_progress: 0           # incremented each /gse:go or /gse:resume with no TASK status change — reset 2026-12-11 (TASK-004/005 moved planned→review)
 task_status_snapshot: {TASK-004: review, TASK-005: review, TASK-006: deferred, TASK-007: planned, TASK-008: open, TASK-009: open, TASK-010: open, TASK-011: open}  # map TASK-id → status at the end of the last /gse:go or /gse:resume — comparison source for sessions_without_progress
 
 # Review findings counter (used by hooks)
-review_findings_open: 20
+review_findings_open: 20                     # HIGH+MEDIUM open only, by definition; 42 findings are open in total (20 MEDIUM + 22 LOW)
 
 # /gse:audit history — appended by /gse:audit Step 6 after each audit execution.
 # Used for trend analysis (spec §14 Methodology Audit) and /gse:audit --auto cooldown checks.

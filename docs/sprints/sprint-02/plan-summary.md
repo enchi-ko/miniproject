@@ -45,7 +45,7 @@ No activity was skipped this sprint (`workflow.skipped: []`).
 ## Coherence
 
 - **budget_pressure:** real and material. 3/3 consumed before REVIEW began, so the fix pass had no
-  points to spend; 3 of 45 findings were fixed by an explicit user decision on scope.
+  points to spend; 3 of 45 findings were fixed by an explicit user decision on scope; 42 remained open.
 - **velocity_risk:** flagged by the coach twice (sprint-1 and sprint-2 closures) and not adopted.
   Sprint 3 planning must give carried findings a real point value or the same shape repeats.
 - **significant_scope_drift:** no.
@@ -57,7 +57,7 @@ No activity was skipped this sprint (`workflow.skipped: []`).
 | Tasks delivered | 3 (TASK-004, TASK-005, TASK-007) |
 | Review findings | 45 (2 HIGH, 21 MEDIUM, 22 LOW) — 15 findings per delivered point |
 | Findings fixed before delivery | 3 (both HIGH + the phantom trace edge) |
-| Findings carried | 20 (0 HIGH) |
+| Findings carried | 42 open (0 HIGH, 20 MEDIUM, 22 LOW) |
 | Review rounds | 1, plus 1 FIX pass |
 | Test count | 61 (sprint 1) → 112 |
 | Coverage | 96.84% lines |

@@ -21,7 +21,7 @@ first time it is reachable at **https://enchi-ko.github.io/miniproject/** — un
 Content-Security-Policy that is now asserted by a test rather than asserted in prose.
 
 Three tasks, 3/3 complexity points, 112 tests, 45 review findings of which 3 were fixed before
-delivery and 20 MEDIUM/LOW carried with their statuses visible.
+delivery and 42 left open (none HIGH) with their statuses visible.
 
 ## What's New
 
@@ -51,8 +51,8 @@ delivery and 20 MEDIUM/LOW carried with their statuses visible.
 |---|---|
 | Tests | 112 passing in 16 files (TCP-002 plus the FIX run) |
 | Line coverage | 96.84% (thresholds 60/60 enforced) |
-| Review findings | 45 total · 3 fixed · 0 HIGH open · 20 MEDIUM/LOW carried |
-| Health score | 7.3 / 10 |
+| Review findings | 45 total · 3 fixed · **42 open** (0 HIGH, 20 MEDIUM, 22 LOW) |
+| Health score | 7.5 / 10 |
 | Security | 0 HIGH; CSP enforced and manually probed (inline script and cross-origin fetch both blocked) |
 
 ## Known Issues
