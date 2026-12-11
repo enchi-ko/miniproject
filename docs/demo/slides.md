@@ -97,19 +97,39 @@ documentation per line of code**. That is the methodology's shape, not an accide
 
 ## Strengths
 
-- **…**
-- **…**
-- **…**
+- **The Gate that forced a real decision.** When I had to choose the notification channel for the
+  deadlines feature, the tool did not let the default happen: it put three options in front of me,
+  recorded that I changed it from an in-app reminder to a notification while the tab is open, and wrote
+  the revision down. The decision exists in the project, with my name on it, instead of being absorbed
+  silently into the code.
+
+- **Proof before trust.** Every fix in the last sprint had to be reverted to watch its test fail before
+  anyone believed it. That is uncomfortable and slow, and it is the only reason I can say the over-cap
+  bug is actually fixed: I saw the red test, then the green one.
+
+- **Learning that carried forward.** A lesson I was given on the last day — count the artefacts,
+  timestamp from git, resolve every trace edge — became eight review checks the next time I needed
+  them. It did not stay a note in a folder; it changed what the tool asks me to verify.
 
 ## Weaknesses
 
-- **…**
-- **…**
-- **…**
+- **Its advice repeated instead of acting.** The tool told me three times, across three sprint closes,
+  that the budget should keep a reserve for review work. It also wrote, in a closing document, that the
+  recommendation would become a recorded decision at the next planning Gate. That decision was never
+  written. Advice without a mechanism is a reminder, and I stopped reading it.
 
-<!-- Part 4 is written by the user, in their own words, one answer at a time: three strengths and
-     three weaknesses of GSE-One, each with a moment lived in this project. Left blank on purpose —
-     inventing these would be the exact failure the project spent a sprint fixing. -->
+- **Silence looked like success.** Two of seven review agents returned nothing at all, and in a green
+  report that is indistinguishable from "I found no problems". The same shape appeared in the coach
+  ledger: eight observations, all stamped at the opening of the sprint, none at any of the nine
+  activities that closed. I only know this because someone went looking; the tool reported neither.
+
+- **It rewards finishing over finishing well.** Every sprint closed at exactly three of three points,
+  which looks like discipline. What it actually meant was that the review always happened after the
+  money was spent: eight findings shipped with no owner, and "done" meant "the budget is gone" rather
+  than "the work is good".
+
+<!-- Written from the user's own answers at the closure, 2026-12-11. -->
+
 
 ---
 
