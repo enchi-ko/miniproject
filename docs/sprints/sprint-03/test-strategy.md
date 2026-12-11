@@ -126,6 +126,12 @@ Derived from the **changed** REQs only. Each TST validates one acceptance criter
 
 ## Performance Tests (sprint 3)
 
+> **Implementation status (recorded at sprint-3 COMPOUND):** TST-051 is **declared and not
+> implemented**. It belongs to TASK-008/TASK-013, and no test resolves the id today. It is kept here
+> because deleting a declared check would hide the gap; the register says "owed", not "covered". The
+> deterministic declared-vs-implemented check did not flag it because it only greps `src/` for
+> `TST-NNN` and this one never appears there.
+
 ### TST-051 — Page load stays fast with 500 stored entries
 - **Validates:** REQ-101 (measurement case 2: the page-load path) · **Level:** performance
 - **Given:** `localStorage` seeded with 500 valid entries

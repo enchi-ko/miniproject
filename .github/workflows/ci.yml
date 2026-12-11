@@ -4,9 +4,14 @@
 # command, because the emitted-output assertions (TST-013/TST-015/TST-037) only execute
 # when `dist/index.html` exists. Without a build they call `context.skip()` and the suite
 # reports green while asserting nothing — the vacuous-skip failure mode RVW-143 recorded
-# ("166 tests, 3 skipped" looked like a pass). `CI_REQUIRE_BUILD=1` makes that skip a
-# hard failure inside the specs, and the guard step after the run catches a summary that
-# still reports skipped tests.
+# ("166 tests, 3 skipped" looked like a pass).
+#
+# WHAT THIS WORKFLOW DOES NOT YET DO (TASK-017): it cannot prove the built-output specs
+# ran. On two consecutive runs the shell saw dist/index.html while the vitest process did
+# not, and the env flags below were never observed by the spec. The "fail if any test
+# skipped" guard was withdrawn rather than shipped unproven. The steps that remain are the
+# ones CI can actually prove: a build precedes the suite, and a missing artefact fails with
+# a diagnosis.
 #
 # What this file cannot do: it cannot run. Every claim about it that TST-050 makes is a
 # static reading of the YAML. Only an actual push proves the runner accepts the file, the

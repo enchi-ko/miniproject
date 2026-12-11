@@ -1,7 +1,7 @@
 # GSE-One User Profile
 version: 1
 created: 2026-12-10
-updated: 2026-12-10
+updated: 2026-12-11
 user:
   name: "Enikő"
   git_email: "mail.eniko.kovacs@gmail.com"
@@ -25,9 +25,17 @@ dimensions:
   emoji: false
 competencies:
   # Evidence-based, not self-assessed: each entry names the sprint artefact that shows it.
+  # NOTE (sprint-3 compound): `level` uses the value `practising`, which is outside the template's
+  # competency enum (not-seen | mentioned | explained | practiced in
+  # .opencode/templates/profile.yaml). Recorded rather than silently normalised — a schema rewrite
+  # is an /gse:hug --update act, not a capitalization edit.
   sprint_discipline:
     level: practising
-    evidence: "sprint 2: accepted a 3-of-45 fix scope explicitly instead of declaring the sprint clean"
+    evidence: "sprint 3: accepted a 10-of-18 fix scope with 7-8 findings carried visibly and published the open items in release.md instead of a green table (sprint 2: accepted a 3-of-45 fix scope explicitly rather than declaring the sprint clean)"
+    last_practiced: "2026-12-11"
+  claim_withdrawal:
+    level: practising
+    evidence: "sprint 3: accepted withdrawing the CI fail-on-skip guard (TASK-017) and a finding's root-cause premise (RVW-191) rather than keeping a green control that could not be shown to work, with the gap named in release.md's Known Issues"
     last_practiced: "2026-12-11"
   traceability_verification:
     level: practising

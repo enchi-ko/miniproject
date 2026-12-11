@@ -1,11 +1,9 @@
-# GSE-One Health History
-# Appended by /gse:health. One entry per computed snapshot; never rewritten.
-# Overall score 0-10; dimensions per spec §7.1 (Full mode = 8 dimensions).
-
+# Health history — appended at each /gse:health or sprint close.
+# The complexity_budget dimension reads remaining/total, so a finished sprint always scores
+# 0.0; that artefact is recorded here and excluded when the trend is read (compound M3).
 history:
-  - date: "2026-12-10"
-    sprint: 1
-    phase: LC03
+  - sprint: 1
+    computed_at: "2026-12-10T14:42:38Z"
     overall: 7.8
     dimensions:
       requirements_coverage: 10.0
@@ -16,9 +14,28 @@ history:
       traceability: 7.0
       git_hygiene: 10.0
       ai_integrity: 8.0
-    notes: >
-      Sprint 1 close, first computation (the block had been initialised by /gse:hug and never
-      filled). complexity_budget reads 0 because remaining = 0/3 at sprint close — a degenerate
-      reading of the formula at that instant, to be read at sprint start instead. REQ-101 is
-      implemented but unverified, so requirements_coverage 10 overstates confidence slightly;
-      the honest qualifier lives in reqs.md's Verification status and in TASK-008.
+  - sprint: 2
+    computed_at: "2026-12-11T10:20:00Z"
+    overall: 7.1
+    note: "corrected to 7.3 during sprint-2 DELIVER; recorded here as computed"
+    dimensions:
+      requirements_coverage: 8.5
+      test_pass_rate: 10.0
+      design_debt: 6.0
+      review_findings: 8.6
+      complexity_budget: 0.0
+      traceability: 6.0
+      git_hygiene: 10.0
+      ai_integrity: 7.5
+  - sprint: 3
+    computed_at: "2026-12-11T13:45:00Z"
+    overall: 7.3
+    dimensions:
+      requirements_coverage: 10.0
+      test_pass_rate: 10.0
+      design_debt: 9.0
+      review_findings: 5.6
+      complexity_budget: 0.0
+      traceability: 10.0
+      git_hygiene: 10.0
+      ai_integrity: 6.4
