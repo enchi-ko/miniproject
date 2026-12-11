@@ -322,3 +322,22 @@ describe('TST-044 a failed quarantine blocks the session instead of destroying t
     expect(storedQuarantine()).toBeNull()
   })
 })
+
+describe('RVW-190 an advance after an over-cap load cannot erase the dropped entries', () => {
+  it('refuses the write with the cap reason and leaves the payload byte-identical', () => {
+    // 700 valid entries load as 500; an advance writes save(500), which is UNDER the cap and
+    // therefore passed the length guard. The session guard is what stops the erasure.
+    const entries = Array.from({ length: 700 }, (_, index) => valid(index))
+    seedEnvelope(entries)
+    const before = storedRaw()
+
+    render(<App />)
+    expect(rows()).toHaveLength(500)
+
+    const advance = within(rows()[0]).getByRole('button')
+    fireEvent.click(advance)
+
+    expect(screen.getByRole('alert')).toBeTruthy()
+    expect(storedRaw()).toBe(before)
+  })
+})

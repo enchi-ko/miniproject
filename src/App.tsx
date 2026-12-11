@@ -131,6 +131,10 @@ export function App({ initialApplications }: AppProps = {}) {
   const [failureSeq, setFailureSeq] = useState(0)
   // Cross-tab state (DES-013): `conflict` asks for a reload, `reset` names a removal.
   const [crossTab, setCrossTab] = useState<'conflict' | 'reset' | null>(null)
+  // RVW-193: an affordance with no feedback is still a sentence. 'copied'/'failed' render one
+  // fixed line in the notice region; the clipboard path is otherwise silent, including on a
+  // non-secure context where the API is absent.
+  const [copyStatus, setCopyStatus] = useState<'copied' | 'failed' | null>(null)
   // The raw value this tab last wrote, so its own write is not mistaken for a foreign one.
   const lastWritten = useRef<string | null>(null)
   // Form text typed but not committed: a foreign write while this is true is a lost-update
@@ -161,6 +165,9 @@ export function App({ initialApplications }: AppProps = {}) {
     if (result.ok) {
       lastWritten.current = serialize(next)
       setSaveFailure(null)
+      // RVW-195(a): only a *successful* write ends the intent. Clearing it before the result
+      // let a failed save count as "no intent", so the next foreign write dropped the row.
+      hasUnpersistedIntent.current = false
       // The over-cap notice clears on the next successful save — nothing is at risk
       // (DES-012). The unreadable notice is deliberately NOT cleared here: a benign add
       // must not erase the last visible record of unreadable data (security pass, HIGH).
@@ -185,8 +192,6 @@ export function App({ initialApplications }: AppProps = {}) {
       return result.errors
     }
 
-    // Accepted text is no longer unpersisted intent: it has just been committed.
-    hasUnpersistedIntent.current = false
     commit(result.list)
     const accepted = result.list[result.list.length - 1]
     setAnnouncement(
@@ -264,12 +269,15 @@ export function App({ initialApplications }: AppProps = {}) {
   /** Put the quarantined bytes on the clipboard — a read, never a restore (DES-011). */
   const copyQuarantined = () => {
     const raw = readQuarantine()
-    if (raw === null) return
+    // RVW-193: every exit says what happened. Silence here asks the user to trust a click
+    // before dismissing — and dismissing is when the copy becomes the only record.
+    if (raw === null) return setCopyStatus('failed')
     const clipboard = navigator.clipboard
-    if (clipboard === undefined) return
-    void clipboard.writeText(raw).catch(() => {
-      // A refused clipboard is not a data failure; the copy in storage is unaffected.
-    })
+    if (clipboard === undefined) return setCopyStatus('failed')
+    void clipboard
+      .writeText(raw)
+      .then(() => setCopyStatus('copied'))
+      .catch(() => setCopyStatus('failed'))
   }
 
   /** The only way the unreadable notice disappears without a successful restore. */
@@ -310,6 +318,13 @@ export function App({ initialApplications }: AppProps = {}) {
                 : UNREADABLE_NOTICE_NO_COPY
               : overCapNotice(loadNotice.retained, loadNotice.discarded ?? 0)}
           </span>
+          {copyStatus === null ? null : (
+            <p style={copyStatusStyle} role="status">
+              {copyStatus === 'copied'
+                ? 'Copied — paste it somewhere safe before dismissing.'
+                : 'Could not copy automatically. Select the key above and copy it by hand.'}
+            </p>
+          )}
           {loadNotice.notice === 'unreadable' ? (
             <div style={noticeActionsStyle}>
               <button type="button" style={noticeButtonStyle} onClick={copyQuarantined}>
@@ -402,6 +417,12 @@ const loadNoticeStyle: CSSProperties = {
 }
 
 const noticeActionsStyle = { display: 'flex', flexWrap: 'wrap', gap: theme.spacing.sm } as const
+
+const copyStatusStyle: CSSProperties = {
+  margin: `${theme.spacing.sm} 0 0`,
+  fontSize: '0.9em',
+  color: theme.text,
+}
 
 const noticeButtonStyle: CSSProperties = {
   marginTop: theme.spacing.sm,

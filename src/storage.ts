@@ -119,6 +119,8 @@ export type SaveResult = { ok: true } | { ok: false; reason: SaveFailureReason }
  * first.
  */
 let writeBlocked = false
+/** Why writes are refused this session; the reason the banner must state (RVW-190). */
+let blockedReason: SaveFailureReason = 'unreadable'
 
 /**
  * Control characters are unusable in an id and invisible in a message.
@@ -243,6 +245,7 @@ function classifyPayload(parsed: unknown): PayloadShape {
 function retainValidEntries(entries: readonly unknown[]): {
   retained: Application[]
   validTotal: number
+  truncated: number
 } {
   const retained: Application[] = []
   const seenIds = new Set<string>()
@@ -259,7 +262,10 @@ function retainValidEntries(entries: readonly unknown[]): {
     if (retained.length < ENTRY_LIMIT) retained.push(application)
   }
 
-  return { retained, validTotal }
+  // Entries past RAW_SCAN_LIMIT are never inspected, so their loss cannot be counted exactly.
+  // They are reported as discarded rather than omitted: a count that understates the loss is
+  // the defect AC13/RVW-196 names.
+  return { retained, validTotal, truncated: entries.length - scanLength }
 }
 
 /** The empty result, freshly allocated so no caller can share a mutable list. */
@@ -284,13 +290,21 @@ function quarantine(
   let quarantined = false
   try {
     const existing = store.getItem(QUARANTINE_KEY)
-    if (existing === null || existing === '') store.setItem(QUARANTINE_KEY, raw)
-    quarantined = true
+    if (existing === null || existing === '') {
+      store.setItem(QUARANTINE_KEY, raw)
+      quarantined = true
+    } else {
+      // A copy already exists — but it may be a **different** payload's bytes. Reporting
+      // "quarantined" for it would invite copying the wrong data and would let the next save
+      // overwrite bytes this notice claims are kept (RVW-194). Only an identical copy counts.
+      quarantined = existing === raw
+    }
   } catch {
     quarantined = false
   }
 
   writeBlocked = newerVersion || !quarantined
+  blockedReason = 'unreadable'
 
   return { applications: [], notice: 'unreadable', quarantined }
 }
@@ -309,6 +323,7 @@ function quarantine(
  */
 export function load(): LoadResult {
   writeBlocked = false
+  blockedReason = 'unreadable'
 
   try {
     const store = getStore()
@@ -329,10 +344,18 @@ export function load(): LoadResult {
       return quarantine(store, raw, payload.newerVersion)
     }
 
-    const { retained, validTotal } = retainValidEntries(payload.entries)
-    const discarded = validTotal - retained.length
+    const { retained, validTotal, truncated } = retainValidEntries(payload.entries)
+    // Both causes of read-side loss: valid entries beyond the cap, and raw entries never
+    // scanned (RVW-196). Under-reporting either one defeats AC13.
+    const discarded = validTotal - retained.length + truncated
 
     if (discarded > 0) {
+      // RVW-190: once this read has dropped entries, ANY write would persist the truncated
+      // array and erase the rest — including an advance, which `save()`'s length guard does
+      // not catch because 500 is under the cap. Block the session and carry the truthful
+      // reason, so the banner and the notice agree.
+      writeBlocked = true
+      blockedReason = 'cap'
       return { applications: retained, notice: 'over-cap', discarded, quarantined: false }
     }
 
@@ -385,7 +408,7 @@ export function readQuarantine(): string | null {
  * that refusal is the reason, not an accident (DES-012, DEC-015).
  */
 export function save(list: readonly Application[]): SaveResult {
-  if (writeBlocked) return { ok: false, reason: 'unreadable' }
+  if (writeBlocked) return { ok: false, reason: blockedReason }
 
   try {
     const store = getStore()

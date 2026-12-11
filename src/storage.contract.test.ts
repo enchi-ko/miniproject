@@ -274,3 +274,34 @@ describe('TASK-014 internals', () => {
     expect(loaded.discarded).toBeUndefined()
   })
 })
+
+describe('RVW-194 a second, different unreadable payload is not reported as preserved', () => {
+  it('does not claim a copy it does not hold, and blocks the write', () => {
+    seedRaw('{"broken"')
+    const first = load()
+    expect(first.quarantined).toBe(true)
+
+    // A different payload arrives; the quarantine still holds the FIRST bytes.
+    seedRaw('{"also":"broken"')
+    const second = load()
+
+    expect(second.quarantined).toBe(false)
+    expect(save([])).toEqual({ ok: false, reason: 'unreadable' })
+    expect(storedQuarantine()).toBe('{"broken"')
+  })
+})
+
+describe('RVW-196 the discarded count includes entries past the raw scan limit', () => {
+  it('never under-reports loss for a store larger than RAW_SCAN_LIMIT', () => {
+    const entries = Array.from({ length: 1200 }, (_, index) => ({
+      id: `ok-${index}`, company: 'Acme', role: 'Trainer', status: 'pending',
+    }))
+    seedEnvelope(entries)
+
+    const result = load()
+
+    expect(result.notice).toBe('over-cap')
+    // 1200 valid, 500 retained => 700 dropped. A count of 500 would understate it.
+    expect(result.discarded).toBe(700)
+  })
+})
