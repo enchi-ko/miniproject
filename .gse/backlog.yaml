@@ -87,7 +87,7 @@ items:
     traces:
       implements: [REQ-003]
       derives_from: [DEC-008, RVW-053]
-    acceptance_criteria: "A push triggers the workflow; it installs from the lockfile, runs the suite with thresholds, builds, and fails on lockfile drift. Reproducibility no longer depends on discipline."
+    acceptance_criteria: "A push triggers the workflow; it installs from the lockfile, builds BEFORE testing (so TST-013/TST-015/TST-037 execute instead of calling context.skip() - RVW-143), runs the suite with thresholds, and fails on lockfile drift. The emitted bundle (not only dist/index.html) is scanned for third-party origins (RVW-184). Workflow permissions are scoped per job, so the build job holds neither pages:write nor id-token:write (RVW-155), and deploy is gated to refs/heads/main (RVW-179). Actions are pinned by commit SHA with the version in a comment (RVW-172/185). Reproducibility no longer depends on discipline."
     status: open
     requires_review: true
     delivered_at: null
@@ -251,3 +251,108 @@ items:
       summary: "Live URL driven in headless Chromium over CDP: 3 applications added through the real form, Initech advanced Pending->Applied (control name 'Advance Initech from Pending to Applied'), reload -> 3 rows with unchanged statuses, localStorage holds 3 entries, chips recount Pending 2 / Applied 1 / Total 3, CSP meta present. Residual: console violations not captured in this run"
     created: "2026-12-11T11:35:00Z"
     updated: "2026-12-11T11:35:00Z"
+
+  - id: TASK-014
+    title: "Storage contract: payload schema version and no truncate-then-overwrite"
+    description: "One contract task over src/storage.ts absorbing the whole carried storage family: RVW-153 (no payload schema version, so a future required field invalidates every stored entry), RVW-183 (a 700-entry store loads as 500 and the next write erases 501-700), RVW-154 (cross-tab last-writer-wins with no storage event listener), RVW-150 (the test seed bypasses the write guard), RVW-169 (an unreadable payload is indistinguishable from empty and is then overwritten) and RVW-170 (bidi Cf characters let a rendered company differ from its announced name)."
+    artefact_type: code
+    sprint: null
+    priority: must
+    complexity: 2
+    traces:
+      implements: [REQ-005]
+      derives_from: [RVW-153, RVW-183, RVW-154, RVW-150, RVW-169, RVW-170]
+    acceptance_criteria: 'A stored payload carries a schema version and a documented migration path, OR a DEC records that fields are additive-only and a required field is a deliberate store-wiping change mitigated by ?reset. A store holding more entries than the cap is never silently truncated and then overwritten: the retained set is explicit and the discarded set is announced. Two tabs no longer destroy each other (a storage listener re-reads, or the single-tab assumption is recorded as a DEC). A seeded App does not write to the real store. Bidi formatting characters are refused by the same predicate the form uses. Each clause traces to its RVW and has a test that fails without it.'
+    status: open
+    requires_review: true
+    delivered_at: null
+    completed_at: null
+    origin: assess
+    origin_ref: GAP-01
+    git:
+      branch: null
+      branch_status: null
+      worktree: null
+      worktree_status: null
+      last_commit: null
+      uncommitted_changes: 0
+    github_issue: null
+    test_evidence:
+      status: absent
+      campaign_ref: null
+      timestamp: null
+      pass_rate: null
+      code_coverage: null
+      summary: null
+    created: "2026-12-11T11:40:00Z"
+    updated: "2026-12-11T11:40:00Z"
+
+  - id: TASK-015
+    title: "Accessibility and copy polish on the advance control and failure banner"
+    description: "The UX pass left three LOW items unfixed (RVW-173/174/175): the accessible name omits the role so two applications at the same company and status expose identical button names; an advance may be announced twice to assistive tech (the focused button name changes and the polite region speaks); the primary action is ~26px tall, below the 44x44 touch guideline. Also RVW-180, the unreported case where a failed save is followed by a polite region announcing the write as successful."
+    artefact_type: code
+    sprint: null
+    priority: should
+    complexity: 1
+    traces:
+      implements: [REQ-005]
+      derives_from: [RVW-173, RVW-174, RVW-175, RVW-180]
+    acceptance_criteria: 'The advance control accessible name includes company, role and target status while the visible label remains a contiguous substring. A failed save does not emit a success sentence in the status region: one message states the change was not saved. The control meets a 44x44 target at desktop zoom without changing the approved visual grammar. A screen-reader pass records what is announced on advance and on failure.'
+    status: open
+    requires_review: true
+    delivered_at: null
+    completed_at: null
+    origin: assess
+    origin_ref: GAP-01
+    git:
+      branch: null
+      branch_status: null
+      worktree: null
+      worktree_status: null
+      last_commit: null
+      uncommitted_changes: 0
+    github_issue: null
+    test_evidence:
+      status: absent
+      campaign_ref: null
+      timestamp: null
+      pass_rate: null
+      code_coverage: null
+      summary: null
+    created: "2026-12-11T11:40:00Z"
+    updated: "2026-12-11T11:40:00Z"
+
+  - id: TASK-016
+    title: "Records hygiene: make the state files say what is true"
+    description: "Carried from the ASSESS scan and LRN-002. status.yaml carries two learning_preambles keys, so writes can land in discarded space (this happened three times during sprint 2 closure). Four artefacts claim a status they never earned (sprint-02 test-strategy draft though approved; compound and alignment draft after closure; release.md has no status field). review_findings_open reads 20 where 42 findings are open (correct by definition, misleading in prose). One stale remote branch remains. origin/gse/sprint-02/chore/pages-publish points at commits already in main."
+    artefact_type: config
+    sprint: null
+    priority: should
+    complexity: 1
+    traces:
+      implements: [REQ-005]
+      derives_from: [LRN-002, RVW-166, RVW-181]
+    acceptance_criteria: 'status.yaml has exactly one learning_preambles key and it parses with all entries. Every sprint artefact frontmatter states a status an activity actually produced. The findings counter and the prose that quotes it cannot disagree: either both derive from review.md, or the prose states the breakdown. The stale remote branch is deleted. A short note records which of these are checkable by a command, so the next sprint can automate rather than remember.'
+    status: open
+    requires_review: true
+    delivered_at: null
+    completed_at: null
+    origin: assess
+    origin_ref: GAP-01
+    git:
+      branch: null
+      branch_status: null
+      worktree: null
+      worktree_status: null
+      last_commit: null
+      uncommitted_changes: 0
+    github_issue: null
+    test_evidence:
+      status: absent
+      campaign_ref: null
+      timestamp: null
+      pass_rate: null
+      code_coverage: null
+      summary: null
+    created: "2026-12-11T11:40:00Z"
+    updated: "2026-12-11T11:40:00Z"
