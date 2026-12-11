@@ -9,10 +9,13 @@
 # deliberately NOT here: they live in TASK-009 (the CI workflow), kept separate so a red
 # test suite does not block a hotfix deploy and so the deploy job stays short.
 #
-# Action majors are pinned below and are the current majors for Node 20+ runners:
-# checkout@v4, setup-node@v4, configure-pages@v5, upload-pages-artifact@v3,
-# deploy-pages@v4. Pinning the major keeps automatic patch/minor updates while never
-# floating across a breaking major on an unattended deploy.
+# Action majors are pinned at the set chosen for this task (the levels the Pages deploy
+# flow documents: checkout@v4, setup-node@v4, configure-pages@v5,
+# upload-pages-artifact@v3, deploy-pages@v4). Pinning the major keeps automatic
+# patch/minor updates while never floating across a breaking major on an unattended
+# deploy. Writing this, newer majors already existed (checkout v7, setup-node v7,
+# configure-pages v6, upload-pages-artifact v5, deploy-pages v5); bumping all five is its
+# own change with its own verification and is deliberately not folded into this commit.
 name: Deploy to GitHub Pages
 
 on:
