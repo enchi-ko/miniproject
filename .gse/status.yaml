@@ -1068,64 +1068,7 @@ last_activity_timestamp: "2026-12-11T11:35:00Z"
 # Per-activity completion history (appended by orchestrator at each transition).
 # Authoritative source for `workflow.completed[*].completed_at` in `.gse/plan.yaml`.
 # Scoped to the current sprint — reset when `/gse:plan --strategic` creates a new sprint.
-activity_history:
-  - activity: /gse:collect
-    completed_at: "2026-12-10T14:53:49Z"
-    sprint: 2
-    notes: "Incremental inventory: 36 project files, 13 tracked artefacts, 9 test files, 2 runtime deps; S02 seeded; one documented local tool patch"
-  - activity: /gse:assess
-    completed_at: "2026-12-10T14:53:49Z"
-    sprint: 2
-    notes: "Card coverage: intake + list/counts met, REQ-101 partial/unverified, advance + reload + live URL uncovered (tasks existed, no REQs)"
-  - activity: /gse:plan
-    completed_at: "2026-12-10T14:53:49Z"
-    sprint: 2
-    notes: "PLN-002: TASK-004/005/007 = 3 points. TASK-011 folded into DESIGN, not a point"
-  - activity: /gse:reqs
-    completed_at: "2026-12-10T15:05:39Z"
-    sprint: 2
-    notes: "REQ-004/REQ-005 approved after the analyst pass (1 HIGH: AC2 conflated payload- and entry-level failure; 6 MEDIUM incl. missing cap/id/reset coverage). REQ-001 AC5 unit named"
-  - activity: /gse:design
-    completed_at: "2026-12-10T15:12:57Z"
-    sprint: 2
-    notes: "DES-006..DES-009; DEC-010 (narrow CSP) + DEC-011 (storage contract). Security pass 0 HIGH, 2 MEDIUM fixed (cap ordering, CSP injection), 8 LOW folded; bidi residual carried"
-  - activity: /gse:preview
-    completed_at: "2026-12-10T15:15:44Z"
-    sprint: 2
-    notes: "Delta wireframes approved. UX pass 0 HIGH, 4 MEDIUM (visible label, button grammar, banner copy, neutral empty state) + 5 LOW amended into TASK-004/005 criteria"
-  - activity: /gse:tests
-    completed_at: "2026-12-10T15:24:56Z"
-    sprint: 2
-    notes: "Strategy approved, 21 TSTs (TST-019..039). TST-SPEC pass auto-fired at 20: 1 HIGH (TST-037 unnamed directive set; DEC-010 amended) + 7 MEDIUM + 2 LOW applied. E2E deferred; CSP enforcement assigned to TASK-007"
-  - activity: /gse:produce
-    completed_at: "2026-12-10T15:42:48Z"
-    sprint: 2
-    notes: "TASK-004 advance produced ATDD: red aad1426, setup-correction 2088458, green de978b7. Orchestrator re-verified 76/76, lines 95.3%, tsc/eslint/build clean. Scope aligned"
-  - activity: /gse:produce
-    completed_at: "2026-12-10T15:57:30Z"
-    sprint: 2
-    notes: "TASK-005 persistence produced ATDD: red 91af5c3, harness corrections 68a950b/17dcf2b/fb2e81d, green 62e167e (touches no test). Re-verified 105/105, lines 96.8%. Branch gse/sprint-02/feat/persistence NOT yet merged into integration"
-  - activity: /gse:produce
-    completed_at: "2026-12-11T09:42:00Z"
-    sprint: 2
-    notes: "TASK-007 publish + CSP produced (test-after, artefact_type config): build-only head-prepend CSP plugin, TST-037 x3, pages.yml, Pages enabled with build_type=workflow. Orchestrator re-verified 108/108, lines 96.8%, tsc/eslint clean. Scope reconciliation aligned (3 files, all trailers in planned ids). Budget 3/3. Residual: live URL reachability owed at DELIVER because GitHub registers workflows from the default branch only"
-  - activity: /gse:review
-    completed_at: "2026-12-11T10:20:00Z"
-    sprint: 2
-    notes: "45 findings (2 HIGH, 21 MEDIUM, 22 LOW) from 6 isolated perspectives + devil's advocate. Re-verified at source: cap read-only (RVW-140), workflow tokens on build (RVW-155), false re-announcement (RVW-141), phantom TST-015 (RVW-178). Analyst's 'partial' evidence status rejected as out-of-enum. DA argued 2 severities down, both adopted"
-  - activity: /gse:fix
-    completed_at: "2026-12-11T10:18:00Z"
-    sprint: 2
-    notes: "RVW-140 (write-side cap, DEC-013), RVW-141 (banner keyed on a failure counter so a repeat failure re-announces), RVW-178 (TST-015 encoded: subpath + no root-absolute assets). Both new assertions verified to fail when reverted. 112/112, lines 96.84%, tsc/eslint clean. All HIGHs closed; TASK-004/005/007 -> done, 20 findings still open (MEDIUM/LOW)"
-  - activity: /gse:deliver
-    completed_at: "2026-12-11T10:20:00Z"
-    sprint: 2
-    notes: "v0.2.0: squash to integration, --no-ff to main, annotated tag, pushed. Cleanup left only main with 5 backup tags. Pages deploy green first run; https://enchi-ko.github.io/miniproject/ answers 200 with the CSP meta and no console violations. Interactive live reload -> TASK-013"
-  - activity: /gse:compound
-    completed_at: "2026-12-11T10:45:00Z"
-    sprint: 2
-    notes: "3 axes + consolidation + archival. 17 observations -> 6 themes (6 HIGH). Sprint-3 seeded (reqs/design/test-strategy, 6 REQs carried, OQ-006 pending). Traceability: no findings, REQ id guard OK. 3 delivered TASKs archived. Sub-agent flagged 6 contradictions in the sprint's own records - 2 were mine and are corrected here"
-
+activity_history: []                   # reset at sprint promotion; sprint 2 archived in its plan-summary.md
 # Stale sprint detection (complexity/session-based, not calendar-based)
 sessions_without_progress: 0           # reset 2026-12-11: TASK-004/005/007 left the backlog (delivered + archived)
 task_status_snapshot: {TASK-004: review, TASK-005: review, TASK-006: deferred, TASK-007: planned, TASK-008: open, TASK-009: open, TASK-010: open, TASK-011: open}  # map TASK-id → status at the end of the last /gse:go or /gse:resume — comparison source for sessions_without_progress
