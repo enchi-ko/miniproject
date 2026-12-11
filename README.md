@@ -51,9 +51,9 @@ npm run build                 # tsc --noEmit && vite build
 - **Personal data:** none collected by this project. Demo data is invented companies. What the user
   types is stored **only in her browser** (`localStorage`), never transmitted; clearing it is the
   `?reset` link. No accounts, no analytics, no cookies, no server logs.
-- **Licences:** this repository has **no LICENSE file yet** — a known gap, recorded rather than
-  implied. Runtime dependencies are React and React DOM (MIT); the build/test toolchain
-  (Vite, TypeScript, Vitest, ESLint) is MIT or Apache-2.0. No dependency is copyleft.
+- **Licences:** this repository is **MIT** (see `LICENSE`). Runtime dependencies are React and
+  React DOM (MIT); the build/test toolchain (Vite, TypeScript, Vitest, ESLint) is MIT or Apache-2.0.
+  No dependency is copyleft.
 - **Secrets:** no `.env`, no API keys, no tokens in the repository or its history. The GitHub Actions
   workflows use the platform-issued `GITHUB_TOKEN`/OIDC only.
 
