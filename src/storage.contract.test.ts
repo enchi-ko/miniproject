@@ -1,6 +1,14 @@
 import { afterEach, describe, expect, it } from 'vitest'
 
-import { applyReset, load, save } from './storage'
+import {
+  CURRENT_VERSION,
+  ENTRY_LIMIT,
+  load,
+  readQuarantine,
+  save,
+  serialize,
+  applyReset,
+} from './storage'
 import type { Status } from './domain/applications'
 import {
   failSetItemFor,
@@ -217,5 +225,52 @@ describe('TST-049 ?reset keeps the quarantine; ?reset=all clears both', () => {
     // Still removeItem-only: a sibling project's data is never collateral (RVW-118).
     expect(window.localStorage.getItem('otherproject.data')).toBe('{"keep":true}')
     expect(window.location.search).toBe('')
+  })
+})
+
+/**
+ * New internals introduced by TASK-014, pinned directly: the constants the contract hangs
+ * on, the one serializer, the read-only quarantine accessor, and the discarded count that
+ * the over-cap notice quotes.
+ */
+describe('TASK-014 internals', () => {
+  it('pins the version and the quarantine key the contract names', () => {
+    expect(CURRENT_VERSION).toBe(2)
+    expect(QUARANTINE_KEY).toBe('jobtrack.v1.applications.unreadable')
+  })
+
+  it('serialize is the one producer of the stored shape', () => {
+    const list = [valid(0)]
+
+    expect(JSON.parse(serialize(list))).toEqual({ v: CURRENT_VERSION, applications: list })
+  })
+
+  it('readQuarantine returns the preserved bytes and never invents a value', () => {
+    expect(readQuarantine()).toBeNull()
+
+    seedRaw('poison{')
+    expect(load().notice).toBe('unreadable')
+    expect(readQuarantine()).toBe('poison{')
+  })
+
+  it('counts the entries the read-side cap discarded', () => {
+    seedEnvelope(Array.from({ length: ENTRY_LIMIT + 1 }, (_, index) => valid(index)))
+
+    const loaded = load()
+
+    expect(loaded.applications).toHaveLength(ENTRY_LIMIT)
+    expect(loaded.notice).toBe('over-cap')
+    expect(loaded.discarded).toBe(1)
+  })
+
+  it('announces nothing when invalid entries are dropped but the cap is not reached', () => {
+    // Entries dropped by validation are the partial-invalid class (REQ-005 AC3/AC4), not a
+    // read-side loss to announce.
+    seedEnvelope([valid(0), { id: 'junk', status: 'hired' }])
+
+    const loaded = load()
+
+    expect(loaded.notice).toBeNull()
+    expect(loaded.discarded).toBeUndefined()
   })
 })

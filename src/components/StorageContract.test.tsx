@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { App } from '../App'
 import type { Status } from '../domain/applications'
 import {
+  failSetItemFor,
   QUARANTINE_KEY,
   seedEnvelope,
   seedRaw,
@@ -147,28 +148,35 @@ describe('TST-045 the unreadable notice survives an unrelated save', () => {
  * Level: integration
  */
 describe('TST-046 loading more entries than the cap announces the loss', () => {
-  it('TST-046 renders 500 rows, announces retained/discarded, and refuses the write with "cap"', () => {
-    seedEnvelope(Array.from({ length: 700 }, (_, index) => valid(index)))
-    const before = storedRaw()
+  // 20 s, like TST-014's 500-row case: jsdom is 5–10× slower than a browser at DOM
+  // construction and coverage instrumentation multiplies that. Only the harness timeout
+  // is raised — every assertion below is unchanged.
+  it(
+    'TST-046 renders 500 rows, announces retained/discarded, and refuses the write with "cap"',
+    () => {
+      seedEnvelope(Array.from({ length: 700 }, (_, index) => valid(index)))
+      const before = storedRaw()
 
-    render(<App />)
+      render(<App />)
 
-    expect(rows()).toHaveLength(500)
+      expect(rows()).toHaveLength(500)
 
-    const notice = storageNotice()
-    expect(notice).not.toBeNull()
-    // Retained 500, discarded 200 — both numbers are in the copy, no silent loss (RVW-183).
-    expect(textOf(notice!)).toContain('500')
-    expect(textOf(notice!)).toContain('200')
+      const notice = storageNotice()
+      expect(notice).not.toBeNull()
+      // Retained 500, discarded 200 — both numbers are in the copy, no silent loss (RVW-183).
+      expect(textOf(notice!)).toContain('500')
+      expect(textOf(notice!)).toContain('200')
 
-    addViaForm('Umbrella', 'Recruiter')
+      addViaForm('Umbrella', 'Recruiter')
 
-    const alert = screen.getByRole('alert')
-    expect(textOf(alert)).toContain('maximum of 500 applications')
-    // DEC-013: refusal over trimming — the stored payload is byte-identical.
-    expect(storedRaw()).toBe(before)
-    expect(rows()).toHaveLength(501)
-  })
+      const alert = screen.getByRole('alert')
+      expect(textOf(alert)).toContain('maximum of 500 applications')
+      // DEC-013: refusal over trimming — the stored payload is byte-identical.
+      expect(storedRaw()).toBe(before)
+      expect(rows()).toHaveLength(501)
+    },
+    20_000,
+  )
 })
 
 /**
@@ -269,5 +277,48 @@ describe('RVW-150 a seeded App does not write to the real store', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Advance Acme from Pending to Applied' }))
 
     expect(storedRaw()).toBeNull()
+  })
+})
+
+/**
+ * TST-044 — The integration half: a failed quarantine blocks the session with fixed copy
+ *
+ * Validates: REQ-005 (AC12) · Enforces: DES-011/DES-012, DEC-015
+ * Given: `setItem` throws only for the quarantine key (quota)
+ * When: the app loads an unreadable payload and an application is added
+ * Then: the notice says no copy could be kept, the save banner carries the fourth reason,
+ *       and neither the primary payload nor a copy was overwritten
+ * Level: integration
+ */
+describe('TST-044 a failed quarantine blocks the session instead of destroying the payload', () => {
+  const restores: Array<() => void> = []
+
+  afterEach(() => {
+    while (restores.length > 0) restores.pop()?.()
+  })
+
+  it('TST-044 renders the no-copy notice, refuses the write with the "unreadable" copy, and leaves the payload untouched', () => {
+    restores.push(failSetItemFor(QUARANTINE_KEY, new DOMException('quota', 'QuotaExceededError')))
+    const unreadable = 'a payload this build cannot read{'
+    seedRaw(unreadable)
+
+    render(<App />)
+
+    const notice = storageNotice()
+    expect(notice).not.toBeNull()
+    // The copy says what is true: this browser refused to keep one. It must not claim a
+    // copy exists (DES-012's first draft did).
+    expect(textOf(notice!)).toContain('refused to keep a copy')
+    expect(storedQuarantine()).toBeNull()
+
+    addViaForm('Acme', 'Trainer')
+
+    // The row stays on screen for this session (REQ-005 AC9) and the write is refused with
+    // the fourth reason, not silently attempted.
+    expect(rows()).toHaveLength(1)
+    const alert = screen.getByRole('alert')
+    expect(textOf(alert)).toContain('Nothing already stored has been overwritten')
+    expect(storedRaw()).toBe(unreadable)
+    expect(storedQuarantine()).toBeNull()
   })
 })

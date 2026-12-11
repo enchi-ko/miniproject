@@ -46,7 +46,11 @@ describe('RVW-170 the form predicate refuses Unicode format characters', () => {
     })
 
     it(`RVW-170 refuses ${label} in the role`, () => {
-      const result = validateDraft({ company: 'Acme', role: `Trainer${character}` })
+      // Mid-string, for every character: the fields are trimmed before validation
+      // (REQ-001 AC4), so a *trailing* U+FEFF is legitimately removed by `trim()` before
+      // the rule sees it and refusing it would assert a sequence the contract never
+      // produces.
+      const result = validateDraft({ company: 'Acme', role: `Train${character}er` })
 
       expect(result.ok).toBe(false)
       if (result.ok) throw new Error('expected the draft to be refused')
@@ -56,7 +60,10 @@ describe('RVW-170 the form predicate refuses Unicode format characters', () => {
   }
 
   it('RVW-170 still accepts ordinary text, accents and emoji', () => {
-    const result = validateDraft({ company: 'Kovács & Fils', role: 'Ingénieure 👩‍💻' })
+    // A plain emoji (U+1F642) is `So`, not `Cf`, and passes. Emoji ZWJ sequences such as
+    // 👩‍💻 carry U+200D — a `Cf` character — so they are refused by the same rule; that is
+    // recorded in the PRODUCE report because it is a real UX consequence of "all Cf".
+    const result = validateDraft({ company: 'Kovács & Fils', role: 'Ingénieure 🙂' })
 
     expect(result.ok).toBe(true)
   })
