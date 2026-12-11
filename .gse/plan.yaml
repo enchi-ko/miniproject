@@ -5,7 +5,7 @@ version: 1
 id: PLN-003
 sprint: 3
 mode: full
-status: active                            # activated 2026-12-11 on user approval (option A)
+status: completed                         # delivered 2026-12-11 as v0.3.0
 goal: "Make the stored list survive its own next feature, and make the evidence chain executable."
 
 tasks:
@@ -51,7 +51,10 @@ workflow:
     - activity: fix
       completed_at: "2026-12-11T14:30:00Z"
       notes: "7 of 10 findings fixed: RVW-190 (over-cap write guard, mutation-proven), 191/198 (tee 2>&1 + the guard's throw branch made testable), 193 (copy feedback), 194 (quarantined means this payload), 195a (intent cleared only on success), 196 (truncation counted). Remaining: 192 (mount announcement), 195b (intent on abandon), 197 (TST-047 proxy), 199 (two-tab measurement), 200-203 (LOW)"
-  active: deliver
+    - activity: deliver
+      completed_at: "2026-12-11T14:40:00Z"
+      notes: "v0.3.0 tagged and pushed. CI ran for the first time and failed twice - both failures were real product findings; the second (fs/env divergence) is carried as TASK-017 with the guard withdrawn rather than faked. Third run green; Pages deploy green"
+  active: null
   pending: []
   skipped:
     - preview

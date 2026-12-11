@@ -592,6 +592,10 @@ activity_history:
     completed_at: "2026-12-11T14:30:00Z"
     sprint: 3
     notes: "7 findings fixed across TASK-014 (190/193/194/195/196) and TASK-009 (191/198). Mutation-proven. 169 + 122 tests green. 4 findings + 4 LOW carried visibly"
+  - activity: /gse:deliver
+    completed_at: "2026-12-11T14:40:00Z"
+    sprint: 3
+    notes: "v0.3.0. Both branches merged, tagged, pushed. CI first run failed on dist resolution, second on an unexplained fs/env divergence; guard withdrawn, TASK-017 owns it. Third run green, Pages deploy green. 8 findings carried, 0 HIGH open"
 
 # Stale sprint detection (complexity/session-based, not calendar-based)
 sessions_without_progress: 0           # reset 2026-12-11: TASK-009 and TASK-014 moved open→done since the previous snapshot

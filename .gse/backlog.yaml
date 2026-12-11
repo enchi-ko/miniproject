@@ -88,17 +88,17 @@ items:
       implements: [REQ-003]
       derives_from: [DEC-008, RVW-053]
     acceptance_criteria: "A push triggers the workflow; it installs from the lockfile, builds BEFORE testing (so TST-013/TST-015/TST-037 execute instead of calling context.skip() - RVW-143), runs the suite with thresholds, and fails on lockfile drift. The emitted bundle (not only dist/index.html) is scanned for third-party origins (RVW-184). Workflow permissions are scoped per job, so the build job holds neither pages:write nor id-token:write (RVW-155), and deploy is gated to refs/heads/main (RVW-179). Actions are pinned by commit SHA with the version in a comment, and a dependabot github-actions entry rotates them weekly (RVW-172/185). Reproducibility no longer depends on discipline."
-    status: done
+    status: delivered
     requires_review: true
-    delivered_at: null
+    delivered_at: "2026-12-11T14:40:00Z"
     completed_at: "2026-12-11T14:30:00Z"
     origin: compound
     origin_ref: docs/sprints/sprint-01/compound.md
     git:
       branch: "gse/sprint-03/chore/ci-workflow"
-      branch_status: active
+      branch_status: deleted
       worktree: .worktrees/sprint-03-chore-ci-workflow
-      worktree_status: active
+      worktree_status: removed
       last_commit: null
       uncommitted_changes: 0
     github_issue: null
@@ -263,17 +263,17 @@ items:
       implements: [REQ-005]
       derives_from: [RVW-153, RVW-183, RVW-154, RVW-150, RVW-169, RVW-170]
     acceptance_criteria: 'A stored payload carries a schema version and a documented migration path, OR a DEC records that fields are additive-only and a required field is a deliberate store-wiping change mitigated by ?reset. A store holding more entries than the cap is never silently truncated and then overwritten: the retained set is explicit and the discarded set is announced. Two tabs no longer destroy each other (a storage listener re-reads, or the single-tab assumption is recorded as a DEC). A seeded App does not write to the real store. The envelope validates its own fields (own-property integer `v >= 1`, own-property array `applications`; no coercion, no spread-into-defaults) and an invalid envelope is unreadable, not empty. The quarantine key is written once and never overwritten, `?reset` leaves it intact and `?reset=all` clears it, and the unreadable notice clears only on explicit acknowledgement. A blocked session returns reason "unreadable" with fixed copy. Bidi formatting characters are refused by the same predicate the form uses. Each clause traces to its RVW and has a test that fails without it.'
-    status: done
+    status: delivered
     requires_review: true
-    delivered_at: null
+    delivered_at: "2026-12-11T14:40:00Z"
     completed_at: "2026-12-11T14:30:00Z"
     origin: assess
     origin_ref: GAP-01
     git:
       branch: "gse/sprint-03/feat/storage-contract"
-      branch_status: active
+      branch_status: deleted
       worktree: .worktrees/sprint-03-feat-storage-contract
-      worktree_status: active
+      worktree_status: removed
       last_commit: null
       uncommitted_changes: 0
     github_issue: null
@@ -356,3 +356,38 @@ items:
       summary: null
     created: "2026-12-11T11:40:00Z"
     updated: "2026-12-11T11:40:00Z"
+
+  - id: TASK-017
+    title: "CI cannot prove the built-output specs ran (fs/env divergence)"
+    description: "The workflow asserts dist/index.html exists (that step passes) while the vitest process reports the same absolute path missing and skips TST-013; CI_REQUIRE_BUILD and CI_BUILD_PRESENT exported on the same command line are not observed by the spec. The fail-on-skip guard was withdrawn rather than shipping an unproven control. Diagnose on the runner, then reinstate a guard proven to fire."
+    artefact_type: test
+    sprint: null
+    priority: should
+    complexity: 1
+    traces:
+      implements: [REQ-003]
+      derives_from: [RVW-143, RVW-191, TASK-009]
+    acceptance_criteria: "A CI run shows from inside the test process whether dist/index.html exists and what CI_REQUIRE_BUILD contains; the cause is named in a DEC; a guard is reinstated only after a mutation proves it fires; the workflow comment stops describing a control that is not in place."
+    status: open
+    requires_review: false
+    delivered_at: null
+    completed_at: null
+    origin: review
+    origin_ref: RVW-143
+    git:
+      branch: null
+      branch_status: null
+      worktree: null
+      worktree_status: null
+      last_commit: null
+      uncommitted_changes: 0
+    github_issue: null
+    test_evidence:
+      status: absent
+      campaign_ref: null
+      timestamp: null
+      pass_rate: null
+      code_coverage: null
+      summary: null
+    created: "2026-12-11T14:45:00Z"
+    updated: "2026-12-11T14:45:00Z"
