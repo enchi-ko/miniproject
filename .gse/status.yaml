@@ -135,7 +135,7 @@ counters_last_write: "2026-12-11T10:01:17.190100Z"                # ISO 8601 —
 # P6 scope reconciliation — recorded at start of creator activities (produce, task)
 # Used at closure to compute `git diff --name-status <sha>..HEAD` and detect scope drift
 # Cleared at activity closure; empty when not in a creator activity
-activity_start_sha: "4d642c3dffe46e7e5163b1a93da414314e3db9c5"  # TASK-014 start (sprint 3)
+activity_start_sha: "8a50a47fe6a58fd20e85e7a4f88c0cc68b5dc75a"  # TASK-009 start (sprint 3)
 
 # P14 coach agent — pedagogy-axis history (spec P14 + agents/coach.md)
 # Each entry records a preamble offered by the coach and the user's response.
@@ -1089,6 +1089,10 @@ activity_history:
     completed_at: "2026-12-11T13:40:00Z"
     sprint: 3
     notes: "TASK-014 storage contract v2 ATDD: tests 8fa073f (46/47 failing), implementation ebc1c96. Re-verified 166/166, lines 97.55%, tsc/eslint clean. 4 mutation checks. 7 artefact contradictions escalated; AC12 + DES-012 + strategy wording corrected. Budget 2/3"
+  - activity: /gse:produce
+    completed_at: "2026-12-11T14:00:00Z"
+    sprint: 3
+    notes: "TASK-009 CI produced: build-before-test with CI_REQUIRE_BUILD=1 (skip becomes failure), per-job permissions, main-only deploy, SHA pins verified by fetch, dependabot, TST-050 + widened origin scan. Re-verified 120/120, lines 96.84%. Four mutations. Contradictions: DES-014 said npm test (thresholds unenforced) -> amended; AC5/DES-014 trace split resolved; origin allowlist recorded as a concession. Budget 3/3"
 # Stale sprint detection (complexity/session-based, not calendar-based)
 sessions_without_progress: 0           # reset 2026-12-11: TASK-004/005/007 left the backlog (delivered + archived)
 task_status_snapshot: {TASK-004: review, TASK-005: review, TASK-006: deferred, TASK-007: planned, TASK-008: open, TASK-009: open, TASK-010: open, TASK-011: open}  # map TASK-id → status at the end of the last /gse:go or /gse:resume — comparison source for sessions_without_progress

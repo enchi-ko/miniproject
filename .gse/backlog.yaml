@@ -88,7 +88,7 @@ items:
       implements: [REQ-003]
       derives_from: [DEC-008, RVW-053]
     acceptance_criteria: "A push triggers the workflow; it installs from the lockfile, builds BEFORE testing (so TST-013/TST-015/TST-037 execute instead of calling context.skip() - RVW-143), runs the suite with thresholds, and fails on lockfile drift. The emitted bundle (not only dist/index.html) is scanned for third-party origins (RVW-184). Workflow permissions are scoped per job, so the build job holds neither pages:write nor id-token:write (RVW-155), and deploy is gated to refs/heads/main (RVW-179). Actions are pinned by commit SHA with the version in a comment, and a dependabot github-actions entry rotates them weekly (RVW-172/185). Reproducibility no longer depends on discipline."
-    status: planned
+    status: review
     requires_review: true
     delivered_at: null
     completed_at: null
@@ -96,19 +96,19 @@ items:
     origin_ref: docs/sprints/sprint-01/compound.md
     git:
       branch: "gse/sprint-03/chore/ci-workflow"
-      branch_status: planned
-      worktree: null
-      worktree_status: null
+      branch_status: active
+      worktree: .worktrees/sprint-03-chore-ci-workflow
+      worktree_status: active
       last_commit: null
       uncommitted_changes: 0
     github_issue: null
     test_evidence:
-      status: absent
-      campaign_ref: null
-      timestamp: null
-      pass_rate: null
-      code_coverage: null
-      summary: null
+      status: pass
+      campaign_ref: TCP-005
+      timestamp: "2026-12-11T14:00:00Z"
+      pass_rate: 100
+      code_coverage: 96.84
+      summary: "120/120 in 16 files with CI_REQUIRE_BUILD=1, lines 96.84%, build/lint clean. Four mutation proofs (permission scope, bundle origin, step ordering, missing dist). Action pins resolved and fetch-verified. Static assertions cannot prove the runner accepts the YAML; origin scan uses an argued allowlist (six XML/React strings); pages.yml can still deploy a commit CI rejects; lint is not in CI" 
     created: "2026-12-10T14:40:00Z"
     updated: "2026-12-10T14:40:00Z"
 

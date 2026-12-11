@@ -20,8 +20,8 @@ tasks:
 
 budget:
   total: 3
-  consumed: 2
-  remaining: 1
+  consumed: 3
+  remaining: 0
   remediation: 0                          # explicit: no reserve this sprint (RVW-153 is the reserve)
 
 workflow:
@@ -45,8 +45,8 @@ workflow:
     - activity: tests
       completed_at: "2026-12-11T13:10:00Z"
       notes: "12 TSTs (040-051): envelope/version, quarantine, notice lifecycle, cross-tab, CI contract, page-load perf. Two carried decisions resolved rather than inherited: no Playwright (jsdom+CDP campaigns suffice, budget 3/3), and REQ-004 AC6's register wording reconciled (RVW-145); hover test gets TST-052 at PRODUCE (RVW-159). Auto-triggers checked and did not fire (12<20 TSTs, no quality_gap, web not security-sensitive, budget<15)"
-  active: produce
-  pending: [review, deliver]
+  active: review
+  pending: [deliver]
   skipped:
     - preview
   # preview is skipped: sprint 3 changes no visible UI (storage contract + CI)
