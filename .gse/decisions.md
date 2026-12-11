@@ -403,3 +403,30 @@ Each DEC-NNN entry follows this canonical structure — the single DEC format; a
   - impacts: [TASK-014, REQ-005, REQ-102]
 - **Status:** accepted
 - **Decided by:** user (design Gate)
+
+### DEC-016 — `status.yaml` is rebuilt as one document before DELIVER, and the sprint-3 timestamps are declared suspect
+
+- **Sprint:** 3
+- **Type:** methodology-deviation
+- **Tier:** Inform
+- **Date:** 2026-12-11
+- **Activity:** /gse:go (recovery check, pre-deliver) — user chose "repair state, then DELIVER"
+- **Branch:** main (record-only commit — every file under `.gse/`)
+- **Decision:** `.gse/status.yaml` is reduced to one document holding the newer value of every key, and three cursor fields are corrected: `current_phase` → `LC02`, `last_activity` → `/gse:fix` @ `2026-12-11T14:30:00Z`, `activity_start_sha` → `""`. The file's two-block disagreement is resolved as a **union of the newer block per key**, never as "last copy wins".
+- **Context:** the file had carried a full second copy of itself since `8a37e64` (sprint 2) — first a partial head copy (86 dead lines) and then a duplicated *tail*: two `workflow_observations` lists and two `activity_history` blocks. The two tails disagreed **in opposite directions** — the earlier one held 55 observations (a strict superset of the later 47) while the later one held the 8 real sprint-3 `activity_history` entries the earlier one had reset to `[]`. Because YAML parsers take the last duplicate silently, every reader since sprint 2 has been reading 8 newer observations as absent and could have read an empty history if the order had been reversed. TASK-016 AC1 already described this defect ("status.yaml has exactly one learning_preambles key and it parses with all entries") — it was recorded, planned for the pool, and never scheduled.
+- **Options considered:** (A) keep the tail-most block verbatim — cheapest, but discards the 8 newer observations and keeps the loss invisible; (B) restore from the newest checkpoint — loses the sprint-3 closures recorded after it; (C) union of the newer value per key, per-field, with the backup kept.
+- **Chosen:** C.
+- **Rationale:** neither block was wholly newer. Resolving per key keeps both irreplaceable halves (55 observations, 8 history entries) and, unlike A or B, leaves no silent gap that a later audit would have to guess about. The pre-repair file is preserved at `.gse/checkpoints/pre-repair-status-2026-12-11-1411.yaml`.
+- **Excluded alternative:** A (last copy wins). Excluded because it is exactly the rule that hid eight sprint-3 coach observations for a whole sprint — adopting it as the repair rule would have ratified the bug instead of fixing it.
+- **Consequence horizon:**
+  - **Now:** one document, 22 keys, 55 observations, 8 history entries, parses clean. DELIVER reads correct state.
+  - **3 months:** the writer that appends a whole document instead of updating fields is still unidentified; without a guard (the dedupe check TASK-016 asks for) it can re-split the file at the next closure.
+  - **1 year:** a state file whose truth depends on key order is a substrate that silently rewards the wrong reader; the durable fix is `counters.py`-style tooling, not discipline.
+- **Secondary finding recorded, not repaired:** the sprint's closure timestamps run ahead of git — `fix` is recorded at `14:30Z` while its commits are `13:33:10+0100 = 12:33:10Z`, and `reqs` at `12:25Z` while `fcc52d5` is `11:44Z`. The cursor keeps the recorded `14:30Z` so it stays consistent with `activity_history`, with the discrepancy written inline. Re-deriving all eight entries is a COMPOUND item, not a pre-deliver edit — rewriting history to look accurate is worse than labelling it.
+- **Reversibility:** High — single file, byte-restorable from the checkpoint and from git.
+- **Review trigger:** the next `/gse:go` or `/gse:resume` that finds more than one occurrence of any top-level key in `status.yaml`.
+- **Traces:**
+  - derives_from: [TASK-016, LRN-002]
+  - impacts: [TASK-016]
+- **Status:** accepted
+- **Decided by:** user
