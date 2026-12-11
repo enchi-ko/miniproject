@@ -1,0 +1,122 @@
+# Continuous integration for JobTrack (TASK-009, REQ-003 AC5, DES-014).
+#
+# The ordering below is the whole point of the file: `npm run build` runs BEFORE the test
+# command, because the emitted-output assertions (TST-013/TST-015/TST-037) only execute
+# when `dist/index.html` exists. Without a build they call `context.skip()` and the suite
+# reports green while asserting nothing — the vacuous-skip failure mode RVW-143 recorded
+# ("166 tests, 3 skipped" looked like a pass). `CI_REQUIRE_BUILD=1` makes that skip a
+# hard failure inside the specs, and the guard step after the run catches a summary that
+# still reports skipped tests.
+#
+# What this file cannot do: it cannot run. Every claim about it that TST-050 makes is a
+# static reading of the YAML. Only an actual push proves the runner accepts the file, the
+# SHAs resolve on GitHub, and npm exits 0 on a real Node 22 image.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+# Workflow-level default, also restated on the job (RVW-155): this workflow checks out and
+# runs repository code, so it must never hold a deployment token. `pages: write` and
+# `id-token: write` live on the deploy job of pages.yml alone.
+permissions:
+  contents: read
+
+# A superseded push has no value: the new commit's run is the one that matters. Unlike the
+# Pages deploy, there is no artefact half-published here, so cancelling is safe.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    # Per-job scoping (DES-014 / RVW-155). `contents: read` is the only grant this job
+    # needs: clone, install, build, test. No pages, no OIDC token, no write.
+    permissions:
+      contents: read
+    steps:
+      # Pinned by commit SHA with the release in the comment (DES-014 / RVW-172/185),
+      # rotated by .github/dependabot.yml. `persist-credentials: false`: the checkout
+      # token is not left in .git/config where any later step (or a compromised test
+      # dependency) could read it to push.
+      - name: Check out the repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - name: Set up Node 22 with the npm cache
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+          cache: npm
+
+      # `npm ci`, never `npm install`: the lockfile is the source of truth (REQ-003 AC5).
+      # It also fails outright when package.json and package-lock.json disagree.
+      - name: Install from the lockfile
+        run: npm ci
+
+      # Build first (REQ-003 AC5, RVW-143). `npm run build` is `tsc --noEmit && vite
+      # build`, so this step also is the typecheck; a type error fails here, before the
+      # suite spends minutes on tests that cannot ship.
+      - name: Build (typecheck + emit dist/)
+        run: npm run build
+
+      # `npm run coverage` is `vitest run --coverage`; the 60% line/statement floor from
+      # vite.config.ts applies, so a regression fails the run (RVW-093). `2>&1` is a
+      # belt-and-braces capture: vitest's reporter goes to STDOUT (measured 1645 B here;
+      # 1020 B on stderr), so the earlier `| tee` was never blind — RVW-191's stated root
+      # cause was wrong and is withdrawn in review.md. Merging the streams keeps any
+      # warning that lands on stderr in the same file the guard reads.
+      # `set -o pipefail` keeps vitest's exit status.
+      - name: Test with coverage
+        run: |
+          set -o pipefail
+          npm run coverage 2>&1 | tee test-output.txt
+        env:
+          # Read by src/policy.test.ts: with this set, a missing build is a failure, not a
+          # skip. CI has just built, so a skip can only mean the build output vanished.
+          CI_REQUIRE_BUILD: '1'
+
+      # Belt and braces for the same failure (RVW-143): the env flag above turns a skip
+      # into a thrown assertion, but a summary that reports "3 skipped" for some other
+      # reason must also fail instead of being scrolled past. The specs print a line
+      # starting "TST-xxx skipped —" when they skip, so the word is a reliable marker and
+      # no passing test name uses it.
+      - name: Fail if any test skipped (RVW-143)
+        run: |
+          if grep -q 'skipped' test-output.txt; then
+            echo "::error::A test was skipped; CI requires the built-output specs to execute after the build (RVW-143)."
+            grep 'skipped' test-output.txt
+            exit 1
+          fi
+
+      # Lockfile drift (REQ-003 AC5): if `npm ci` rewrote package-lock.json, the tree that
+      # was built is not the tree that is committed, and reproducibility is already lost.
+      # Nothing between the install and here writes the lockfile, so the position is not
+      # load-bearing — it is placed after the suite so a drift report never pre-empts the
+      # test evidence that explains it.
+      - name: Verify the lockfile did not drift
+        run: git diff --exit-code package-lock.json
+
+      # Origin scan, second net (REQ-003 AC5, RVW-184). The primary check is TST-013 inside
+      # the suite above, which walks every file under dist/ and holds the same allowlist
+      # with its rationale. This step repeats the scan in shell so an origin cannot ride in
+      # behind a test-file edit that disables the assertion.
+      #
+      # The allowlisted strings are not fetchable origins: four XML namespace identifiers,
+      # which are opaque strings compared by name (React DOM's namespaced-attribute code),
+      # and React 19's minified-error documentation link, which is interpolated into an
+      # Error message and never requested. Everything else under dist/ must be silent.
+      - name: Scan every emitted file for a runtime origin (RVW-184)
+        run: |
+          set -o pipefail
+          # The scan needs the build output; a missing dist/ must fail here with its own
+          # message instead of riding the pipeline's exit status.
+          test -d dist || { echo "::error::dist/ was not produced — the origin scan has nothing to read."; exit 1; }
+          if grep -rnE 'https?://' dist \
+            | grep -vE 'http://www\.w3\.org/(2000/svg|1999/xhtml|1999/xlink|XML/1998/namespace|1998/Math/MathML)|https://react\.dev/errors/'; then
+            echo "::error::A runtime origin was emitted into dist/ — the app must talk to no origin but the one serving it (REQ-003 AC3/AC5)."
+            exit 1
+          fi

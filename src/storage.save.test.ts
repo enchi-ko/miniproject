@@ -49,7 +49,8 @@ describe('TST-027 a failed save is returned, never thrown', () => {
     const fresh = await import('./storage')
 
     expect(() => fresh.load()).not.toThrow()
-    expect(fresh.load()).toEqual([])
+    expect(fresh.load().applications).toEqual([])
+    expect(fresh.load().notice).toBeNull()
     expect(() => fresh.save(LIST)).not.toThrow()
     expect(fresh.save(LIST)).toEqual({ ok: false, reason: 'unavailable' })
   })
@@ -80,7 +81,11 @@ describe('RVW-140 the cap is enforced on the write path too', () => {
   it('RVW-140 still persists exactly ENTRY_LIMIT entries (the boundary is inclusive)', () => {
     expect(save(entries(ENTRY_LIMIT))).toEqual({ ok: true })
 
-    const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]') as Application[]
-    expect(stored).toHaveLength(ENTRY_LIMIT)
+    const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null') as {
+      v: number
+      applications: Application[]
+    }
+    expect(stored.v).toBe(2)
+    expect(stored.applications).toHaveLength(ENTRY_LIMIT)
   })
 })

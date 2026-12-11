@@ -286,15 +286,22 @@ describe('TST-036 an advanced row is announced', () => {
 })
 
 /**
- * RVW-121 — Two visual grammars: the control is a bordered button, the chips stay inert pills
+ * TST-052 / RVW-121 — Two visual grammars: the control is a bordered button, the chips stay
+ * inert pills
  *
  * The gap was stated in the preview so it could not converge into "five inert pills and N
  * confusing ones": the advance control is bordered in `theme.text`, has a pointer cursor, a
  * hover background and a focus ring (TST-031), while a chip has none of those.
+ *
+ * Register note (RVW-159, reconciled at sprint-3 PRODUCE): this test pins the **state** the
+ * component drives from `mouseenter`/`mouseleave`, not a CSS `:hover` rule. jsdom applies no
+ * `:hover` cascade, so a stylesheet-only hover affordance would be unobservable here; the
+ * visual confirmation stays in the browser campaign. The id was missing until sprint 3, which
+ * is why the register carried an untagged test.
  * Level: integration
  */
-describe('RVW-121 the advance control and the chips keep two visual grammars', () => {
-  it('RVW-121 styles the control as a bordered theme.text button and leaves the chips inert', () => {
+describe('TST-052 the advance control and the chips keep two visual grammars', () => {
+  it('TST-052 styles the control as a bordered theme.text button and leaves the chips inert', () => {
     render(<App initialApplications={[at('pending')]} />)
 
     const control = screen.getByRole('button', { name: 'Advance Acme from Pending to Applied' })

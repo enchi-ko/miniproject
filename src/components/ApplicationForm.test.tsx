@@ -169,3 +169,32 @@ describe('TST-018 labels and hint state the contract before the user fails', () 
     expect(roleInput.getAttribute('aria-required')).toBe('true')
   })
 })
+
+/**
+ * RVW-170 — The form refuses a bidi override through the domain predicate
+ *
+ * The rule itself is unit-tested in `src/domain/applications.bidi.test.ts`; this case is the
+ * wiring half, because TASK-014's criterion is that the **form** refuses the character with
+ * the same predicate the storage read path uses. A right-to-left override is invisible in
+ * the rendered field, so the user cannot see what they submitted.
+ * Level: integration
+ */
+describe('RVW-170 the form refuses a bidi override with an inline message', () => {
+  it('RVW-170 refuses a company carrying U+202E and adds no row', () => {
+    render(<App />)
+
+    const form = screen.getByRole('form', { name: 'Add an application' })
+    fireEvent.change(within(form).getByLabelText(/Company/), {
+      target: { value: 'Acme\u202eCorp' },
+    })
+    fireEvent.change(within(form).getByLabelText(/Role/), { target: { value: 'Trainer' } })
+    fireEvent.click(within(form).getByRole('button', { name: 'Add' }))
+
+    expect(
+      within(form).getByText('Company must not contain invisible formatting characters'),
+    ).toBeTruthy()
+
+    const list = screen.getByRole('region', { name: 'Applications' })
+    expect(within(list).queryAllByRole('listitem')).toHaveLength(0)
+  })
+})
