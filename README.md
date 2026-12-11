@@ -1,4 +1,8 @@
+![JobTrack banner](docs/media/jobtrack-header.png)
+
 # JobTrack
+
+![JobTrack demo: add three invented applications, move one to Interview, reload the page and they are still there](docs/media/jobtrack-demo.gif)
 
 A single-page tracker for someone applying to many jobs at once: it shows at a glance where each
 application stands — Pending, Applied, Interview, Offer — and remembers them across a reload.
