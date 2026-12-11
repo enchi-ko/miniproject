@@ -302,3 +302,28 @@ Each DEC-NNN entry follows this canonical structure — the single DEC format; a
 - **Status:** accepted
 - **Decided by:** user
 
+
+### DEC-012 — Deadlines enter scope for sprint 3; notification channel deferred to REQS
+
+- **Sprint:** 2 (planning decision; the work belongs to sprint 3)
+- **Type:** scope
+- **Tier:** Gate
+- **Date:** 2026-12-11
+- **Activity:** user request during /gse:produce (TASK-007) — captured via the backlog, not implemented
+- **Decision:** Deadlines with a due-date reminder **re-open the `INT-001` boundary that excluded them**. Captured as **TASK-012** (3 pts, provisional) and scheduled as the **first item of sprint 3**. The delivery channel is **not** decided here — it is raised as **OQ-006** and resolved at sprint-3 REQS.
+- **Context:** The user asked, verbatim, for "Your job application is due tomorrow for - the position". `INT-001` Boundaries say "No fit score, French level, ADEM flag, salary, **deadlines** or notes", and the card's 6-point envelope is fully allocated (sprint 1 = 3, sprint 2 = 3, one point of which is TASK-007, in flight). Three different features hide behind "notification": in-app reminder (~1 pt, works today), browser notification while the tab is open (~1.5 pt, permission-gated), and a reminder that fires while the app is closed (3+ pts, needs a service worker plus a push service). The third is what "notification" usually means and is the one the static GitHub Pages architecture cannot provide, because DEC-003/DEC-004 removed the server.
+- **Options considered:** (1) queue for sprint 3 with the channel settled at REQS; (2) spike notification feasibility now (max 3 pts, non-deliverable); (3) pull into sprint 2 today; (4) discuss the channel first. Channel options within (1): in-app / browser-while-open / background.
+- **Chosen:** Option 1 — scope accepted, channel deferred to REQS, sprint 3.
+- **Rationale:** choosing a channel now would either over-promise (background push on a serverless host) or under-build (a `setTimeout` masquerading as a reminder); REQS is where acceptance criteria are written, and the answer changes the data model, the DEC-011 validated read path, and whether "no backend" survives as a boundary. Sprint 3 has 0 of 3 points allocated, so the item has a home that costs today nothing.
+- **Consequence horizon:**
+  - **Now:** no change to sprint 2. TASK-007 publish → REVIEW → DELIVER keep the afternoon; TASK-012 sits in the pool at 3 pts.
+  - **3 months:** a deadline field invites "sort by due date", also out of scope — the line must be drawn at sprint-3 REQS or it drags 2–3 extra points. The storage payload gains a field and must pass the same 500-entry cap and invalid-entry rules.
+  - **1 year:** reminders are the retention feature; only the in-app version is free of a server bill. If background push is ever chosen, it is a new architecture decision, not a detail of this one.
+- **Excluded alternative (anti-framing):** pulling TASK-012 into sprint 2 today. Excluded because zero points remain in the sprint budget, the 15:30 code freeze exists to protect the demo, and an unreviewed deadline field would ship in the same delivery that first publishes the app.
+- **Reversibility:** High — nothing is built; reverting is deleting a backlog entry.
+- **Review trigger:** sprint-3 REQS resolving OQ-006. If it selects background push, **DEC-003/DEC-004 must be explicitly re-opened**, not silently contradicted.
+- **Traces:**
+  - derives_from: [OQ-006, INT-001]
+  - impacts: [TASK-012]
+- **Status:** accepted
+- **Decided by:** user

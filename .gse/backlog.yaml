@@ -121,7 +121,7 @@ items:
       implements: []
       derives_from: [INT-001, DEC-003]
     acceptance_criteria: 'The app is reachable at its GitHub Pages URL; adding an application there, reloading, and seeing it survive works in a normal browser. the served HTML carries the CSP meta and the browser console shows no CSP violation across load, add, advance and reload (DEC-010 enforcement is verified here, not by an automated test — RVW-137).'
-    status: planned
+    status: in-progress
     requires_review: true
     delivered_at: null
     completed_at: null
@@ -129,9 +129,9 @@ items:
     origin_ref: DEC-003
     git:
       branch: gse/sprint-02/chore/pages-publish
-      branch_status: planned
-      worktree: null
-      worktree_status: null
+      branch_status: active
+      worktree: .worktrees/sprint-02-chore-pages-publish
+      worktree_status: active
       last_commit: null
       uncommitted_changes: 0
     github_issue: null
@@ -283,3 +283,38 @@ items:
       summary: null
     created: "2026-12-10T14:40:00Z"
     updated: "2026-12-10T14:40:00Z"
+
+  - id: TASK-012
+    title: "Application deadlines with a due-date reminder"
+    description: "Set an optional deadline on an application and be reminded when it is due — in the user's words: \"Your job application is due tomorrow for - the position\". Deadlines were an explicit out-of-scope boundary in INT-001 (see OQ-006). The delivery channel is the open question: the app is static-hosted on GitHub Pages with no backend (DEC-003/DEC-004), so a reminder that fires while the app is CLOSED needs a service worker plus a push service and is not available from the host alone."
+    artefact_type: code
+    sprint: null
+    priority: should
+    complexity: 3
+    traces:
+      implements: []
+      derives_from: [INT-001, OQ-006, DEC-012]
+    acceptance_criteria: 'DRAFT — pending REQS. Sketch only: a deadline can be set per application and survives a reload; the list visibly marks an application that is due soon or overdue; the reminder names the position ("Your application for <role> at <company> is due tomorrow"); the notification channel (in-app banner / browser notification while open / background) is settled at DESIGN and drives the final point count. Sizing at capture: data model + form field 1 pt, list marking + copy 1 pt, reminder channel 1 pt, plus the storage-schema migration against the DEC-011 validated read path and its tests.'
+    status: open
+    requires_review: true
+    delivered_at: null
+    completed_at: null
+    origin: user
+    origin_ref: "user request 2026-12-11"
+    git:
+      branch: null
+      branch_status: null
+      worktree: null
+      worktree_status: null
+      last_commit: null
+      uncommitted_changes: 0
+    github_issue: null
+    test_evidence:
+      status: absent
+      campaign_ref: null
+      timestamp: null
+      pass_rate: null
+      code_coverage: null
+      summary: null
+    created: "2026-12-11T10:40:00Z"
+    updated: "2026-12-11T10:40:00Z"
