@@ -265,8 +265,13 @@ decisions below fix the shape, so TASK-014 cannot invent it mid-build.
   copy of her data. It clears only on an explicit "dismiss" that names the consequence, or after a
   successful restore. The `over-cap` notice clears on the next successful save (nothing is at risk).
 - **`over-cap` copy** states the retained count and that the rest were not loaded (AC13's read half).
-- **`unreadable` copy** names the quarantine key and offers the copy affordance (DES-011), and states
-  that new applications will not be saved until she dismisses or restores.
+- **`unreadable` copy** names the quarantine key and offers the copy affordance (DES-011). *(Corrected at
+  TASK-014 closure: the first wording claimed "new applications will not be saved until she dismisses or
+  restores". That is false — once the quarantine copy succeeds, saves are allowed and the notice survives
+  them; only a **failed** copy blocks writes (`reason: 'unreadable'`). Dismissing does not unblock a newer
+  payload either. The implementation wrote truthful copy; this line now matches it.)*
+- **`quarantined` flag:** `load()`'s result also reports whether a copy actually exists, so the notice can
+  claim "a copy is kept" only when one is — the failed-copy case is precisely when writes are blocked.
 - **Fourth write reason (security pass, MEDIUM):** `save()` gains `reason: 'unreadable'`, returned when
   a write is blocked because the payload could not be read and could not be quarantined. Without it,
   TASK-014 would invent a reason string and a message under build pressure — the failure DEC-013

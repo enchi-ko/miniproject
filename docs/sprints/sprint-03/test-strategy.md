@@ -70,7 +70,7 @@ Derived from the **changed** REQs only. Each TST validates one acceptance criter
 - **Validates:** REQ-005 (AC11) · **Enforces:** DES-010 (trust input) · **Level:** unit
 - **Given:** each of `v: "2"`, `v: 2.5`, `v: -1`, `v: 1e9`, `v: null`, `v` absent, `applications` not an array, and an envelope carrying an own `__proto__` key
 - **When:** `load()` runs
-- **Then:** each case is classified `unreadable` (never "empty", never coerced), `Object.prototype` stays clean, and no entry is rendered from a payload whose contract is unknown
+- **Then:** each case is classified `unreadable` (never "empty", never coerced) and no entry is rendered from a payload whose contract is unknown — **except** an unknown extra key inside a valid envelope (an own `__proto__`), which is **ignored** and must leave `Object.prototype` clean while the valid entries still load (DES-010's forward-compatibility rule wins over the stricter reading; this sentence was corrected at TASK-014 closure)
 
 ### TST-043 — The quarantine is written once and never overwritten
 - **Validates:** REQ-005 (AC12) · **Enforces:** DES-011 · **Level:** unit
@@ -115,6 +115,8 @@ Derived from the **changed** REQs only. Each TST validates one acceptance criter
 - **Then:** after `?reset` the quarantine is intact; after `?reset=all` both keys are gone; a sibling project's key survives both
 
 ## Policy Tests (sprint 3)
+
+> **Attribution note (TASK-014 closure):** TST-050 belongs to **TASK-009** (the CI workflow) and TST-051 to **TASK-008/TASK-013** (Chrome measurement). They are declared here because they are this sprint's register entries, but writing them inside TASK-014 would leave permanent red or unrunnable tests for undelivered work. TASK-014 implemented TST-040–049 and TST-052; the two below stay owed by their own tasks.
 
 ### TST-050 — The CI workflow enforces the delivery contract
 - **Validates:** REQ-003 (AC5) · **Enforces:** DES-014 · **Level:** policy

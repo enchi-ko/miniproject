@@ -263,7 +263,7 @@ items:
       implements: [REQ-005]
       derives_from: [RVW-153, RVW-183, RVW-154, RVW-150, RVW-169, RVW-170]
     acceptance_criteria: 'A stored payload carries a schema version and a documented migration path, OR a DEC records that fields are additive-only and a required field is a deliberate store-wiping change mitigated by ?reset. A store holding more entries than the cap is never silently truncated and then overwritten: the retained set is explicit and the discarded set is announced. Two tabs no longer destroy each other (a storage listener re-reads, or the single-tab assumption is recorded as a DEC). A seeded App does not write to the real store. The envelope validates its own fields (own-property integer `v >= 1`, own-property array `applications`; no coercion, no spread-into-defaults) and an invalid envelope is unreadable, not empty. The quarantine key is written once and never overwritten, `?reset` leaves it intact and `?reset=all` clears it, and the unreadable notice clears only on explicit acknowledgement. A blocked session returns reason "unreadable" with fixed copy. Bidi formatting characters are refused by the same predicate the form uses. Each clause traces to its RVW and has a test that fails without it.'
-    status: in-progress
+    status: review
     requires_review: true
     delivered_at: null
     completed_at: null
@@ -278,12 +278,12 @@ items:
       uncommitted_changes: 0
     github_issue: null
     test_evidence:
-      status: absent
-      campaign_ref: null
-      timestamp: null
-      pass_rate: null
-      code_coverage: null
-      summary: null
+      status: pass
+      campaign_ref: TCP-004
+      timestamp: "2026-12-11T13:40:00Z"
+      pass_rate: 100
+      code_coverage: 97.55
+      summary: "166/166 in 19 files, lines 97.55%, build/tsc/lint clean. ATDD: 47 acceptance cases committed first, 46 failed for the right reason. Four mutation checks verified the load-bearing assertions. Residuals: two tabs modelled in one realm (manual pass owed), TST-050/051 belong to TASK-009/TASK-008, Cf rule rejects emoji ZWJ (decision needed)" 
     created: "2026-12-11T11:40:00Z"
     updated: "2026-12-11T11:40:00Z"
 

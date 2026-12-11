@@ -1085,6 +1085,10 @@ activity_history:
     completed_at: "2026-12-11T13:10:00Z"
     sprint: 3
     notes: "Strategy approved: 12 TSTs (040-051). No Playwright (recorded with reasons); REQ-004 AC6 register reconciled; CI trigger map defined"
+  - activity: /gse:produce
+    completed_at: "2026-12-11T13:40:00Z"
+    sprint: 3
+    notes: "TASK-014 storage contract v2 ATDD: tests 8fa073f (46/47 failing), implementation ebc1c96. Re-verified 166/166, lines 97.55%, tsc/eslint clean. 4 mutation checks. 7 artefact contradictions escalated; AC12 + DES-012 + strategy wording corrected. Budget 2/3"
 # Stale sprint detection (complexity/session-based, not calendar-based)
 sessions_without_progress: 0           # reset 2026-12-11: TASK-004/005/007 left the backlog (delivered + archived)
 task_status_snapshot: {TASK-004: review, TASK-005: review, TASK-006: deferred, TASK-007: planned, TASK-008: open, TASK-009: open, TASK-010: open, TASK-011: open}  # map TASK-id → status at the end of the last /gse:go or /gse:resume — comparison source for sessions_without_progress

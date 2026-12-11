@@ -20,8 +20,8 @@ tasks:
 
 budget:
   total: 3
-  consumed: 0
-  remaining: 3
+  consumed: 2
+  remaining: 1
   remediation: 0                          # explicit: no reserve this sprint (RVW-153 is the reserve)
 
 workflow:
