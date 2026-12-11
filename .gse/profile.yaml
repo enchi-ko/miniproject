@@ -21,6 +21,7 @@ dimensions:
   learning_goals:
     - "GSE-One methodology — sprint / Gate / traceability cycle"
     - "Recomputing project records at every closure — counts, timestamps, trace edges (LRN-002)"
+    - "Deciding when a check is honest enough to keep: what would make it fail, and could I tell if it never ran (M2)"
   contextual_tips: true
   emoji: false
 competencies:
@@ -43,7 +44,15 @@ competencies:
     last_practiced: "2026-12-11"
   mutation_thinking:
     level: practising
-    evidence: "sprint 2: both new assertions reverted to watch them fail before being trusted"
+    evidence: "sprint 2: both new assertions reverted to watch them fail before being trusted; sprint 3: 7 fixes each proven by reverting the behaviour"
+    last_practiced: "2026-12-11"
+  claim_verification:
+    level: developing
+    evidence: "sprint 3: forced a second adversarial pass on the fixes, which caught a HIGH the review missed and withdrew a false 52-byte premise; the compound then corrected 12 numbers"
+    last_practiced: "2026-12-11"
+  withholding_unproven_controls:
+    level: practising
+    evidence: "sprint 3: the CI skip guard was removed and the goal recorded as UNMET rather than shipped green"
     last_practiced: "2026-12-11"
 
 inferred:

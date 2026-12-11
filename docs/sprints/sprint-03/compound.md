@@ -369,3 +369,26 @@ mismatch.
    constant and a tag with no release note. `LRN-002` and `review.custom_checks[0]` both say to derive
    these numbers; the rule was written and not executed, which is precisely the defect class this
    sprint was about.
+
+## Integration (via /gse:integrate, 2026-12-11)
+
+**Axe 1 — project.** Three checks added to `.gse/config.yaml → review.custom_checks`, each naming the
+defect it prevents: recompute at *activity closure* (M3 — five of twelve numbers were wrong), prove
+every guard fires (M2 — TST-050 asserted a guard's text), and re-check skipped activities at REVIEW
+(M5 — `preview` was skipped as "no visible UI" on a sprint that produced two UX findings on that UI).
+
+**Axe 2 — methodology.** **No tickets** (standing decision: teaching material, not reports upstream).
+The feedback document stands as the record. Two corrections are **proposed, not decided**, because
+they change process and belong to a Gate:
+1. **The missing budget-reserve DEC** (M1). Sprint 2's close promised it; it was never written. Sprint
+   4 opens on TASK-012 at 3 points with zero reserve — the fourth sprint in that shape. This is the
+   first decision of sprint-4 PLAN, not something INTEGRATE can settle.
+2. **Owners for the 8 open findings.** Creating TASKs is a write into a frozen sprint; they are
+   routed explicitly for sprint-4 PLAN instead.
+
+**Axe 3 — competencies.** `profile.yaml` gained `claim_verification` (developing) and
+`withholding_unproven_controls` (practising), both citing this sprint's evidence, and one learning
+goal about judging whether a check is honest enough to keep.
+
+**Deferred by design:** the coach-liveness defect (M4) is an orchestrator contract issue, not a
+project one; it is carried in the feedback document and would need a methodology change upstream.

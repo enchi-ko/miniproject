@@ -168,3 +168,6 @@ review:
     - "Resolve every id in a trace edge (tested_by, implements, derives_from) to a file that actually contains it; an unresolvable edge is a HIGH finding, not a formatting nit (RVW-178: REQ-003 -> TST-015, which never existed)."
     - "Treat a skipped check as unrun, never as passed: if a recorded campaign builds, the built-output specs must fail when dist/ is absent (RVW-143)."
     - "Check that each Gate-tier DEC carries its excluded alternative and reason; absence is a defect, not style (RVW-182)."
+    - "Recompute at ACTIVITY CLOSURE, not at compound: counts from the artefact, timestamps from git, every id resolved. Five of twelve numbers were wrong at sprint-3 close (M3, LRN-002)."
+    - "For every guard added, prove it fires: one test that makes it fail, one mutation that proves the test bites. TST-050 asserted a guard's text and the guard could not fire (M2)."
+    - "Re-check skipped activities at REVIEW: if findings land on a surface a skip claimed not to touch, the skip is itself a finding. `preview` was skipped as 'no visible UI' on a sprint that produced two UX findings about that UI (M5)."
