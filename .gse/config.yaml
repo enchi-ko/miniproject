@@ -121,7 +121,10 @@ deploy:
   provider: hetzner                    # only supported provider
   server_type: cax21                   # cax21 | cax31 | cax41
   datacenter: fsn1                     # fsn1 | nbg1 | hel1
-  app_type: auto                       # auto | streamlit | python | node | static | custom
+  app_type: static                     # auto | streamlit | python | node | static | custom
+                                       # set explicitly on 2026-12-14: this is a Vite SPA
+                                       # (no server, no "start" script) — auto-detection
+                                       # picked "node", which fails at CMD ["npm","start"]
   health_check_timeout: 120            # seconds
 
 # --- Section 13: Dashboard ---
